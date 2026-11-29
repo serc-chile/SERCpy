@@ -6,6 +6,9 @@ Created on Mon Aug 17 22:08:31 2026
 """
 
 from .core import month_days
+from math import pi
+from numpy import arctan, tan, sin, cos
+from typing import Optional
 from pathlib import Path
 import requests
 import json
@@ -13,11 +16,16 @@ import pandas as pd
 from datetime import datetime
 import numpy as np
 from pvlib.solarposition import get_solarposition
+from pvlib.atmosphere import get_relative_airmass
+from pvlib.irradiance import get_extra_radiation, perez
+from scipy.integrate import quad, nquad
+from scipy.interpolate import interp1d
 from .config import get_api_key
 from .units import convert_units
 from timezonefinder import timezone_at
 import warnings
 from zoneinfo import ZoneInfo
+from .solar import SolarField
 
 class TMYError(Exception):
     pass
@@ -34,6 +42,8 @@ class FileFormatError(Exception):
 class LocationNeeded(Exception):
     pass
 
+
+
 MeteoProfile_valid_args = [
     
     "location",
@@ -45,8 +55,14 @@ MeteoProfile_valid_args = [
     "api_key",
     
     "tmy_file_path",
+    "ghi_col_name",
+    "dni_col_name",
+    "dhi_col_name",
+    "Tamb_col_name",
     "tmy_utc_offset",
     "sep",
+    "delimiter",
+    "skiprows",
     
     "irradiance_units",
     "temp_units",
@@ -69,185 +85,148 @@ MeteoProfile_valid_args = [
 
 class MeteoProfile:
     """
-    Class that imports, computes and stores the
-    meteorological conditions during an entire year, on a certain location.
+    Class that imports, computes and stores the meteorological conditions during an entire year, on a certain location.
     
-    The class is meant to work with TMY (typical meteorological year)
-    data. Time resolutions accepted for user-provided data range
-    from 1 minute (maximal resolution) to 1 hour (minimal resolution).
+    The class is meant to work with TMY (typical meteorological year) data. Time resolutions accepted for user-provided data range from 1 minute (maximal resolution) to 1 hour (minimal resolution).
     
-    For simulations within the Chilean territory, the class is able to
-    automatically download TMY data, provided that the user owns an API key for
-    `Ministry of Energy's "Renewable Energies API" <https://api.minenergia.cl/>`__.
+    For simulations within the Chilean territory, the class is able to automatically download TMY data, provided that the user owns an API key for `Ministry of Energy's "Renewable Energies API" <https://api.minenergia.cl/>`__.
     
-    The class works for any location on the planet; however, for places
-    outside Chile, the user must provide the meteorological data.
-    The time zone is automatically inferred from the location, unless
-    manually provided by the user; this includes eventual
-    time changes due to daylight saving time.
+    The class works for any location on the planet; however, for places outside Chile, the user must provide the meteorological data. The time zone is automatically inferred from the location, unless manually provided by the user; this includes eventual time changes due to daylight saving time.
     
-    It is strongly recommended to follow the :doc:`tutorial on the use
-    of this class </meteo_profile/MeteoProfile_tutorial>` for some examples
-    on how to construct the instances and get results from them. 
+    It is strongly recommended to follow the :doc:`tutorial on the use of this class </examples/MeteoProfile_tutorial>` for some examples on how to construct the instances and get results from them. 
     
     Parameters
     ----------
     location : tuple of two float, optional
-        Tuple with the form `(latitude, longitude)` defining the place
-        where the simulation will be performed. Only needed
-        when: **(1)** the user provides a custom-format file,
-        or **(2)** the TMY is downloaded internally by the class
-        instance from `Ministry of Energy's
-        "Renewable Energies API" <https://api.minenergia.cl/>`__.
+        Tuple with the form `(latitude, longitude)` defining the place where the simulation will be performed. Only needed when: (1) the user provides a custom-format file, or (2) the TMY is downloaded internally by the class instance from `Ministry of Energy's "Renewable Energies API" <https://api.minenergia.cl/>`__.
     
     latitude : float, optional
-        If provided along with `longitude`,
-        it is a substitute for the argument `location`.
+        If provided along with `longitude`, it is a substitute for the argument `location`.
     
     longitude : float, optional
-        If provided along with `latitude`,
-        it is a substitute for the argument `location`.
+        If provided along with `latitude`, it is a substitute for the argument `location`.
     
     ground_albedo : float, optional
-        Irradiance fraction reflected by
-        the ground. If not provided, it defaults to 0.2.
+        Irradiance fraction reflected by the ground. If not provided, it defaults to 0.2.
     
     api_key : str, optional
-        User's API key for `Ministry of
-        Energy's "Renewable Energies API" <https://api.minenergia.cl/>`__.
-        Only needed when no data file
-        is provided by the user.
-        An alternative to providing this argument
-        is :ref:`using the function config.set_api_key <apy_key_storing>`
-        to store the key permanently.
+        User's API key for `Ministry of Energy's "Renewable Energies API" <https://api.minenergia.cl/>`__.
+        Only needed when no data file is provided by the user.
+        An alternative to providing this argument is :ref:`using the function config.set_api_key <apy_key_storing>` to store the key permanently.
     
     tmy_file_path : str, optional
-        Path of the user-provided csv data file. If the file does
-        not align with one of the standard formats known to
-        the platform (see the :doc:`tutorial about the
-        class </meteo_profile/MeteoProfile_tutorial>`,
-        Section 1, for more information), then the next arguments,
-        up to `elevation_units`, might be useful to the user.
-        In the next arguments, the terms 'custom format'
-        and 'custom file' refer to any csv file that does
-        not have the `SAM <https://sam.nlr.gov/>`__ nor the
-        `Solar Explorer <https://solar.minenergia.cl/inicio>`__ form.
+        Path of the user-provided csv data file. If the file does not align with one of the standard formats known to the platform (see the :doc:`tutorial about the class </examples/MeteoProfile_tutorial>`, Section 1, for more information), then the next arguments, up to `elevation_units`, might be useful to the user.
+        In the next arguments, the terms 'custom format' and 'custom file' refer to any csv file that does not have the `SAM <https://sam.nlr.gov/>`__ nor the `Solar Explorer <https://solar.minenergia.cl/inicio>`__ form.
+    
+    ghi_col_name : str, optional
+        Name of the GHI (global horizontal irradiance) column of the csv file. Only needed for custom files, in which the name of this column is different from 'GHI'.
+    
+    dni_col_name : str, optional
+        Name of the DNI (direct normal irradiance) column of the csv file. Only needed for custom files, in which the name of this column is different from 'DNI'.
+    
+    dhi_col_name : str, optional
+        Name of the DHI (diffuse horizontal irradiance) column of the csv file. Only needed for custom files, in which the name of this column is different from 'DHI'.
+    
+    Tamb_col_name : str, optional
+        Name of the ambient temperature column of the csv file. Only needed for custom files, in which the name of this column is different from 'Tamb'.
     
     tmy_utc_offset : str, optional
-        UTC offset of the data in the csv file provided by the user.
-        Only needed for custom files. If not provided, this parameter
-        will be inferred from the location; however, this can
-        lead to large errors.
+        UTC offset of the data in the csv file provided by the user. Only needed for custom files. If not provided, this parameter will be inferred from the location; however, this can lead to large errors.
     
     sep : str, optional
-        Same effect as in the function
-        `pandas.read_csv <https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html>`__.
-        Only considered when a custom csv file
-        is provided by the user. If not provided,
-        it defaults to `","`.
+        Same effect as in the function `pandas.read_csv <https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html>`__. Only considered when a custom csv file is provided by the user. If not provided, it defaults to `","`.
+    
+    delimiter : str, optional
+        Alias for `sep`.
+    
+    skiprows : int, optional
+        Same effect as in the function `pandas.read_csv <https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html>`__. Only considered when a custom csv file is provided by the user.
     
     irradiance_units : str, optional
-        Units in which irradiance is expressed in the csv file.
-        Only considered when a custom csv file is provided
-        by the user. If not provided, 'W/m2' is assumed.
-        See :doc:`/units/units`.
+        Units in which irradiance is expressed in the csv file. Only considered when a custom csv file is provided by the user. If not provided, 'W/m2' is assumed. See :doc:`/units/units`.
     
     temp_units : str, optional
-        Units in which ambient temperature is expressed in the
-        csv file. Only considered when a custom csv file
-        is provided by the user. If not provided, '°C'
-        is assumed. See :doc:`/units/units`.
-        
+        Units in which ambient temperature is expressed in the csv file. Only considered when a custom csv file is provided by the user. If not provided, '°C' is assumed. See :doc:`/units/units`.
+    
     T_units : str, optional
-        Alias for `temp_units`.
+        Alias for temp_units.
     
     elevation : float, optional
-        Terrain elevation of the place where the TMY is taken from.
-        It is used to compute the atmospheric pressure
-        in that location. If not provided, the value 0 is assumed.
+        Terrain elevation of the place where the TMY is taken from. It is used to compute the atmospheric pressure in that location. If not provided, the value 0 is assumed.
     
     elevation_units : str, optional
-        Units in which elevation is being provided.
-        If not provided, 'm' is assumed. See :doc:`/units/units`.
+        Units in which elevation is being provided. If not provided, 'm' is assumed. See :doc:`/units/units`.
     
     tz : str, optional
-        Name of the time zone corresponding to the location;
-        e.g. 'America/New_York' or 'America/Santiago'.
-        This argument is most likely unncesessary since
-        the time zone is automatically determined from
-        the location, unless it is provided.
+        Name of the time zone corresponding to the location; e.g. 'America/New_York' or 'America/Santiago'. This argument is most likely unncesessary since the time zone is automatically determined from the location, unless it is provided.
     
     time_zone : str, optional
         Alias for tz.
     
-    solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        Used to compute the irradiance on the
-        plane of the array, IAM factors and self-shading effects.
+    solar_field : sercpy.solar.SolarField instance, optional
+        Used to compute the irradiance on the plane of the array, IAM factors and self-shading effects.
         
     Attributes
     ----------
     elevation : float
-        Terrain elevation in the location
-        where the simulation is carried out, in meters.
+        Terrain elevation in the location where the simulation is carried out, in meters.
     
     atmospheric_pressure : float
-        Atmoshperic pressure computed
-        for the location, in Pa.
+        Atmoshperic pressure computed for the location, in Pa.
         
     tz : str
-        Time zone name used by the MeteoProfile
-        instance. Unless provided by the user,
-        it is determined internally based on the location.
+        Time zone name used by the MeteoProfile instance. Unless provided by the user, it is determined internally based on the location.
     
     time_zone : str
         Alias for `tz`.
     
-    tmy_utc_offset : float
-        UTC offset of the TMY (typical meteorological year) data,
-        in hours. If not provided by the user
-        (strongly recommended for custom csv files),
-        it is determined based on the location.
+    tmy_utc_offset"` : float
+        UTC offset of the TMY (typical meteorological year) data, in hours. If not provided by the user (strongly recommended for custom csv files), it is determined based on the location.
     
     ground_albedo : float
-        Albedo of the ground, i.e., irradiance fraction
-        reflected by it. The fraction is expressed
-        as a decimal value in the range 0 - 1.
+        Albedo of the ground, i.e., irradiance fraction reflected by it. The fraction is expressed as a decimal value in the range 0 - 1.
     
-    solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        Object used to compute the plane-of-array irradiance, IAM factors,
-        and self-shading effects. Only available if provided during
-        initialization, or if the method `compute_poa_irradiance`
-        has been called after initialization.
+    solar_field : sercpy.solar.SolarField instance
+        Object used to compute the plane-of-array irradiance, IAM factors, and self-shading effects. Only available if provided during initialization, or if the method `compute_poa_irradiance` has been called after initialization.
         
     """
     
     def __init__(
             
-            self,  *,
+            self, 
+            *,
             
-            location = None,
-            latitude = None,
-            longitude = None,
+            location: Optional[ tuple ] = None,
+            latitude: Optional[ float ] = None,
+            longitude: Optional[ float ] = None,
             
-            ground_albedo = None,
+            ground_albedo: Optional[ float ] = None,
             
-            api_key = None,
+            api_key: Optional[ str ] = None,
             
-            tmy_file_path = None,
-            tmy_utc_offset = None,
-            sep = None,
+            tmy_file_path: Optional[ str | Path ] = None,
+            ghi_col_name: Optional[ str ] = None,
+            dni_col_name: Optional[ str ] = None,
+            dhi_col_name: Optional[ str ] = None,
+            Tamb_col_name: Optional[ str ] = None,
+            tmy_utc_offset: Optional[ str ] = None,
+            sep: Optional[ str ] = None,
+            delimiter: Optional[ str ] = None,
+            skiprows: Optional[ int ] = None,
             
-            irradiance_units = None,
-            temp_units = None,
-            T_units = None,
+            irradiance_units: Optional[ str ] = None,
+            temp_units: Optional[ str ] = None,
+            T_units: Optional[ str ] = None,
             
-            elevation = None,
-            elevation_units = None,
+            elevation: Optional[ float ] = None,
+            elevation_units: Optional[ str ] = None,
             
-            solar_field = None,
+            solar_field: Optional[ SolarField ] = None,
             
-            tz = 'auto',
-            time_zone = 'auto' ):
+            tz: Optional[ str ] = 'auto',
+            time_zone: Optional[ str ] = 'auto',
+            
+            **kwargs):
         
         self.irradiance_columns = [ 
             
@@ -278,7 +257,7 @@ class MeteoProfile:
         else:
             
             if tmy_file_path is None:
-                raise ValueError("Class MeteoProfile: A meteorological data file must be provided if no location is provided.")
+                raise ValueError("MeteoProfile: A meteorological data file must be provided if no location is provided.")
             
             self._latitude = None
             self._longitude = None
@@ -291,20 +270,25 @@ class MeteoProfile:
         
         self._tmy_file_path = self._validate_argument("tmy_file_path", tmy_file_path)
         
+        self._ghi_col_name = self._validate_argument("ghi_col_name", ghi_col_name)
+        self._dni_col_name = self._validate_argument("dni_col_name", dni_col_name)
+        self._dhi_col_name = self._validate_argument("dhi_col_name", dhi_col_name)
+        self._Tamb_col_name = self._validate_argument("Tamb_col_name", Tamb_col_name)
+        
         self._tmy_utc_offset = self._validate_argument("tmy_utc_offset", tmy_utc_offset)
         
-        self._sep = self._validate_argument( "sep", sep )
+        if sep is None and delimiter is not None:
+            self._sep = self._validate_argument("delimiter", delimiter)
+        else:
+            self._sep = self._validate_argument( "sep", sep )
+        
+        self._skiprows = self._validate_argument( "skiprows", skiprows )
         
         self._irradiance_units = self._validate_argument( "irradiance_units", irradiance_units )
-        
-        if temp_units is not None and T_units is not None and temp_units != T_units:
-            raise TypeError("Class MeteoProfile: Only one of the arguments 'temp_units' and 'T_units' must be provided.")
-        elif temp_units is not None:
-            self._temp_units = self._validate_argument( "temp_units", temp_units )
-        elif T_units is not None:
-            self._temp_units = self._validate_argument( "temp_units", T_units )
+        if temp_units is None and T_units is not None:
+            self._temp_units = self._validate_argument( "T_units", T_units )
         else:
-            self._temp_units = None
+            self._temp_units = self._validate_argument( "temp_units", temp_units )
         
         elevation = self._validate_argument( "elevation", elevation )
         elevation_units = self._validate_argument( "elevation_units", elevation_units )
@@ -316,8 +300,8 @@ class MeteoProfile:
         else:
             self._elevation = 0
         
-        if tz != "auto" and time_zone != "auto" and tz != time_zone:
-            raise ValueError("Class MeteoProfile: Argument 'time_zone' is an alternative name for 'tz'. Both arguments cannot be provided together.")
+        if tz != "auto" and time_zone != "auto":
+            raise ValueError("MeteoProfile: Argument 'time_zone' is an alternative name for 'tz'. Both arguments cannot be provided together.")
         elif tz != "auto":
             self._tz = self._validate_argument( "tz", tz )
         elif time_zone != "auto":
@@ -487,10 +471,10 @@ class MeteoProfile:
         self._df_tmy = df
     
     @staticmethod
-    def _data_length_to_datetimes(
+    def data_length_to_datetimes(
             
-            data_length,
-            tz = None ):
+            data_length: int,
+            tz: Optional[ str ] = None ):
         """
         Static method that takes the length of the data and generates a `pandas.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_ that defines the instant of the year to which each data sample corresponds.
         
@@ -563,7 +547,7 @@ class MeteoProfile:
         
         else:
             
-            raise ValueError("MeteoProfile._data_length_to_datetimes: Length of DataFrame must be consistent with one year of data with one of the following time resolutions in minutes: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60.")
+            raise ValueError("MeteoProfile.data_length_to_datetimes: Length of DataFrame must be consistent with one year of data with one of the following time resolutions in minutes: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, 60.")
         
         date_times = pd.date_range( dt_start, dt_end, periods = data_length, inclusive = 'both', tz = tz )
         
@@ -719,10 +703,10 @@ class MeteoProfile:
         
         tz = self.utc_offset_num_to_str( utc_offset )
         
-        date_times = self._data_length_to_datetimes( len( df ), tz = tz )
+        date_times = self.data_length_to_datetimes( len( df ), tz = tz )
         
         zenith_list = get_solarposition(date_times, latitude, longitude)[ 'apparent_zenith' ].astype(float).tolist()
-        zenith_list_rad = ( (np.pi/180)*np.array(zenith_list) ).astype( float ).tolist()
+        zenith_list_rad = ( (pi/180)*np.array(zenith_list) ).astype( float ).tolist()
         
         assert len( zenith_list ) == len( df )
         
@@ -736,7 +720,7 @@ class MeteoProfile:
                 if zenith_list[i] > 90:
                     DHI_list.append( GHI_list[i] )
                 else:
-                    DHI_list.append( max( [ GHI_list[i] - DNI_list[i]*float( np.cos( zenith_list_rad[i] ) ) , 0 ] ) )
+                    DHI_list.append( max( [ GHI_list[i] - DNI_list[i]*cos( zenith_list_rad[i] ) , 0 ] ) )
                     
             df[ 'DHI' ] = DHI_list
             
@@ -749,7 +733,7 @@ class MeteoProfile:
                 if zenith_list[i] > 90:
                     GHI_list.append( DHI_list[i] )
                 else:
-                    GHI_list.append( DNI_list[i]*float( np.cos( zenith_list_rad[i] ) ) + DHI_list[i] )
+                    GHI_list.append( DNI_list[i]*cos( zenith_list_rad[i] ) + DHI_list[i] )
                     
             df[ 'GHI' ] = GHI_list
                     
@@ -762,7 +746,7 @@ class MeteoProfile:
                 if zenith_list[i] > 85:
                     DNI_list.append( 0 )
                 else:
-                    DNI_list.append( max( [ GHI_list[i] - DHI_list[i] , 0 ] )/float( np.cos( zenith_list_rad[i]) ) )
+                    DNI_list.append( max( [ GHI_list[i] - DHI_list[i] , 0 ] )/cos( zenith_list_rad[i]) )
                     
             df[ 'DNI' ] = DNI_list
             
@@ -790,30 +774,55 @@ class MeteoProfile:
         """
         
         tmy_file_path = self._tmy_file_path
+        ghi_col_name = self._ghi_col_name
+        dni_col_name = self._dni_col_name
+        dhi_col_name = self._dhi_col_name
+        Tamb_col_name = self._Tamb_col_name
         sep = self._sep
+        skiprows = self._skiprows
         
         if sep is None:
             sep = ','
-            
+        
         try:
-            df = pd.read_csv( tmy_file_path, sep = sep, )
+            
+            df = pd.read_csv( 
+                
+                tmy_file_path,
+                sep = sep,
+                skiprows = skiprows
+                
+                )
+            
+            columns = df.columns.tolist()
+            
+            columns_to_rename = {}
+            columns_to_keep = []
+            
+            if Tamb_col_name is not None:
+                columns_to_rename[ Tamb_col_name ] = 'Tamb'
+            elif not 'Tamb' in columns:
+                raise FileFormatError("MeteoProfile._import_custom_file: Ambient temperature column must be present in the csv file. If the name of the column is not 'Tamb', it must be provided through the argument 'Tamb_col_name'.")
+            columns_to_keep.append( 'Tamb' )
+            
+            irradiance_custom_names = [ ghi_col_name, dni_col_name, dhi_col_name ]
+            irradiance_standard_names = [ 'GHI', 'DNI', 'DHI' ]
+            
+            for i in range( 3 ):
+                if irradiance_custom_names[ i ] is not None:
+                    columns_to_rename[ irradiance_custom_names[ i ] ] = irradiance_standard_names[ i ]
+                    columns_to_keep.append( irradiance_standard_names[ i ] )
+                elif irradiance_standard_names[ i ] in columns:
+                    columns_to_keep.append( irradiance_standard_names[ i ] )
+                    
+            if len( columns_to_keep ) < 3:
+                raise FileFormatError("MeteoProfile._import_custom_file: At least two of three irradiance components must be present in the csv file (GHI, DNI, DHI). If the name of the data columns in file are not as mentioned, they must be provided through the arguments 'ghi_col_name','dni_col_name','dhi_col_name'.")
+            
+            df = df.rename( columns = columns_to_rename )
+            df = df.filter( columns_to_keep )
+        
         except:
-            raise TypeError("MeteoProfile: Data file failed to be imported.")
-        
-        df_columns = df.columns.tolist()
-        
-        if len( df_columns ) == 1:
-            raise ValueError("MeteoProfile: Imported dataset has only one column. The column separator (parameter 'sep', default: ',') may need to be adjusted.")
-        
-        if not 'Tamb' in df_columns:
-            raise KeyError("MeteoProfile: Column 'Tamb' was not found in the imported data.")
-        
-        if sum( [ irradiance_name in df_columns for irradiance_name in [ 'GHI', 'DNI', 'DHI' ] ] ) < 2:
-            raise ValueError("MeteoProfile: At least two of three irradiance columns have be present in the dataset: 'GHI', 'DNI', 'DHI'.")
-        
-        columns_to_keep = [ 'Tamb' ] + [ irradiance_name for irradiance_name in [ 'GHI', 'DNI', 'DHI' ] if irradiance_name in df_columns ]
-        
-        df = df.filter( columns_to_keep )
+            raise FileFormatError("MeteoProfile._import_custom_file: File could not be imported.")
         
         self._df_tmy = df
     
@@ -882,12 +891,12 @@ class MeteoProfile:
                 self._complete_irradiance_data()
                 
                 if irradiance_units is not None:
-                    self._df_tmy[ 'GHI' ] = convert_units( self._df_tmy[ 'GHI' ].values.astype(float).tolist(), irradiance_units, "W/m2" )
-                    self._df_tmy[ 'DNI' ] = convert_units( self._df_tmy[ 'DNI' ].values.astype(float).tolist(), irradiance_units, "W/m2" )
-                    self._df_tmy[ 'DHI' ] = convert_units( self._df_tmy[ 'DHI' ].values.astype(float).tolist(), irradiance_units, "W/m2" )
+                    self._df_tmy[ 'GHI' ] = convert_units( self._df_tmy[ 'GHI' ].values.astype(float).tolist(), self._irradiance_units, "W/m2" )
+                    self._df_tmy[ 'DNI' ] = convert_units( self._df_tmy[ 'DNI' ].values.astype(float).tolist(), self._irradiance_units, "W/m2" )
+                    self._df_tmy[ 'DHI' ] = convert_units( self._df_tmy[ 'DHI' ].values.astype(float).tolist(), self._irradiance_units, "W/m2" )
                     
                 if temp_units is not None:
-                    self._df_tmy[ 'Tamb' ] = convert_units( self._df_tmy[ 'Tamb' ].values.astype(float).tolist(), temp_units, "°C" )
+                    self._df_tmy[ 'Tamb' ] = convert_units( self._df_tmy[ 'Tamb' ].values.astype(float).tolist(), self._temp_units, "°C" )
         
         self._atmospheric_pressure = self.altitude_to_pressure( self._elevation )
         
@@ -1181,8 +1190,6 @@ class MeteoProfile:
                     
         if argument_name == "solar_field":
             
-            from .solar import SolarField
-            
             if not isinstance( value, SolarField ):
                 raise ValueError( "MeteoProfile: Argument 'solar_field' must be an instance of sercpy.solar.SolarField." )
         
@@ -1273,9 +1280,9 @@ class MeteoProfile:
     
     @staticmethod
     def download_tmy(
-            latitude,
-            longitude,
-            api_key = None):
+            latitude: float,
+            longitude: float,
+            api_key: Optional[ str ] = None):
         """
         Download a TMY profile within the Chilean territory.
         
@@ -1489,9 +1496,9 @@ class MeteoProfile:
     @staticmethod
     def altitude_to_pressure(
             
-            altitude,
-            altitude_units = None,
-            pressure_units = None ):
+            altitude: float,
+            altitude_units: Optional[ str ] = None,
+            pressure_units: Optional[ str ] = None ):
         """
         Compute the atmoshperic pressure from the altitude.
         
@@ -1557,7 +1564,7 @@ class MeteoProfile:
         
         Parameters
         ----------
-        solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
+        solar_field : sercpy.solar.SolarField instance
             Solar field for which the aforementioned results are computed.
         
         Returns
@@ -1565,9 +1572,6 @@ class MeteoProfile:
         None
         
         """
-        
-        if solar_field is None:
-            raise TypeError("MeteoProfile.compute_poa_irradiance: Argument 'solar_field' cannot be None.")
         
         self._solar_field = self._validate_argument("solar_field", solar_field)
         
@@ -1580,6 +1584,7 @@ class MeteoProfile:
         self._solar_field.set_auto_attributes( coll_tilt = coll_tilt_auto, coll_azimuth = coll_azimuth_auto, ground_albedo = self._ground_albedo )
         
         date_times = pd.DatetimeIndex( self._df_tmy[ 'timestamp' ] )
+        dni_extra = get_extra_radiation( date_times )
         
         doy = [ dt.day_of_year for dt in date_times ]
         
@@ -1941,18 +1946,18 @@ class MeteoProfile:
         T_ref = 6.6666667
         K1 = 0.4
         K2 = 0.018
-        K3 = float( 35*np.pi/180 )
+        K3 = 35*pi/180
         K4 = -3.1416e-4
         delta_T_mains = (K1 + K2*(T_amb_ann - T_ref))*delta_T_amb
         phi_lag = K3 + K4*(T_amb_ann - T_ref)
-        phi_amb = float( (104.8 + 180)*np.pi/180 )
+        phi_amb = (104.8 + 180)*pi/180
         # phi_lat: Correct phase if the latitude corresponds to the northern hemisphere
         if self._latitude >= 0:
-            phi_lat = float( np.pi )
+            phi_lat = pi
         else:
             phi_lat = 0
         T_mains_avg = T_amb_ann + delta_T_offset
         
         t_array = np.linspace( 0, 8760 - 1/60, 8760*60 )
         
-        self._df_tmy[ "Tmains" ] = T_mains_avg + delta_T_mains*np.sin( (2*np.pi/8760)*t_array - phi_lag - phi_amb + phi_lat )
+        self._df_tmy[ "Tmains" ] = T_mains_avg + delta_T_mains*sin( (2*pi/8760)*t_array - phi_lag - phi_amb + phi_lat )
