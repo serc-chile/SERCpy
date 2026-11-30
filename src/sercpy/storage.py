@@ -9,7 +9,6 @@ from .devices import Device, Outlet
 import numpy as np
 from bisect import bisect
 from .fluids import Fluid
-from typing import Optional
 
 tank_allowed_parameters = [
     
@@ -90,6 +89,9 @@ class StorageTank( Device ):
         Internal height of the tank, in m.
         If provided, one and only one of the other parameters `volume`,
         `aspect_ratio`, and `diameter` must also be provided.
+        
+    stored_fluid : :doc:`Fluid </fluids/fluid_class>`
+        Fluid stored inside the tank.
     
     loss_coeff : float, optional
         Thermal loss coefficient of the tank (W/m2 K). If provided,
@@ -118,9 +120,6 @@ class StorageTank( Device ):
         Object specifying the positions of the inlet- and outlet ports of the tank.
         See :ref:`inlet_outlet_ports_definition` for
         more details on the format of this parameter.
-    
-    stored_fluid : :doc:`Fluid </fluids/fluid_class>`
-        Fluid stored inside the tank.
     
     initial_temperature : float or list of float
         Initial temperature or temperatures of the tank (°C). This parameter
@@ -162,6 +161,12 @@ class StorageTank( Device ):
         representing the outlet ports of the storage tank.
         The total number of outlets depends on the number
         of inlet/outlet pairs set by the user.
+        
+    inlet_1, inlet_2, ... : :ref:`Outlet <class_outlet>`
+        Instances of the class :ref:`sercpy.devices.Outlet <class_outlet>`
+        representing outlets other devices from which the
+        `StorageTank` instance takes its inputs. They must be set with the
+        method `StorageTank.set_connections`.
     
     stored_fluid : :doc:`Fluid </fluids/fluid_class>`
         Object that models the fluid stored by the tank.
@@ -181,6 +186,32 @@ class StorageTank( Device ):
     
     diameter : float
         Internal diameter of the tank (m).
+        
+    io_relative_heights : list of pairs
+        List of pairs with values in the range 0 - 1
+        defining the heights, with respect to the tank,
+        where the inlet and outlet ports are located.
+        See :ref:`inlet_outlet_ports_definition`.
+        This attribute can be specified at initialization
+        (parameter with the same name) and also thereafter.
+        
+    io_nodes : list of pair
+        List of pairs with integer values
+        defining the node numbers where the inlet and
+        outlet ports are located. It has a format
+        similar to that of `io_relative_heights`,
+        but the numbers specify the node numbers,
+        where `1` corresponds to the top node of the tank,
+        and `n_nodes` corresponds to the bottom
+        node. This attribute cannot be defined directly.
+        It gets computed internally from
+        `io_relative_heights`, and
+        gets modified when that attribute,
+        or `n_nodes` is modified.
+        
+    io_positions_defined : bool
+        Boolean value stating whether the positions of the inlet- and
+        outlet ports have already been established.
     
     top_temp : float
         Temperature of tank's top node (°C) at the beginning of the time step.
@@ -196,10 +227,10 @@ class StorageTank( Device ):
         `StorageTank.update_temperatures` is called,
         **NOT** with `StorageTank.compute_outputs`.
     
-    input_convergence : bool
-        Boolean value stating whether input convergence was achieved the last time
-        the method `StorageTank.compute_outputs` was called.
-        The concept of "input convergence" refers to whether the inputs of the
+    convergence : bool
+        Boolean value stating whether convergence was achieved the last time the
+        method `StorageTank.compute_outputs` was called.
+        The concept of "convergence" refers to whether the inputs of the
         StorageTank instance are similar enough in consecutive iterations
         of a simulation time step, so that no further computation is needed.
     
@@ -223,29 +254,19 @@ class StorageTank( Device ):
         Number of internal iterations performed
         the last time the method `StorageTank.compute_outputs` was called.
     
-    io_positions_defined : bool
-        Boolean value stating whether the positions of the inlet- and
-        outlet ports have already been established, either
-        at initialization or by calling the method `set_io_relative_heights`
-    
-    ready_to_simulate : bool
-        Boolean value stating whether all the attributes that
-        are necessary for the StorageTank to be used
-        in a simulation have already been established.
-    
     """
     def __init__( self, *,
                   volume = None,
                   aspect_ratio = None,
                   diameter = None,
                   height = None,
+                  stored_fluid,
                   loss_coeff = None,
                   top_loss_coeff = None,
                   edge_loss_coeff = None,
                   bottom_loss_coeff = None,
                   n_nodes = None,
                   io_relative_heights = None,
-                  stored_fluid,
                   initial_temperature = None,
                   inlet_mode = None,
                   flow_alloc_coeff = None,
@@ -259,6 +280,11 @@ class StorageTank( Device ):
         height = self._validate_argument( "height", height )
         
         self._volume, self._aspect_ratio, self._diameter, self._height =  self._compute_geometry( volume, aspect_ratio, diameter, height )
+        
+        if stored_fluid is None:
+            raise TypeError("StorageTank: Argument 'stored_fluid' cannot be None.")
+        
+        self._stored_fluid = self._validate_argument("stored_fluid", stored_fluid)
         
         # Define loss coefficients
         if top_loss_coeff is not None:
@@ -290,9 +316,7 @@ class StorageTank( Device ):
         
         # Define inlet/outlet positions
         if io_relative_heights is not None:
-            self.set_io_relative_heights( io_relative_heights )
-            
-        self._stored_fluid = self._validate_argument("stored_fluid", stored_fluid)
+            self.io_relative_heights = io_relative_heights
         
         # Set current temperature of the tank
         if initial_temperature is None:
@@ -310,7 +334,7 @@ class StorageTank( Device ):
             if flow_alloc_coeff is None:
                 self._alpha = -0.5
             else:
-                self._alpha = self._validate_argument("flow_alloc_coeff", flow_alloc_coeff)
+                self._alpha = self._validate_argument( "flow_alloc_coeff", flow_alloc_coeff )
         else:
             self._alpha = None
         
@@ -380,13 +404,6 @@ class StorageTank( Device ):
         return self._node_temperatures[ self._n_nodes - 1 ]
     
     @property
-    def input_convergence(self):
-        if not hasattr( self, "_input_convergence" ):
-            raise AttributeError("StorageTank: Attribute 'input_convergence' has not been computed yet. This attribute gets updated when the method 'StorageTank.compute_outputs' is called.")
-        "Boolean value stating whether convergence was achieved the last time the method StorageTank.compute_outputs was called. The concept of 'convergence' refers to whether the inputs of the StorageTank instance are similar enough in consecutive iterations of a simulation time step, so that no further computation is needed."
-        return self._input_convergence
-    
-    @property
     def dE(self):
         "Energy change of the fluid stored inside the tank during the last time step computed (J). This attribute gets updated every time the method 'StorageTank.compute_outputs' is called."
         if not hasattr( self, "_dE" ):
@@ -416,18 +433,8 @@ class StorageTank( Device ):
     
     @property
     def io_positions_defined(self):
-        "Boolean value stating whether the positions of the inlet- and outlet ports have already been established, either at initialization or by calling the method `set_io_relative_heights`"
+        "Boolean value stating whether the positions of the inlet- and outlet ports have already been established."
         return hasattr( self, "_n_io_pairs" )
-    
-    @property
-    def ready_to_simulate(self):
-        "Boolean value stating whether all the attributes that are necessary for the StorageTank to be used in a simulation have already been established."
-        if not hasattr( self, "_n_io_pairs" ):
-            return False
-        for i in range( len( self._n_io_pairs ) ):
-            if not hasattr( self, "_inlet_" + str( i + 1 ) ):
-                return False
-        return True
     
     @n_nodes.setter
     def n_nodes(self, value):
@@ -446,6 +453,66 @@ class StorageTank( Device ):
         self._update_temp_after_n_node_updating()
         if hasattr( self, "_io_relative_heights" ):
             self._io_nodes_from_relative_heights()
+            
+    @property
+    def io_relative_heights(self):
+        """
+        List of pairs with values in the range 0 - 1
+        defining the heights, with respect to the tank,
+        where the inlet and outlet ports are located.
+        See :ref:`inlet_outlet_ports_definition`.
+        This attribute can be specified at initialization
+        (parameter with the same name) and also thereafter.
+        """
+        if not hasattr( self, "_io_relative_heights" ):
+            raise AttributeError( "StorageTank: Attribute 'io_relative_heights' has not been assigned." )
+        return self._io_relative_heights
+    
+    @io_relative_heights.setter
+    def io_relative_heights(self, value):
+        
+        if value is None:
+            raise TypeError("StorageTank: io_relative_heights cannot be None.")
+        
+        value = self._validate_argument("io_relative_heights", value)
+        
+        if hasattr( self, "_n_io_pairs" ):
+            if len( value ) != self._n_io_pairs:
+                raise AttributeError("StorageTank: Number of inlet/outlet pairs cannot be modified. Port positions can.")
+        else:
+            self._n_io_pairs = len( value )
+            for i in range( self._n_io_pairs ):
+                new_outlet = Outlet()
+                new_outlet.flowrate = 0
+                new_outlet.state = self._stored_fluid.state( T = 40 )
+                setattr( self , "outlet_" + str( i + 1 ) , new_outlet )
+        
+        self._io_relative_heights = value
+        self._io_nodes_from_relative_heights()
+        
+    @property
+    def io_nodes(self):
+        """
+        List of pairs with integer values
+        defining the node numbers where the inlet and
+        outlet ports are located. It has a format
+        similar to that of `io_relative_heights`,
+        but the numbers specify the node numbers,
+        where `1` corresponds to the top node of the tank,
+        and `n_nodes` corresponds to the bottom
+        node. This attribute cannot be defined directly.
+        It gets computed internally from
+        `io_relative_heights`, and
+        gets modified when that attribute,
+        or `n_nodes` is modified.
+        """
+        if not hasattr( self, "_io_relative_heights" ):
+            raise AttributeError( "StorageTank: Attribute 'io_nodes' has not been defined. This must be done indirectly through the attribute 'io_relative_heights'." )
+        return [ ( self._inlet_nodes[i] + 1 , self._outlet_nodes[i] + 1 ) for i in range(len(self._inlet_nodes)) ]
+    
+    @io_nodes.setter
+    def io_nodes(self, value):
+        raise AttributeError( "StorageTank: Attribute 'io_nodes' cannot be set directly. This must be done through the attribute 'io_relative_heights'." )
         
     
     def _update_temp_after_n_node_updating( self ):
@@ -598,47 +665,11 @@ class StorageTank( Device ):
         self._cross_area = float( np.pi * self._diameter**2 / 4 )
         self._node_height = self._height / self._n_nodes
         self._nodal_edge_area = float( np.pi * self._diameter * self._node_height )
-        
-    def set_io_relative_heights( self, io_relative_heights ):
-        """
-        Set inlet/outlet port positions after initialization.
-        
-        This method allows the user to specify the positions of the inlet- and outlet ports of the tank.
-        This can be done when this feature was not specified at initialization, *and* to re-define it as well. In the latter case, only the positions of the outlets can be changed, but not the number of inlet/outlet pairs.
-
-        Parameters
-        ----------
-        io_relative_heights : list of pairs
-            List of pairs with the format `[ ( inlet_1_height, outlet_1_height ), ( inlet_2_height, outlet_2_height ), ... ]`. The values `inlet_1_height`, `outlet_1_height`, etc. are `float <https://docs.python.org/3/builtins/functions.html#float>`_ numbers in the range 0 - 1. See :ref:`inlet_outlet_ports_definition` for more details.
-        
-        Returns
-        -------
-        None.
-
-        """
-        
-        if io_relative_heights is None:
-            raise TypeError("StorageTank.set_io_relative_heights: io_relative_heights cannot be None.")
-        
-        io_relative_heights = self._validate_argument("io_relative_heights", io_relative_heights)
-        
-        if hasattr( self, "_n_io_pairs" ):
-            if len( io_relative_heights ) != self._n_io_pairs:
-                raise AttributeError("StorageTank.set_io_relative_heights: Number of inlet/outlet pairs cannot be modified. Port positions can.")
-        else:
-            self._n_io_pairs = len( io_relative_heights )
-            for i in range( self._n_io_pairs ):
-                new_outlet = Outlet()
-                setattr( self , "_outlet_" + str( i + 1 ) , new_outlet )
-        
-        self._io_relative_heights = io_relative_heights
-        self._io_nodes_from_relative_heights()
     
     def _io_nodes_from_relative_heights( self ):
         """
         Private method to determine the nodes where the inlet and outlet ports
-        are located based on the object `io_relative_heights`,
-        which is received by the public method `set_io_relative_heights`.
+        are located based on the object `io_relative_heights`.
         
         This method sets the private attributes of the StorageTank
         instance: "_inlet_nodes" and  "_outlet_nodes",
@@ -1204,22 +1235,9 @@ class StorageTank( Device ):
             raise AttributeError("StorageTank: Inlets must be set with the method StorageTank.set_connections.")
                 
         if name.startswith("outlet"):
-            AttributeError("StorageTank: Outlets cannot be set manually.")
+            AttributeError("StorageTank: Outlets cannot be modified after initialization.")
         
         super().__setattr__(name, value)
-        
-    def __getattr__(self, name):
-        """
-        Method to retrieve the inlets and outlets of the tank.
-        """
-        
-        if type(name) is not str:
-            raise TypeError("StorageTank.__getattr__: 'name' must be a string.")
-        
-        if ( name.startswith( "inlet" ) or name.startswith( "outlet" ) ) and hasattr(self, "_" + name ):
-            return getattr( self, "_" + name )
-        
-        raise AttributeError(f"StorageTank: Attribute '{name}' not recognized.")
     
     def set_connections(self, **kwargs):
         """
@@ -1229,8 +1247,9 @@ class StorageTank( Device ):
         
         Inlets can be re-defined as many times as needed by using this method.
         
-        The total number of inlets expected to be specified by this method is equal to the number of inlets defined when providing the
-        argument `io_relative_heights`, either at initialization or with the method :meth:`StorageTank.set_io_relative_heights`.
+        The total number of inlets expected to be specified by this method is
+        equal to the number of inlets, which can be specified at initialization
+        or through the attribute `io_relative_heights`.
         
         The method does not expect all inlets to be defined at the same time. However, all inlets must be defined before
         carrying out a simulation using the `StorageTank` instance.
@@ -1244,190 +1263,26 @@ class StorageTank( Device ):
         """
         
         if not hasattr( self, "_inlet_nodes" ):
-            raise AttributeError("StorageTank.set_connections: Inlet and outlet nodes have not been defined. Use the method StorageTank.set_io_relative_heights.")
+            raise AttributeError("StorageTank.set_connections: Inlet and outlet nodes have not been defined. The attribute 'io_relative_heights' must be set to fix this.")
         
         n_inlets = len( self._inlet_nodes )
         
-        for inlet_name in kwargs:
+        if len( kwargs ) > n_inlets:
+            raise TypeError(f"StorageTank.set_connections: The tank has {n_inlets} inlets and {len( kwargs )} connections were specified.")
+        
+        for name in kwargs:
+            if name.startswith( "controller" ):
+                raise TypeError("StorageTank.set_connections: StorageTank instances do not expect a controller.")
             try:
-                inlet_name_split = inlet_name.split( '_' )
-                assert len( inlet_name_split ) == 2
-                assert inlet_name_split[0] == 'inlet'
-                inlet_number = int( inlet_name_split[1] )
-                assert inlet_number >= 1 and inlet_number <= n_inlets + 1
+                name_split = name.split( '_' )
+                assert len( name_split ) == 2
+                assert name_split[0] == 'inlet'
+                inlet_number = int( name_split[1] )
+                assert inlet_number >= 1 and inlet_number <= n_inlets
             except:
-                ValueError(f"StorageTank.set_connections: Unexpected parameter name: {inlet_name}")
-            if not isinstance( kwargs[ inlet_name ] , Outlet ):
-                raise TypeError(f"StorageTank.set_connections: {inlet_name} is expected to be an instance of sercpy.devices.Outlet.")
-            setattr( self, '_' + inlet_name , kwargs[ inlet_name ] )
-            
-    def set_convergence_criteria( self, *,
-                                  relative_tolerance: float,
-                                  temp_tolerance: Optional[ float ] = None,
-                                  h_tolerance: Optional[ float ] = None,
-                                  temp_normalization_range: Optional[ float ] = None,
-                                  h_normalization_range: Optional[ float ] = None ):
-        """
-        Establish the convergence criteria of the `StorageTank` instance in the context of a simulation.
+                raise TypeError(f"StorageTank.set_connections: Unexpected argument '{name}'. Arguments must have the format 'inlet_<i>' where <i> represents an integer value from 1 to the number of inlets of the tank.")
         
-        When used in the context of a simulation, a `StorageTank` instance determines that "input convergence" has been achieved when the inputs received by it in consecutive iterations of the same time step differ in less that a certain margin.
-        The aforementioned "margin" or "tolerance" is set by this method.
-        When covergence is achieved for all components of a simulation, the results are recorded for the current time step and the simulation proceeds to the following time step.
-        
-        The argument `relative_tolerance` is the relative discrepancy allowed between any type of input (flowrate, power, etc.) but temperature and specific enthalpy.
-        
-        For temperature and specific enthalpy, convergence is not evaluated in terms of relative differences but in terms of absolute differences (°C for temperature, J/kg for specific enthalpy).
-        Moreover, it is only mandatory to set a tolerance for **ONE** of these two quantities (though the user may also specify values for both of them).
-        
-        There are two ways of setting the tolerances for temperature and specific enthalpy:
-            
-            - By directly setting their values (e.g. 0.01 °C for temperature, 50 J/kg for enthalpy).
-            - By setting a "normalization range". The absolute tolerance is then determined with the result `relative_tolerance * normalization_range`. E.g.: if the value of `relative_tolerance` has been set to 1e-3, and the normalization range for temperature is set to 30 °C (which may be the difference between the maximum and minimum temperatures at which the system operates), then the absolute tolerance for temperature would be 0.03 °C.
-        
-        **Only the first parameter is always needed. At least one of the four latter parameters is needed. See the method's descritpion above for more details.**
-        
-        Parameters
-        ----------
-        relative_tolerance : float
-            Maximum relative difference allowed for all input types except temperature and specific enthalpy. In the case of the `StorageTank`
-            class, this amounts to flowrate only. Valid range: `1e-6` to `1e-1`.
-        
-        temp_tolerance : float, optional
-            Absolute temperature difference allowed (°C). Valid range: `1e-5` to `1`.
-        
-        h_tolerance : float, optional
-            Absolute enthalpy difference allowed (J/kg). Valid range: `1e-2` to `5000`.
-        
-        temp_normalization_range : float, optional
-            Normalization range for temperature. See the description above for more details.
-        
-        h_normalization_range : float, optional
-            Normalization range for specific enthalpy. See the description above for more details.
-        
-        Returns
-        -------
-        None.
-        
-        """
-        try:
-            relative_tolerance = float( relative_tolerance )
-        except:
-            raise TypeError("StorageTank.set_convergence_criteria: 'relative_tolerance' must be convertible to type 'float'.")
-        
-        self._relative_tolerance = relative_tolerance
-        
-        if sum( [ variable is not None for variable in [ 
-                
-                temp_tolerance,
-                h_tolerance,
-                temp_normalization_range,
-                h_normalization_range,
-                
-                ] ] ) != 1:
-            
-            raise ValueError("StorageTank.set_convergence_criteria: One and only one of the optional parameters must be provided: 'temp_tolerance', 'h_tolerance', 'temp_normalization_range', 'h_normalization_range'.")
-        
-        if all([ variable is None for variable in [ temp_tolerance, temp_normalization_range, h_tolerance, h_normalization_range ] ]):
-            raise ValueError("StorageTank.set_convergence_criteria: At least one of the following parameters must be provided: 'temp_tolerance', 'temp_normalization_range', 'h_tolerance', 'h_normalization_range'.")
-        
-        elif temp_tolerance is not None and temp_normalization_range is not None:
-            raise ValueError("StorageTank.set_convergence_criteria: Parameters 'temp_tolerance' and 'temp_normalization_range' cannot be provided together.")
-        
-        elif h_tolerance is not None and h_normalization_range is not None:
-            raise ValueError("StorageTank.set_convergence_criteria: Parameters 'h_tolerance' and 'h_normalization_range' cannot be provided together.")
-            
-        if temp_tolerance is not None:
-            try:
-                temp_tolerance = float( temp_tolerance )
-            except:
-                raise TypeError("StorageTank.set_convergence_criteria: 'temp_tolerance' must be convertible to type 'float'.")
-            self._temp_tolerance = temp_tolerance
-            
-        elif temp_normalization_range is not None:
-            try:
-                temp_normalization_range = float( temp_normalization_range )
-            except:
-                raise TypeError("StorageTank.set_convergence_criteria: 'temp_normalization_range' must be convertible to type 'float'.")
-            self._temp_tolerance = relative_tolerance*temp_normalization_range
-        
-        else:
-            self._temp_tolerance = None
-        
-        if h_tolerance is not None:
-            try:
-                h_tolerance = float( h_tolerance )
-            except:
-                raise TypeError("StorageTank.set_convergence_criteria: 'h_tolerance' must be convertible to type 'float'.")
-            self._h_tolerance = h_tolerance
-        elif h_normalization_range is not None:
-            try:
-                h_normalization_range = float( h_normalization_range )
-            except:
-                raise TypeError("StorageTank.set_convergence_criteria: 'h_normalization_range' must be convertible to type 'float'.")
-            self._h_tolerance = relative_tolerance*h_normalization_range
-        
-        else:
-            self._h_tolerance = None
-        
-        if self._temp_tolerance is not None and not ( self._temp_tolerance >= 1e-5 and self._temp_tolerance <= 1 ):
-            raise ValueError(f"StorageTank.set_convergence_criteria: 'temp_tolerance' value ( equal to {self._temp_tolerance} ) is out of the allowed range: 1e-5 to 1.")
-        
-        if self._h_tolerance is not None and not ( self._h_tolerance >= 1e-2 and self._h_tolerance <= 5000 ):
-            raise ValueError(f"StorageTank.set_convergence_criteria: 'h_tolerance' value ( equal to {self._h_tolerance} ) is out of the allowed range: 1e-2 to 5000.")
-    
-    def _compute_input_convergence(self, flowrate_list, state_in_list ):
-        """
-        Method that compares the current inputs with the last inputs received, and determines whether the convergence criteria are met.
-
-        Parameters
-        ----------
-        flowrate_list : list of float
-            List of flowrate values received by the storage tank (one per inlet) (kg/s).
-        state_in_list : sercpy.fluids.FluidState
-            List of fluid states received by the storage tank (one per inlet).
-        
-        Returns
-        -------
-        None.
-        
-        """
-        convergence = True
-        
-        for i, flowrate in enumerate( flowrate_list ):
-            
-            if flowrate == 0 or self._flowrate_last == 0:
-                convergence = convergence and flowrate == self._flowrate_last[ i ]
-            elif flowrate != self._flowrate_last:
-                convergence = convergence and abs( flowrate - self._flowrate_last[ i ] ) / min( [ flowrate  , self._flowrate_last[ i ] ] ) <= self._relative_tolerance
-        
-        for i, state_in in enumerate( state_in_list ):
-            if self._h_tolerance is not None:
-                convergence = convergence and abs( state_in.h - self._state_in_last[ i ].h ) <= self._h_tolerance
-            
-            if self._temp_tolerance is not None:
-                convergence = convergence and abs( state_in.T - self._state_in_last[ i ].T ) <= self._temp_tolerance
-            
-        self._input_convergence = convergence
-        
-    def _set_last_inputs( self, inlet_flowrates, inlet_states ):
-        """
-        Method that updates the last inputs received by the `StorageTank` instance. These attributes are then used to evaluate the whether input convergence is achieved.
-        
-        Parameters
-        ----------
-        inlet_flowrates : list of float
-            List of flowrates entering the tank (kg/s) (one per inlet).
-        inlet_states : list of sercpy.fluids.FluidState
-            List of fluid states of the flows entering the tank (one per inlet).
-        
-        Returns
-        -------
-        None.
-        
-        """
-        
-        self._flowrate_last = inlet_flowrates
-        self._state_in_last = inlet_states
+        super().set_connections( **kwargs )
     
     def compute_outputs(self, operating_conditions, iteration_number, *,
                         inlet_flowrates = None, inlet_states = None,
@@ -1435,9 +1290,9 @@ class StorageTank( Device ):
         """
         Method to compute the outputs of the storage tank.
         
-        The following attributes of the `StorageTank` instance are updated when this method is called (unless input convergence is achieved; in that case only that attribute is updated):
+        The following attributes of the `StorageTank` instance are updated when this method is called (unless convergence is achieved; in that case only that attribute is updated):
             
-            - input_convergence
+            - convergence
             - outlet_1, outlet_2, outlet_3, etc. (state and flowrate of each outlet)
             - dE
             - Q_loss
@@ -1474,12 +1329,12 @@ class StorageTank( Device ):
         """
         
         if not hasattr(self, "_inlet_nodes"):
-            raise AttributeError("StorageTank.compute_outputs: Inlet and outlet nodes have not been defined. Use the method StorageTank.set_io_relative_heights.")
+            raise AttributeError("StorageTank.compute_outputs: Inlet and outlet nodes have not been defined. The attribute 'io_relative_heights' must be set to fix this.")
         
         if operating_conditions is None and iteration_number is None:
             if any([ variable is None for variable in [ inlet_flowrates, inlet_states, Tamb, time_step ] ]):
                 raise TypeError("StorageTank.compute_outputs: Not all parameters needed for manual mode were provided. Parameters needed: inlet_flowrates, inlet_states, Tamb, time_step.")
-            self._input_convergence = False
+            self._convergence = False
             
         elif operating_conditions is None or iteration_number is None:
             raise TypeError("StorageTank.compute_outputs: Both 'operating_conditions' and 'operating_conditions' must be provided in simulation mode. None of them must be provided in manual mode.")
@@ -1494,33 +1349,36 @@ class StorageTank( Device ):
             inlet_flowrates = []
             inlet_states = []
             for i in range( len( self._inlet_nodes ) ):
-                if not hasattr( self, "_inlet_" + str( i + 1 ) ):
+                if not hasattr( self, "inlet_" + str( i + 1 ) ):
                     raise AttributeError( f"StorageTank.compute_outputs: { 'inlet_' + str( i + 1 ) } has not been defined. Use the method StorageTank.set_connections." )
-                outlet = getattr( self, "_inlet_" + str( i + 1 ) )
-                inlet_flowrates.append( outlet.flowrate )
-                inlet_state = outlet.state
+                inlet = getattr( self, "inlet_" + str( i + 1 ) )
+                try:
+                    inlet_flowrates.append( inlet.flowrate )
+                    inlet_state = inlet.state
+                except AttributeError:
+                    self._convergence = False
+                    return
                 if not inlet_state.fluid is self._stored_fluid:
                     raise ValueError(f"StorageTank.compute_outputs: Fluid entering through inlet {i + 1} is not the same fluid that is stored by the tank.")
                 inlet_states.append( inlet_state )
                 
             if iteration_number == 0:
-                self._set_last_inputs(inlet_flowrates, inlet_states)
-                self._input_convergence = False
+                self._convergence = False
             else:
-                self._compute_input_convergence(inlet_flowrates, inlet_states)
-                if self._input_convergence:
+                self.compute_input_convergence()
+                if self._convergence:
                     return
-                else:
-                    self._set_last_inputs(inlet_flowrates, inlet_states)
             
             Tamb = operating_conditions[ 'Tamb' ]
             time_step = operating_conditions[ 'time_step' ]
         
         inlet_temps = [ state_in.T for state_in in inlet_states ]
+        self._inlet_temps_last = inlet_temps
+        self._time_step_last = time_step
         
         inlet_flowrates_distribution = self._set_inlet_flows( inlet_flowrates, inlet_temps )
         
-        if iteration_number is None or iteration_number == 0:
+        if iteration_number is None or iteration_number == 0 or not hasattr( self, "_T_avg_list_init" ):
             self._T_avg_list_init = self._node_temperatures
             self._T_final_list_init = self._node_temperatures
         
@@ -1555,7 +1413,7 @@ class StorageTank( Device ):
         # Outputs are defined
         
         for i in range( len( self._outlet_nodes ) ):
-            outlet = getattr( self, "_outlet_" + str( i + 1 ) )
+            outlet = getattr( self, "outlet_" + str( i + 1 ) )
             outlet.flowrate = inlet_flowrates[ i ]
             outlet.state = self._stored_fluid.state( T = T_avg_list_new[ self._outlet_nodes[ i ] ] )
         
@@ -1587,4 +1445,23 @@ class StorageTank( Device ):
         None
         
         """
+        if not hasattr( self, "_new_temperatures" ):
+            raise AttributeError("StorageTank.update_state: New node temperatures have not been computed yet. Most certainly, the method StorageTank.compute_outputs has not been called successfully yet.")
+        
+        # Correct node temperatures
+        
+        dU_1 = self._dU
+        
+        dU_2 = -self._Q_loss * self._time_step_last
+        for i in range( len( self._outlet_nodes ) ):
+            outlet = getattr( self, "outlet_" + str( i + 1 ) )
+            dU_2 = dU_2 + outlet.flowrate * ( self._stored_fluid.state( T = self._inlet_temps_last[ i ] ).h - outlet.state.h ) * self._time_step_last
+        
+        dU_imbalance = dU_2 - dU_1
+        
+        # Compute temp to add to each node
+        extra_temp = dU_imbalance / ( self._n_nodes * self._node_thermal_capacity )
+        
+        self._new_temperatures = [ temp + extra_temp for temp in self._new_temperatures ]
+        
         self._node_temperatures = self._new_temperatures
