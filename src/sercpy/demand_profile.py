@@ -299,7 +299,8 @@ class DemandProfile:
     
     Tamb_dependence : float
         Number between 0 and 3 defining the level of
-        dependence of thermal demand on the daily ambiente temperature.
+        dependence of thermal demand on the daily ambient temperature.
+        See :doc:`Dependence on ambient temperature </demand_profile/Tamb_dependence>`.
     
     monthly_T_set : list of float
         List of 12 values containing the setpoint
@@ -325,23 +326,35 @@ class DemandProfile:
         Operation start time. If special operation times
         have been defined for weekend days, it only
         applies to week days. Otherwise, it applies to all days.
+        Only available if the parameters `op_start` and `op_end` were used
+        to initialize the `DemandProfile` instance instead of daily profiles.
     
     op_end : str
         Operation end time. If special operation times have
         been defined for weekend days, it only
         applies to week days. Otherwise, it applies to all days.
+        Only available if the parameters `op_start` and `op_end` were used
+        to initialize the `DemandProfile` instance instead of daily profiles.
     
     op_start_saturday : str
         Operation start time for saturdays.
+        Only available if the parameters `op_start` and `op_end` were used
+        to initialize the `DemandProfile` instance instead of daily profiles.
     
     op_end_saturday : str
         Operation end time for saturdays.
+        Only available if the parameters `op_start` and `op_end` were used
+        to initialize the `DemandProfile` instance instead of daily profiles.
     
     op_start_sunday : str
         Operation start time for sundays.
+        Only available if the parameters `op_start` and `op_end` were used
+        to initialize the `DemandProfile` instance instead of daily profiles.
     
     op_end_sunday : str
         Operation end time for sundays.
+        Only available if the parameters `op_start` and `op_end` were used
+        to initialize the `DemandProfile` instance instead of daily profiles.
     
     """
     
@@ -604,33 +617,49 @@ class DemandProfile:
         
     @property
     def op_start(self):
-        "Operation start time. If special operation times have been defined for weekend days, it only applies to week days. Otherwise, it applies to all days."
-        return self._op_start
+        "Operation start time during week days (i.e. from monday to friday). Only available if the parameters `op_start` and `op_end` were used to initialize the `DemandProfile` instance instead of daily profiles."
+        if hasattr( self, "_op_start" ):
+            return self._op_start
+        return None
         
     @property
     def op_end(self):
-        "Operation end time. If special operation times have been defined for weekend days, it only applies to week days. Otherwise, it applies to all days."
-        return self._op_end
+        "Operation end time during week days (i.e. from monday to friday). Only available if the parameters `op_start` and `op_end` were used to initialize the `DemandProfile` instance instead of daily profiles."
+        if hasattr( self, "_op_end" ):
+            return self._op_end
+        return None
         
     @property
     def op_start_saturday(self):
-        "Operation start time for saturdays."
-        return self._op_start_saturday
-        
+        "Operation start time for saturdays. Only available if the parameters `op_start` and `op_end` were used to initialize the `DemandProfile` instance instead of daily profiles."
+        if hasattr( self, "_op_start_saturday" ):
+            return self._op_start_saturday
+        return self.op_start
+    
     @property
     def op_end_saturday(self):
-        "Operation end time for saturdays."
-        return self._op_end_saturday
-        
+        "Operation end time for saturdays. Only available if the parameters `op_start` and `op_end` were used to initialize the `DemandProfile` instance instead of daily profiles."
+        if hasattr( self, "_op_end_saturday" ):
+            return self._op_end_saturday
+        return self.op_end
+    
     @property
     def op_start_sunday(self):
-        "Operation start time for sundays."
-        return self._op_start_sunday
+        "Operation start time for sundays. Only available if the parameters `op_start` and `op_end` were used to initialize the `DemandProfile` instance instead of daily profiles."
+        if hasattr( self, "_op_start_sunday" ):
+            return self._op_start_sunday
+        if self.op_start_saturday is not None:
+            return None
+        return self.op_start
         
     @property
     def op_end_sunday(self):
-        "Operation end time for sundays."
-        return self._op_end_sunday
+        "Operation end time for sundays. Only available if the parameters `op_start` and `op_end` were used to initialize the `DemandProfile` instance instead of daily profiles."
+        if hasattr( self, "_op_end_sunday" ):
+            return self._op_end_sunday
+        if self.op_end_saturday is not None:
+            return None
+        return self.op_end
     
     @property
     def fluid(self):
@@ -682,6 +711,11 @@ class DemandProfile:
             Only needed when the parameter `T_in` is the string `"mains"`
             (see the argument with the same name in
             :doc:`the main documentation of the class </meteo_profile/meteo_profile_class>`).
+        heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
+            Heater currently used to provide heat to the system. This parameter
+            is not mandatory in any circumstance to initialize the `DemandProfile`
+            instance with this method. If it is provided anyway, it will be
+            stored as an attribute of the class, in order to be retrieved later.
         **loadcast_params : any
             Arguments that will be passed to the function `generate` by `loadcast <https://loadcast.readthedocs.io/en/latest/>`_.
 
@@ -689,6 +723,8 @@ class DemandProfile:
         ------
         ImportError
             If loadcast fails to be imported.
+        Exception
+            If the function `loadcast.generate` fails to produce the demand profile.
         
         Returns
         -------
@@ -1026,6 +1062,9 @@ class DemandProfile:
         daily_demand_ratio_saturday = self._daily_demand_ratio_saturday
         peak_demand_ratio_sunday = self._peak_demand_ratio_sunday
         daily_demand_ratio_sunday = self._daily_demand_ratio_sunday
+        
+        if op_start is not None and op_end is None:
+            raise TypeError("Class DemandProfile: Parameter 'op_end' is needed when 'op_start' is specified.")
         
         if op_start is None or op_end is None:
             raise ValueError("Class DemandProfile: 'op_start' and 'op_end' are necessary for week constructor 3.")

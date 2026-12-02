@@ -64,13 +64,25 @@ class Pump( Device ):
     ----------
     outlet : :ref:`Outlet <outlet_class>`
         Instance of the class sercpy.devices.Outlet representing the outlet of the pump.
-        
+    
     inlet : :ref:`Outlet <class_outlet>`
         Instance of the class :ref:`sercpy.devices.Outlet <class_outlet>`
         representing an outlet of another device from which the
         `Pump` instance takes its inputs. It must be set with the
         method `Pump.set_connections`.
-        
+    
+    fluid : :doc:`Fluid </fluids/fluid_class>`
+        Fluid impelled by the pump.
+    
+    rated_flowrate : float
+        Rated flowrate of the pump, in kg/s or m3/s (see `flowrate_units`).
+        It is the same as the value introduced by the
+        user at initialization, expressed in SI units.
+    
+    minimum_flowrate : float
+        Minimum flowrate of the pump. It is the same as the value introduced
+        by the user at initialization, expressed in SI units.
+    
     control_signal : :ref:`ControlSignal <control_signal_class>`
         Instance of the class :ref:`ControlSignal <control_signal_class>`
         representing the control signal of the Controller that controls the pump.
@@ -89,21 +101,6 @@ class Pump( Device ):
         Power used by the pump (W).
         This attribute gets updated every time the
         method 'Pump.compute_outputs' is called.
-        
-    rated_flowrate : float
-        Rated flowrate of the pump, in kg/s or m3/s (see `flowrate_units`).
-        It is the same as the value introduced by the
-        user at initialization, expressed in SI units.
-    
-    minimum_flowrate : float
-        Minimum flowrate of the pump. It is the same as the value introduced
-        by the user at initialization, expressed in SI units.
-    
-    flowrate_units : str
-        Units of `rated_flowrate` and `minimum_flowrate`. It is either
-        'kg/s' or 'm3/s', depending on whether the flowrates introduced
-        by the user at initalization were mass flowrates
-        or volumetric flowrates. See :doc:`/units/units`.
     
     """
     
@@ -165,6 +162,21 @@ class Pump( Device ):
         
         self.outlet.flowrate = 0
         self.outlet.state = self._fluid.state( T = self._fluid.T_ref )
+        
+    @property
+    def fluid(self):
+        return self._fluid
+        
+    @property
+    def rated_flowrate( self ):
+        "Rated flowrate of the pump, in kg/s."
+        return self._rated_flowrate
+    
+    @property
+    def minimum_flowrate( self ):
+        "Minimum flowrate of the pump in kg/s."
+        return self._minimum_flowrate
+        
     
     @property
     def convergence(self):
@@ -179,16 +191,6 @@ class Pump( Device ):
         if not hasattr( self, "_power" ):
             raise AttributeError("Pump: Attribute 'power' has not been computed yet. This attribute gets updated when the method 'Pump.compute_outputs' is called.")
         return self._power
-        
-    @property
-    def rated_flowrate( self ):
-        "Rated flowrate of the pump, in kg/s."
-        return self._rated_flowrate
-    
-    @property
-    def minimum_flowrate( self ):
-        "Minimum flowrate of the pump in kg/s."
-        return self._minimum_flowrate
     
     def _validate_argument( self, argument_name, value ):
         """
@@ -311,7 +313,7 @@ class Pump( Device ):
             raise TypeError("Pump.compute_outputs: Parameter 'operating_conditions' must be a dictionary.")
         if not ( type( iteration_number ) is int and iteration_number >= 0 ):
             raise TypeError("Pump.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value msut be >= 0.")
-            
+        
         if not hasattr( self, "inlet" ):
             raise AttributeError( "Pump.compute_outputs: 'inlet' has not been defined. Use the method Pump.set_connections." )
         
@@ -325,6 +327,9 @@ class Pump( Device ):
         except AttributeError:
             self._convergence = False
             return
+        
+        if state_in.fluid is not self._fluid:
+            raise ValueError("Pump.compute_outputs: Fluid entering the pump is not the one expected.")
         
         flowrate_out = control_signal_value * self._rated_flowrate
         

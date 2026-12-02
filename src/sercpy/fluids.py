@@ -538,12 +538,9 @@ class Fluid:
         if T_ref is not None:
             if not ( T_ref > self._T_min and T_ref < self._T_max ):
                 raise FluidError(f"Fluid: T_ref must be larger than T_min: {self._T_min}, and smaller than T_max: {self._T_max}.")
-            self._ref_conditions = True
             self._cp_ref = float( PropsSI( 'C', 'T', T_ref + 273.15, 'P', p, 'water' ) )
             self._D_ref = float( PropsSI( 'D', 'T', T_ref + 273.15, 'P', p, 'water' ) )
             self._k_ref = float( PropsSI( 'conductivity', 'T', T_ref + 273.15, 'P', p, 'water' ) )
-        else:
-            self._ref_conditions = False
         
         #Find temperatures near saturation that do not throw errors
         T_liq_max = self._T_sat + 273.15 - 1e-2
@@ -587,6 +584,9 @@ class Fluid:
         self._p = p
         ##
         
+        self._fluid_name_CP = fluid_name
+        self._p_CP = p
+        
         # Define available range and properties in the limits
         self._T_min = PropsSI( 'Tmin', fluid_name ) - 273.15
         self._T_max = PropsSI( 'Tmax', fluid_name ) - 273.15
@@ -600,12 +600,9 @@ class Fluid:
         if T_ref is not None:
             if not ( T_ref > self._T_min and T_ref < self._T_max ):
                 raise FluidError(f"Fluid: T_ref must be larger than T_min: {self._T_min}, and smaller than T_max: {self._T_max}.")
-            self._ref_conditions = True
             self._cp_ref = float( PropsSI( 'C', 'T', T_ref + 273.15, 'P', p, fluid_name ) )
             self._D_ref = float( PropsSI( 'D', 'T', T_ref + 273.15, 'P', p, fluid_name ) )
             self._k_ref = float( PropsSI( 'conductivity', 'T', T_ref + 273.15, 'P', p, fluid_name ) )
-        else:
-            self._ref_conditions = False
                 
         T_liq_array = np.linspace( self._T_min + 273.15, self._T_max + 273.15, 200 )
         h_liq_array = PropsSI( 'H', 'T', T_liq_array, 'P', p, fluid_name )
@@ -715,18 +712,15 @@ class Fluid:
         self._h_to_T_poly = _define_polyfit(7, h_liq_array, T_liq_array)
         self._T_to_D_poly = _define_polyfit(7, T_liq_array, D_liq_array)
         
-        T_to_cp_poly = _define_polyfit(7, T_liq_array, cp_liq_array)
-        T_to_k_poly = _define_polyfit(7, T_liq_array, k_liq_array)
+        self._T_to_cp_poly = _define_polyfit(7, T_liq_array, cp_liq_array)
+        self._T_to_k_poly = _define_polyfit(7, T_liq_array, k_liq_array)
         
         if T_ref is not None:
             if not ( T_ref > self._T_min and T_ref < self._T_max ):
                 raise FluidError(f"Fluid: T_ref must be larger than T_min: {self._T_min}, and smaller than T_max: {self._T_max}.")
-            self._ref_conditions = True
-            self._cp_ref = float( T_to_cp_poly( T_ref + 273.15 ) )
+            self._cp_ref = float( self._T_to_cp_poly( T_ref + 273.15 ) )
             self._D_ref = float( self._T_to_D_poly( T_ref + 273.15 ) )
-            self._k_ref = float( T_to_k_poly( T_ref + 273.15 ) )
-        else:
-            self._ref_conditions = False
+            self._k_ref = float( self._T_to_k_poly( T_ref + 273.15 ) )
     
     @property
     def fluid_name(self):
@@ -740,6 +734,11 @@ class Fluid:
     @property
     def P(self):
         return self.p
+    
+    @property
+    def T_ref(self):
+        "Temperature at which the reference properties of the fluid were computed, either at initialization or by setting this attribute manually thereafter."
+        return self._T_ref
             
     @property
     def h_sat_liq(self):
@@ -796,30 +795,25 @@ class Fluid:
         return self._h_max
     
     @property
-    def T_ref(self):
-        "Temperature at which the reference properties of the fluid were computed at initialization"
-        return self._T_ref
-    
-    @property
     def cp_ref(self):
-        "Specific heat capacity at the reference temperature, in J/kg °C."
-        if not self._ref_conditions:
-            raise AttributeError("Fluid: Attribute 'cp_ref' is not defined. Argument 'T_ref' must be provided at initialization.")
-        return self._cp_ref
+        "Specific heat capacity at the reference temperature (T_ref), in J/kg °C."
+        if hasattr( self, "_cp_ref" ):
+            return self._cp_ref
+        return None
         
     @property
     def D_ref(self):
-        "Density at the reference temperature, in kg/m3"
-        if not self._ref_conditions:
-            raise AttributeError("Fluid: Attribute 'D_ref' is not defined. Argument 'T_ref' must be provided at initialization.")
-        return self._D_ref
+        "Density at the reference temperature (T_ref), in kg/m3."
+        if hasattr( self, "_D_ref" ):
+            return self._D_ref
+        return None
         
     @property
     def k_ref(self):
-        "Thermal conductivity at the reference temperature, in W/m K"
-        if not self._ref_conditions:
-            raise AttributeError("Fluid: Attribute 'k_ref' is not defined. Argument 'T_ref' must be provided at initialization.")
-        return self._k_ref
+        "Thermal conductivity at the reference temperature (T_ref), in W/m K"
+        if hasattr( self, "_k_ref" ):
+            return self._k_ref
+        return None
     
     @property
     def glycol_percentage(self):
@@ -848,6 +842,40 @@ class Fluid:
     @property
     def can_boil(self):
         return self._can_boil
+    
+    @T_ref.setter
+    def T_ref(self, value):
+        if value is None:
+            raise TypeError("Fluid: T_ref cannot be None.")
+        try:
+            value = float( value )
+        except:
+            raise TypeError("Fluid: T_ref must be a numeric value.")
+        if not ( value > self._T_min and value < self._T_max ):
+            raise FluidError(f"Fluid: T_ref must be larger than T_min: {self._T_min}, and smaller than T_max: {self._T_max}.")
+        self._T_ref = value
+        if self.fluid_name == 'Water':
+            self._cp_ref = float( PropsSI( 'C', 'T', value + 273.15, 'P', self.p, 'water' ) )
+            self._D_ref = float( PropsSI( 'D', 'T', value + 273.15, 'P', self.p, 'water' ) )
+            self._k_ref = float( PropsSI( 'conductivity', 'T', value + 273.15, 'P', self.p, 'water' ) )
+            return
+        
+        if "Glycol" in self.fluid_name:
+            assert hasattr( self, "_T_to_cp_poly" )
+            assert hasattr( self, "_T_to_D_poly" )
+            assert hasattr( self, "_T_to_k_poly" )
+            
+            self._cp_ref = float( self._T_to_cp_poly( value + 273.15 ) )
+            self._D_ref = float( self._T_to_D_poly( value + 273.15 ) )
+            self._k_ref = float( self._T_to_k_poly( value + 273.15 ) )
+            return
+        
+        assert hasattr( self, "_fluid_name_CP")
+        assert hasattr( self, "_p_CP" )
+        
+        self._cp_ref = float( PropsSI( 'C', 'T', value + 273.15, 'P', self._p_CP, self._fluid_name_CP ) )
+        self._D_ref = float( PropsSI( 'D', 'T', value + 273.15, 'P', self._p_CP, self._fluid_name_CP ) )
+        self._k_ref = float( PropsSI( 'conductivity', 'T', value + 273.15, 'P', self._p_CP, self._fluid_name_CP ) )
     
     def _process_array( self, method, array ):
         """

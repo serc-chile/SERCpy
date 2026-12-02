@@ -234,10 +234,7 @@ class HeatExchanger( Device ):
                 rated_flowrate_source = convert_units( rated_flowrate_source, flowrate_units, 'kg/s', density = fluid_source.D_ref )
                 rated_flowrate_load = convert_units( rated_flowrate_load, flowrate_units, 'kg/s', density = fluid_load.D_ref )
             
-            cp_source, cp_load = fluid_source.cp_ref, fluid_load.cp_ref
-            
-            C_source, C_load = cp_source * rated_flowrate_source, cp_load * rated_flowrate_load
-            
+            C_source, C_load = fluid_source.cp_ref * rated_flowrate_source, fluid_load.cp_ref * rated_flowrate_load
             C_min, C_max = min( [ C_source, C_load ] ), max( [ C_source, C_load ] )
             
             C_rel = C_min / C_max
@@ -246,7 +243,7 @@ class HeatExchanger( Device ):
             if 1 - C_rel < 1e-8:
                 self._UA = C_min * rated_effectiveness / ( 1 - rated_effectiveness )
             else:
-                NTU = float( - np.log( ( 1 - rated_effectiveness ) / ( 1 - C_rel*rated_effectiveness ) ) / ( 1 - C_rel ) )
+                NTU = float( np.log( ( 1 - C_rel*rated_effectiveness ) / ( 1 - rated_effectiveness ) ) / ( 1 - C_rel ) )
                 assert NTU > 0
                 self._UA = NTU * C_min
         
@@ -260,7 +257,7 @@ class HeatExchanger( Device ):
             if flowrate_units is not None:
                 rated_flowrate = convert_units( rated_flowrate, flowrate_units, 'kg/s', density = fluid.D_ref )
             
-            C = rated_flowrate*fluid.cp_ref
+            C = fluid.cp_ref * rated_flowrate
             
             self._UA = C * rated_effectiveness / ( 1 - rated_effectiveness )
         
