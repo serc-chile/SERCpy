@@ -32,63 +32,15 @@ from .config import (
 from scipy.optimize import minimize, Bounds
 
 # Numbers to define the fuctions that convert temperature to demand factors
-demand_cluster_coefficients = { 0: {"m_h": -0.015442188, "b_h": 1.085192073, "m_w": -0.007095331, "b_w": 1.060986187, "T_hl": 2.9 },
-                                1: {"m_h": -0.05875924, "b_h": 1.469535126, "m_w": -0.013263421, "b_w": 0.677907865, "T_hl": 17.4 },
-                                2: {"m_h": -0.095984753, "b_h": 1.771938814, "m_w": -0.012756454, "b_w": 0.406994714, "T_hl": 16.4 },
-                                3: {"m_h": -0.17801625, "b_h": 2.540402509, "m_w": -0.0214766, "b_w": 0.521041029, "T_hl": 12.9 } }
-        
-# List of argument names accepted by the DemandProfile class initializer function
-DemandProfile_accepted_args = [
+demand_cluster_coefficients = {
     
-    "fluid",
-    "fluid_cp",
-    "fluid_cp_units",
-    "fluid_density",
-    "fluid_density_units",
-    "pressure",
+    0: {"m_h": -0.015442188, "b_h": 1.085192073, "m_w": -0.007095331, "b_w": 1.060986187, "T_hl": 2.9 },
+    1: {"m_h": -0.05875924, "b_h": 1.469535126, "m_w": -0.013263421, "b_w": 0.677907865, "T_hl": 17.4 },
+    2: {"m_h": -0.095984753, "b_h": 1.771938814, "m_w": -0.012756454, "b_w": 0.406994714, "T_hl": 16.4 },
+    3: {"m_h": -0.17801625, "b_h": 2.540402509, "m_w": -0.0214766, "b_w": 0.521041029, "T_hl": 12.9 }
     
-    "op_start",
-    "op_end",
-    "op_start_saturday",
-    "op_end_saturday",
-    "op_start_sunday",
-    "op_end_sunday",
-    
-    "peak_demand_ratio_saturday",
-    "peak_demand_ratio_sunday",
-    
-    "daily_demand_ratio_saturday",
-    "daily_demand_ratio_sunday",
-    
-    "daily_demand_profile",
-    "daily_demand_profile_saturday",
-    "daily_demand_profile_sunday",
-    
-    "daily_demand_profiles",
-    "weekly_demand_profile",
-    
-    "weekly_demand_factors",
-    
-    "monthly_heat_demand",
-    "heat_demand_units",
-    
-    "monthly_consumption",
-    "consumption_units",
-    "heater",
-    
-    "monthly_production",
-    
-    "T_set",
-    "T_in",
-    
-    "Tamb_dependence",
-    "Tamb_profile",
-    
-    "smooth_Tamb_profile",
-    
-    "meteo_profile",
-    
-    ]
+    }
+
 
 class DemandProfile:
     
@@ -493,6 +445,17 @@ class DemandProfile:
         
         self._heater = self._validate_argument("heater", heater)
         
+        for var in kwargs:
+            
+            if not var in [
+                    
+                    "flowrate_profile",
+                    "demanded_power_profile",
+                    "T_in_profile",
+                    "T_set_profile", ]:
+                
+                raise TypeError( f"DemandProfile got an unexpected keyword argument '{var}'" )
+        
         if all( [ keyword in kwargs for keyword in [
                 
                 "flowrate_profile",
@@ -525,9 +488,9 @@ class DemandProfile:
             if consumption_units is None:
                 raise TypeError("Class DemandProfile: Argument 'consumption_units' must be provided when 'monthly_consumption' is provided.")
             try:
-                consumption_unit_type = get_unit_types( consumption_units )
+                assert get_unit_types( consumption_units ) in [ 'mass', 'volume', 'energy' ]
             except:
-                raise ValueError(f"Class DemandProfile: consumption units could not be identified. Value provided: '{ consumption_units }'.")
+                raise ValueError(f"Class DemandProfile: Argument 'consumption_units' (value provided: '{ consumption_units }') is not valid. The units provided must be energy units in the case of electric boilers, and mass or volume units for boilers that use any type of fuel.")
             self._monthly_heat_demand = self._heater.consumption_to_thermal_energy( monthly_consumption, consumption_units )
 
         else:
@@ -1224,9 +1187,6 @@ class DemandProfile:
         if type(argument_name) is not str:
             raise TypeError("DemandProfile._validate_argument: Argument 'argument_name' must be a string.")
         
-        if not argument_name in DemandProfile_accepted_args:
-            raise ValueError(f"Class DemandProfile: Unexpected argument name: {argument_name}")
-        
         if value is None:
             return None
             
@@ -1529,7 +1489,7 @@ class DemandProfile:
             
         if temp_units is not None:
             try:
-                T = convert_units(30, temp_units, 'C')
+                assert get_unit_types( temp_units ) == 'temperature'
             except:
                 raise TypeError(f"DemandProfile.define_temp_to_factor_func: Argument 'temp_units' ({temp_units}) is not valid.")
         
@@ -1696,7 +1656,7 @@ class DemandProfile:
             
         if temp_units is not None:
             try:
-                T = convert_units( 30 , temp_units, 'C' )
+                assert get_unit_types( temp_units ) == 'temperature'
             except:
                 raise TypeError(f"DemandProfile.compute_Tamb_dependence: Argument 'temp_units' ({temp_units}) is not valid.")
             

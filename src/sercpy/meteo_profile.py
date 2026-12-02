@@ -34,34 +34,6 @@ class FileFormatError(Exception):
 class LocationNeeded(Exception):
     pass
 
-MeteoProfile_valid_args = [
-    
-    "location",
-    "latitude",
-    "longitude",
-    
-    "ground_albedo",
-    
-    "api_key",
-    
-    "tmy_file_path",
-    "tmy_utc_offset",
-    "sep",
-    
-    "irradiance_units",
-    "temp_units",
-    "T_units",
-    
-    "elevation",
-    "elevation_units",
-    
-    "solar_field",
-    
-    "tz",
-    "time_zone",
-    
-    ]
-
 # time zone/tz
 # elevation
 # atmospheric_pressure
@@ -1065,9 +1037,6 @@ class MeteoProfile:
         """
         if type(argument_name) is not str:
             raise TypeError("MeteoProfile._validate_argument: Argument 'argument_name' must be a string.")
-        
-        if not argument_name in MeteoProfile_valid_args:
-            raise ValueError( f"MeteoProfile: '{argument_name}' is not a valid argument." )
             
         if value is None:
             return value

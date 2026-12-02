@@ -43,21 +43,6 @@ def _dblquad(func, a, b, gfun, hfun, args=()):
     return nquad(func, [temp_ranges, [a, b]], args=args,
                   opts={"epsabs": 1e-3, "limit": 200, "epsrel": 1e-3})[0]
 
-collector_allowed_arguments = [
-    
-    "model_name",
-    "area",
-    "length",
-    "width",
-    "n0",
-    "a1",
-    "a2",
-    "IAM",
-    "test_flowrate_per_m2",
-    "test_fluid",
-    
-    ]
-
 class NonConvertibleToArray(Exception):
     pass
 
@@ -351,9 +336,6 @@ class SolarCollector:
         
         if type(argument_name) is not str:
             raise TypeError("SolarCollector._validate_argument: Argument 'argument_name' must be a string.")
-        
-        if not argument_name in collector_allowed_arguments:
-            raise Exception(f"SolarCollector: Unknown argument name: {argument_name}")
             
         if value is None:
             return None
@@ -660,26 +642,6 @@ class SolarCollector:
         power = efficiency*irradiance*self._area
         h_out = h_in + power/flowrate
         return state_in.fluid.state( h = h_out )
-
-field_allowed_arguments = [
-    
-    "collector",
-    "coll_tilt",
-    "coll_azimuth",
-    "ground_albedo",
-    "total_colls",
-    "colls_in_series",
-    "coll_disposition",
-    "tube_direction",
-    "non_shadeable_colls",
-    "ground_fraction_covered",
-    "row_spacing",
-    "clear_horizon",
-    "release_vapor",
-    "vapor_tolerance",
-    "max_iterations",
-    
-    ]
 
 class SolarField( Device ):
     """
@@ -1638,9 +1600,6 @@ class SolarField( Device ):
         if type(argument_name) is not str:
             raise TypeError("SolarField._validate_argument: Argument 'argument_name' must be a string.")
             
-        if not argument_name in field_allowed_arguments:
-            raise ValueError( f"SolarField: '{argument_name}' is not a valid argument." )
-            
         if value is None:
             return None
         
@@ -2112,7 +2071,7 @@ class SolarField( Device ):
                 return
             
             if iteration_number == 0:
-                self._convergence = False
+                self.compute_input_convergence( prior = False )
             else:
                 self.compute_input_convergence()
                 if self._convergence:

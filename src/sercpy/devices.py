@@ -25,10 +25,18 @@ class Outlet:
         from sercpy.heat_exchanger import HeatExchanger
         
         #Create SolarField instance
-        solar_field = SolarField( ... )
+        solar_field = SolarField( 
+            
+            # solar field parameters
+            
+            )
         
         #Create HeatExchanger instance
-        heat_exchanger = HeatExchanger( ... )
+        heat_exchanger = HeatExchanger( 
+            
+            # heat exchanger parameters
+            
+            )
         
         # Connect an outlet of the heat exchanger to the inlet of the solar field
         solar_field.set_connections( inlet = heat_exchanger.outlet_source )
@@ -226,7 +234,7 @@ class Device:
         in terms of relative differences but in terms of absolute
         differences (°C for temperature, J/kg for specific enthalpy).
         Moreover, it is only mandatory to set a tolerance for **ONE**
-        of these two quantities (though the user may also specify values for both of them).
+        of these two quantities (it is allowed to specify both of them as well).
         
         There are two ways of setting the tolerances for temperature and specific enthalpy:
             
@@ -347,6 +355,41 @@ class Device:
         """
         Method that compares the current inputs with the last inputs received,
         and determines whether the convergence criteria are met.
+        
+        If convergence is not achieved, this method also
+        updates the last inputs received
+        by the device to the current input values,
+        assuming that, in this situation, the outputs of the device
+        will be re-computed based on the current inputs.
+        
+        In order for this method to be used, the convergence criteria of the
+        device should have been set previously with the method
+        `Device.set_convergence_criteria`.
+        
+        This method should be called from within the method `compute_outputs`
+        of the device. The regular workflow of the method `compute_outputs`,
+        regarding the convergence of the simulation, should look roughly like this:
+            
+        .. code-block:: python
+            
+            from sercpy.devices import Device
+            
+            class CustomDevice( Device ):
+                
+                def __init__(self):
+                    
+                    ## initializing function body
+                    
+                    self.outlet = Outlet()
+                
+                # Method compute_outputs: the main part of this example
+                def compute_outputs( operating_conditions, time_step_number ):
+                    
+                    if time_step_number == 0:
+                        self._convergence = False
+                        
+            
+            
         
         Parameters
         ----------
@@ -604,6 +647,11 @@ class SystemInlet( Device ):
         connections between the devices of the system. In the case of
         SystemInlet instances, it stores the conditions of the flow
         that is entering the thermal system.
+    
+    convergence : bool
+        Inherited from the base class `Device`. In the case of
+        SystemInlet instances, this attribute is set to `False` on the first
+        iteration of each time step, and to `True` on the next ones.
         
     Methods
     -------
@@ -636,11 +684,6 @@ class SystemInlet( Device ):
         heat_exchanger_1.set_connections( inlet_source = system_inlet.outlet )
     
     """
-    
-    def __init__(self):
-        
-        self.outlet = Outlet()
-    
     def compute_outputs( self, operating_conditions, iteration_number ):
         
         if iteration_number == 0:

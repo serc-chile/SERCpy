@@ -309,24 +309,59 @@ class Simulation:
 
 class HeatingSystem1( Simulation ):
     """
+    Simulation of a thermal system where a solar installation operates in series
+    with an auxiliary (conventional) heater.
     
+    The solar installation consists of a solar field coupled to a stratified
+    storage tank.
+    
+    The system has two heat exchangers: one through which the storage tank
+    receives energy from the solar field, and another one through which the thermal
+    load gets heated with energy from the storage tank.
+    
+    After getting pre-heated in the second heat exchanger just mentioned, the
+    flow that represents the thermal load of the system passes through a
+    conventional heater, where it receives the remaining energy needed to reach
+    the setpoint temperature.
+    
+    When the storage tank that belongs to the solar stage of the system is capable
+    of delivering more energy than that needed to reach the setpoint temperature of the
+    load flow, a controller automatically reduces the flowrate that is taken from the
+    storage tank to heat that flow, so that the setpoint is not surpassed.
+    
+    This system also has a "security shutdown controller". This controller
+    shuts down the solar field (actually, the pump that propels the heat transfer
+    fluid through the solar field) when a certain maximum temperature has been
+    reached inside the tank 
     
     Parameters
     ----------
     solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        complete here...
+        Solar field of the thermal system
     
     operating_conditions : :doc:`OperatingConditions </operating_conditions/operating_conditions>`
-        complete here...
+        Object that contains the conditions under which the system operates during a
+        typical year. The information stored in this object encompasses both
+        meteorological- and thermal demand conditions.
     
     storage_tank : :doc:`StorageTank </devices/storage/storagetank_class>`, optional
-        complete here...
+        Energy storage tank. If not provided, a tank is defined internally based
+        on the size of the solar field.
     
     conventional_heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`, optional
-        complete here...
+        Conventional boiler currently used as heat source, which is used as auxiliary
+        heater in the simulation. This object **must** be provided to the 
+        simulation, but it does not necessarily have to be provided through
+        this parameter. An indirect way of providing it is through the parameter
+        `operating_conditions`. In order for this to work,
+        a conventional heater must have been provided when initializing the
+        `DemandProfile` instance that was then used to
+        create the `OperatingConditions` instance (parameter `heater`
+        of `DemandProfile`).
     
     HX1 : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`, optional
-        complete here...
+        Heat exchanger through wich the storage tank gets charged with thermal energy
+        from the storage tank. If not provided, 
     
     HX2 : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`, optional
         complete here...
@@ -397,6 +432,8 @@ class HeatingSystem1( Simulation ):
             relative_tolerance = None,
             max_iterations = None, ):
         
+        # Check that solar_field, operating_conditions, and conventional_heater have been correctly provided.
+        
         if not isinstance(solar_field, SolarField):
             raise TypeError("HeatingSystem1: Argument 'solar_field' must be an instance of sercpy.solar.SolarField'.")
         
@@ -415,9 +452,12 @@ class HeatingSystem1( Simulation ):
             
         else:
             raise TypeError("HeatingSystem1: Argument 'operating_conditions' (class: OperatingConditions) does not have a conventional heater stored as attribute. Hence, the heater must be provided as argument to HeatingSystem1.")
-            
+        
+        # Copy the heater to simulate the solar system and the control system  (boiler only) in parallel
+        
         auxiliary_heater = conventional_heater.copy()
         
+        # Compute features of the storage tank if it was not provided by the user
         if storage_tank is None:
             
             if tank_max_temp is None:
@@ -482,13 +522,71 @@ class HeatingSystem1( Simulation ):
                         raise ValueError(f"HeatingSystem1: Models for water-glycol mixtures are limited to 120°C. The maximum temperature set for the tank ({tank_max_temp}°C) is too close to this limit or higher than it. Consider switching to a thermal oil, or pressurized water, as energy storing fluid.")
                     raise ValueError(f"HeatingSystem1: The boiling temperature of the fluid stored inside the tank is too low for the maximum temperature set for the tank ({tank_max_temp}°C). Consider switching to a thermal oil as energy storing fluid, or rising the pressure of the water inside the tank.")
         
+        # Define inlet positions of the storage tank
         if not storage_tank.io_positions_defined:
             storage_tank.io_relative_heights = [ ( 1, 0 ), ( 0, 1 ) ]
+        
+        # Define solar field's heat transfer fluid
+        if solar_field_fluid is None:
+            
+            if tank_max_temp > 105:
+                solar_field_fluid_T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10
+                solar_field_fluid = Fluid( 'therminol 66', T_ref = solar_field_fluid_T_ref )
+            else:
+                solar_field_fluid = Fluid("Ethylene Glycol 30%", T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10 )
+        else:
+            if not isinstance( solar_field_fluid, Fluid ):
+                raise ValueError("HeatingSystem1: Argument 'solar_field_fluid' must be an instance of sercpy.fluids.Fluid.")
+                
+        ## Compute default (recommended) rated flowrates for the three pumps of the system
+        ## Compute reference reference cp values
+        if hasattr( solar_field_fluid, "cp_ref" ):
+            solar_field_fluid_cp_ref = solar_field_fluid.cp_ref
+        else:
+            solar_field_fluid_cp_ref = solar_field_fluid.state( T = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10 ).cp
+        
+        # TO DO: Generalize for solar fields whose collectors have been tested with fluids different from water
+        solar_field_default_flowrate = solar_field.rated_flowrate * 4184 / solar_field_fluid_cp_ref
+        
+        tank_fluid_cp_ref = storage_tank.stored_fluid.cp_ref
+        
+        if hasattr( operating_conditions.fluid, "cp_ref" ):
+            load_fluid_cp_ref = operating_conditions.fluid.cp_ref
+        else:
+            load_fluid_cp_ref = operating_conditions.fluid.state( T = ( operating_conditions.max_Tset + operating_conditions.min_Tin ) / 2 ).cp
+        
+        # Defult flowrates
+        solar_field_default_flowrate = solar_field.rated_flowrate * 4184 / solar_field_fluid_cp_ref
+        tank_charge_default_flowrate = solar_field_default_flowrate * solar_field_fluid_cp_ref / tank_fluid_cp_ref
+        tank_discharge_default_flowrate = operating_conditions.max_flowrate * load_fluid_cp_ref / tank_fluid_cp_ref
+            
+        # Define Pump instances if they have not been provided by the user
+        if solar_field_pump is None:
+            solar_field_pump = Pump( solar_field_default_flowrate )
+        
+        if not isinstance( solar_field_pump, Pump ):
+            raise TypeError("HeatingSystem1: Argument 'solar_field_pump' must be an instance of sercpy.pump.Pump.")
+        
+        if tank_charge_pump is None:
+            tank_charge_pump = Pump( tank_charge_default_flowrate )
+        
+        if not isinstance( tank_charge_pump, Pump ):
+            raise TypeError("HeatingSystem1: Argument 'tank_charge_pump' must be an instance of sercpy.pump.Pump.")
+        
+        if tank_discharge_pump is None:
+            tank_discharge_pump = Pump( tank_discharge_default_flowrate )
+        
+        if not isinstance( tank_discharge_pump, Pump ):
+            raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.pump.Pump.")
+            
+        # Compute default flowrates of the heat exchangers
+        HX1_default_rated_flowrate = max( [  solar_field_pump.rated_flowrate * solar_field_fluid_cp_ref / 4184,  tank_charge_pump.rated_flowrate * tank_fluid_cp_ref / 4184 ] )
+        HX2_default_rated_flowrate = max( [  tank_discharge_pump.rated_flowrate * tank_fluid_cp_ref / 4184,  operating_conditions.max_flowrate * load_fluid_cp_ref / 4184 ] )
         
         if HX1 is None:
             HX1 = HeatExchanger(
                 rated_effectiveness = 0.85,
-                rated_water_flowrate = solar_field.rated_flowrate )
+                rated_water_flowrate = HX1_default_rated_flowrate )
         
         if not isinstance(HX1, HeatExchanger):
             raise TypeError("HeatingSystem1: Argument 'HX1' must be an instance of sercpy.heat_exchanger.HeatExchanger.")
@@ -496,29 +594,10 @@ class HeatingSystem1( Simulation ):
         if HX2 is None:
             HX2 = HeatExchanger(
                 rated_effectiveness = 0.85,
-                rated_water_flowrate = operating_conditions.max_flowrate )
+                rated_water_flowrate = HX2_default_rated_flowrate )
         
         if not isinstance(HX2, HeatExchanger):
             raise TypeError("HeatingSystem1: Argument 'HX2' must be an instance of sercpy.heat_exchanger.HeatExchanger.")
-        
-        if solar_field_pump is None:
-            solar_field_pump = Pump( solar_field.rated_flowrate )
-        else:
-            if not isinstance( solar_field_pump, Pump ):
-                raise TypeError("HeatingSystem1: Argument 'solar_field_pump' must be an instance of sercpy.pump.Pump.")
-            solar_field_pump = solar_field_pump
-                
-        if tank_charge_pump is None:
-            tank_charge_pump = Pump( solar_field.rated_flowrate )
-        
-        if not isinstance( tank_charge_pump, Pump ):
-            raise TypeError("HeatingSystem1: Argument 'tank_charge_pump' must be an instance of sercpy.pump.Pump.")
-            
-        if tank_discharge_pump is None:
-            tank_discharge_pump = Pump( operating_conditions.max_flowrate )
-        
-        if not isinstance( tank_discharge_pump, Pump ):
-            raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.pump.Pump.")
         
         system_inlet_solar = SystemInlet()
         system_inlet_control = SystemInlet()
@@ -532,17 +611,6 @@ class HeatingSystem1( Simulation ):
         HX2.set_connections( inlet_source = tank_discharge_pump.outlet, inlet_load = system_inlet_solar.outlet )
         auxiliary_heater.set_connections( inlet = HX2.outlet_load )
         conventional_heater.set_connections( inlet = system_inlet_control.outlet )
-        
-        if solar_field_fluid is None:
-            
-            if tank_max_temp > 105:
-                solar_field_fluid_T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10
-                solar_field_fluid = Fluid( 'therminol 66', T_ref = solar_field_fluid_T_ref )
-            else:
-                solar_field_fluid = Fluid("Ethylene Glycol 30%", T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10 )
-        else:
-            if not isinstance( solar_field_fluid, Fluid ):
-                raise ValueError("HeatingSystem1: Argument 'solar_field_fluid' must be an instance of sercpy.fluids.Fluid.")
         
         solar_field.outlet.flowrate = 0
         solar_field.outlet.state = solar_field_fluid.state( T = 40 )

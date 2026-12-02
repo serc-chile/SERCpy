@@ -439,6 +439,14 @@ class Fluid:
         except:
             raise TypeError("Fluid: Argument 'fluid_name' must be convertible to string.")
             
+        if T_ref is not None:
+            try:
+                T_ref = float( T_ref )
+            except:
+                raise TypeError("Fluid: Argument 'T_ref' must be convertible to type 'float'.")
+        
+        self._T_ref = T_ref
+            
         if p is None and P is not None:
             p = P
         
@@ -788,22 +796,27 @@ class Fluid:
         return self._h_max
     
     @property
+    def T_ref(self):
+        "Temperature at which the reference properties of the fluid were computed at initialization"
+        return self._T_ref
+    
+    @property
     def cp_ref(self):
-        "Get specific heat capacity at the reference temperature, in J/kg °C."
+        "Specific heat capacity at the reference temperature, in J/kg °C."
         if not self._ref_conditions:
             raise AttributeError("Fluid: Attribute 'cp_ref' is not defined. Argument 'T_ref' must be provided at initialization.")
         return self._cp_ref
         
     @property
     def D_ref(self):
-        "Get density at the reference temperature, in J/kg °C."
+        "Density at the reference temperature, in kg/m3"
         if not self._ref_conditions:
             raise AttributeError("Fluid: Attribute 'D_ref' is not defined. Argument 'T_ref' must be provided at initialization.")
         return self._D_ref
         
     @property
     def k_ref(self):
-        "Get thermal conductivity at the reference temperature, in J/kg °C."
+        "Thermal conductivity at the reference temperature, in W/m K"
         if not self._ref_conditions:
             raise AttributeError("Fluid: Attribute 'k_ref' is not defined. Argument 'T_ref' must be provided at initialization.")
         return self._k_ref

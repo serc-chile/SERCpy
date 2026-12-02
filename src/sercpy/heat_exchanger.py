@@ -7,17 +7,7 @@ Created on Wed Nov 11 16:07:23 2026
 
 from .devices import Device, Outlet
 import numpy as np
-
-HX_allowed_arguments = [
-    
-    "UA",
-    "rated_effectiveness",
-    "rated_water_flowrate",
-    "release_vapor",
-    "vapor_tolerance",
-    "max_iterations",
-    
-    ]
+from .units import get_unit_types, convert_units
 
 class HeatExchanger( Device ):
     r"""
@@ -34,9 +24,7 @@ class HeatExchanger( Device ):
     specified:
         
         - The **rated effectiveness**, i.e., the effectiveness of the heat exchanger when it operates under nominal conditions.
-        - The **rated water flowrate**, i.e., the nominal flowrate of the heat exchanger.
-          Water is assumed as heat transfer fluid to compute UA; nevertheless, any :doc:`Fluid </fluids/fluid_class>` can be used
-          to obtain results with an already initialized instance.
+        - The **rated flowrates**, i.e., the nominal flowrates with which the heat exchanger is meant to operate.
         
     If only the rated effectiveness of the heat exchanger is provided, constant effectiveness is assumed.
     
@@ -54,8 +42,60 @@ class HeatExchanger( Device ):
         `UA` is computed from these two parameters.
         Otherwise, constant effectiveness is assumed.
     
-    rated_water_flowrate : float
-        Nominal water flowrate of the heat exchanger (kg/s).
+    rated_flowrate : float
+        Nominal flowrate on **both** sides of the heat exchanger (i.e. source side
+        and load side). If both sides of the heat exchanger operate with different flowrates,
+        the parameters `rated_flowrate_source` and `rated_flowrate_load` should be
+        used instead of this one. The units are 'kg/s' unless a different unit is declared
+        through the parameter `flowrate_units`.
+        
+    fluid : :doc:`Fluid </fluids/fluid_class>` or str
+        Heat transfer fluid on **both** sides of the heat exchanger.
+        If the value provided is a string, it must be a valid name to
+        initialize an instance of :doc:`sercpy.fluids.Fluid </fluids/fluid_class>`.
+        This parameter is only taken into account if the parameter
+        `rated_flowrate` is also used. If the parameters
+        `rated_flowrate_source` and `rated_flowrate_load` are
+        used instead to declare different flowrates
+        on both sides of the heat exchanger, then the parameters
+        `fluid_source` and `fluid_load` should be used to declare the
+        fluids used on each side. If this
+        parameter is not provided, water is assumed 
+        by default.
+    
+    rated_flowrate_source : float
+        Nominal flowrate on the source side of the heat exchanger.
+        This parameter must be provided along with `rated_flowrate_load`.
+        The units are 'kg/s' unless a different unit is declared
+        through the parameter `flowrate_units`.
+    
+    rated_flowrate_load : :doc:`Fluid </fluids/fluid_class>` or str
+        Nominal flowrate on the load side of the heat exchanger.
+        This parameter must be provided along with `rated_flowrate_source`.
+        The units are 'kg/s' unless a different unit is declared
+        through the parameter `flowrate_units`.
+    
+    fluid_source : :doc:`Fluid </fluids/fluid_class>` or str
+        Heat transfer fluid on the source side of the heat exchanger.
+        If the value provided is a string, it must be a valid name to
+        initialize an instance of :doc:`sercpy.fluids.Fluid </fluids/fluid_class>`.
+        This parameter is only taken into account if the parameters
+        `rated_flowrate_source` and `rated_flowrate_load` are also used. 
+        If not provided, water is assumed by default.
+    
+    fluid_load : :doc:`Fluid </fluids/fluid_class>` or str
+        Heat transfer fluid on the load side of the heat exchanger.
+        If the value provided is a string, it must be a valid name to
+        initialize an instance of :doc:`sercpy.fluids.Fluid </fluids/fluid_class>`.
+        This parameter is only taken into account if the parameters
+        `rated_flowrate_source` and `rated_flowrate_load` are also used. 
+        If not provided, water is assumed by default.
+    
+    flowrate_units : str
+        Units in which the parameters `rated_flowrate`, `rated_flowrate_source`,
+        and `rated_flowrate_load` (not all of them are mandatory at the same time)
+        are being provided. Both volumetric flowrate and mass flowrate units are
+        valid. See :doc:`Units </units/units>`
     
     release_vapor : bool, optional
         If this parameter is set to `True`, the vapor produced when the saturation
@@ -141,55 +181,108 @@ class HeatExchanger( Device ):
         was called. If no vapor is released, this value will be `True`.
     
     """
-    def __init__(self, *,
-                 UA = None,
-                 rated_effectiveness = None,
-                 rated_water_flowrate = None,
-                 release_vapor = None,
-                 vapor_tolerance = None,
-                 max_iterations = None ):
+    def __init__( self, *,
+                  UA = None,
+                  rated_effectiveness = None,
+                  rated_flowrate = None,
+                  fluid = None,
+                  rated_flowrate_source = None,
+                  rated_flowrate_load = None,
+                  fluid_source = None,
+                  fluid_load = None,
+                  flowrate_units = None,
+                  release_vapor = None,
+                  vapor_tolerance = None,
+                  max_iterations = None ):
+        
+        # Validate arguments
+        UA = self._validate_argument("UA", UA)
+        rated_effectiveness = self._validate_argument("rated_effectiveness", rated_effectiveness)
+        rated_flowrate = self._validate_argument("rated_flowrate", rated_flowrate)
+        fluid = self._validate_argument("fluid", fluid)
+        rated_flowrate_source = self._validate_argument("rated_flowrate_source", rated_flowrate_source)
+        rated_flowrate_load = self._validate_argument("rated_flowrate_load", rated_flowrate_load)
+        fluid_source = self._validate_argument("fluid_source", fluid_source)
+        fluid_load = self._validate_argument("fluid_load", fluid_load)
+        flowrate_units = self._validate_argument("flowrate_units", flowrate_units)
+        release_vapor = self._validate_argument("release_vapor", release_vapor)
+        vapor_tolerance = self._validate_argument("vapor_tolerance", vapor_tolerance)
+        max_iterations = self._validate_argument("max_iterations", max_iterations)
             
         if UA is None and rated_effectiveness is None:
             raise ValueError("HeatExchanger: At least one of the parameters 'UA' and 'rated_effectiveness' must be provided.")
         
         # Case 1: UA is provided directly
         elif UA is not None:
-            self._UA = self._validate_argument("UA", UA)
+            self._UA = UA
         
-        # Case 2: UA is extracted from rated_effectiveness and rated_water_flowrate
-        elif rated_effectiveness is not None and rated_water_flowrate is not None:
+        # Case 2: UA is computed from rated_effectiveness, rated_flowrate_source and rated_flowrate_load
+        elif rated_flowrate_source is not None or rated_flowrate_load is not None:
             
-            rated_effectiveness = self._validate_argument("rated_effectiveness", rated_effectiveness)
-            rated_water_flowrate = self._validate_argument("rated_water_flowrate", rated_water_flowrate)
+            if rated_flowrate_source is None or rated_flowrate_load is None:
+                raise TypeError("HeatExchanger: If one of the parameters 'rated_flowrate_source' and 'rated_flowrate_load' is provided, both of them must be provided.")
             
-            cp = 4184
-            C = rated_water_flowrate*cp
+            if fluid_source is not None or fluid_load is not None:
+                if fluid_source is None or fluid_load is None:
+                    raise TypeError("HeatExchanger: If one of the parameters 'fluid_source' and 'fluid_load' is provided, both of them must be provided.")
+            else:
+                from .fluids import Fluid
+                fluid_source = Fluid( 'water', p = 200000, T_ref = 50 )
+                fluid_load = fluid_source
+                
+            if flowrate_units is not None:
+                rated_flowrate_source = convert_units( rated_flowrate_source, flowrate_units, 'kg/s', density = fluid_source.D_ref )
+                rated_flowrate_load = convert_units( rated_flowrate_load, flowrate_units, 'kg/s', density = fluid_load.D_ref )
+            
+            cp_source, cp_load = fluid_source.cp_ref, fluid_load.cp_ref
+            
+            C_source, C_load = cp_source * rated_flowrate_source, cp_load * rated_flowrate_load
+            
+            C_min, C_max = min( [ C_source, C_load ] ), max( [ C_source, C_load ] )
+            
+            C_rel = C_min / C_max
+            assert C_rel <= 1
+            
+            if 1 - C_rel < 1e-8:
+                self._UA = C_min * rated_effectiveness / ( 1 - rated_effectiveness )
+            else:
+                NTU = float( - np.log( ( 1 - rated_effectiveness ) / ( 1 - C_rel*rated_effectiveness ) ) / ( 1 - C_rel ) )
+                assert NTU > 0
+                self._UA = NTU * C_min
+        
+        # Case 3: UA is computed from rated_effectiveness and rated_flowrate
+        elif rated_flowrate is not None:
+            
+            if fluid is None:
+                from .fluids import Fluid
+                fluid = Fluid( 'water', p = 200000, T_ref = 50 )
+            
+            if flowrate_units is not None:
+                rated_flowrate = convert_units( rated_flowrate, flowrate_units, 'kg/s', density = fluid.D_ref )
+            
+            C = rated_flowrate*fluid.cp_ref
             
             self._UA = C * rated_effectiveness / ( 1 - rated_effectiveness )
         
-        # Case 3: Only effectiveness is provided. Constant-effectiveness HX is used
-        elif rated_effectiveness is not None:
-            
-            self._rated_effectiveness = self._validate_argument("rated_effectiveness", rated_effectiveness)
-            self._UA = None
-        
+        # Case 4: Only effectiveness is provided. Constant-effectiveness model is used
         else:
-            raise Exception("HeatExchanger: Unexpected error. No combination of valid parameters for initialization was found.")
+            self._rated_effectiveness = rated_effectiveness
+            self._UA = None
             
         if release_vapor is None:
             self._release_vapor = True
         else:
-            self._release_vapor = self._validate_argument("release_vapor", release_vapor)
+            self._release_vapor = release_vapor
         
         if vapor_tolerance is None:
             self._vapor_tolerance = 1e-3
         else:
-            self._vapor_tolerance = self._validate_argument("vapor_tolerance", vapor_tolerance)
+            self._vapor_tolerance = vapor_tolerance
         
         if max_iterations is None:
             self._max_iterations = 30
         else:
-            self._max_iterations = self._validate_argument("max_iterations", max_iterations)
+            self._max_iterations = max_iterations
             
         self.outlet_source = Outlet()
         self.outlet_load = Outlet()
@@ -271,10 +364,7 @@ class HeatExchanger( Device ):
         
         if type(argument_name) is not str:
             raise TypeError("HeatExchanger._validate_argument: Argument 'argument_name' must be a string.")
-            
-        if not argument_name in HX_allowed_arguments:
-            raise ValueError( f"HeatExchanger: '{argument_name}' is not a valid argument." )
-            
+        
         if value is None:
             return None
         
@@ -282,34 +372,66 @@ class HeatExchanger( Device ):
             try:
                 value = float( value )
             except:
-                raise TypeError("HeatExchanger: Parameter 'UA' must be convertible to type 'float'.")
+                raise TypeError("HeatExchanger: Argument 'UA' must be convertible to type 'float'.")
             if not value > 0:
-                raise ValueError("HeatExchange: Parameter 'UA' must be > 0.")
+                raise ValueError("HeatExchange: Argument 'UA' must be > 0.")
         
         if argument_name == "rated_effectiveness":
             try:
                 value = float( value )
             except:
-                raise TypeError("HeatExchanger: Parameter 'rated_effectiveness' must be convertible to type 'float'.")
+                raise TypeError("HeatExchanger: Argument 'rated_effectiveness' must be convertible to type 'float'.")
             
-            if not ( value >= 0.05 and value <= 0.999 ):
-                raise ValueError("HeatExchanger: Parameter 'rated_effectiveness' must be in the range 0.05 <= rated_effectiveness <= 0.999.")
-            
-        if argument_name == "rated_water_flowrate":
+            if not ( value >= 0.001 and value <= 0.999 ):
+                raise ValueError("HeatExchanger: Argument 'rated_effectiveness' must be in the range 0.001 <= rated_effectiveness <= 0.999.")
+        
+        if argument_name in [
+                
+                "rated_flowrate",
+                "rated_flowrate_source",
+                "rated_flowrate_load" ]:
             try:
                 value = float( value )
             except:
-                raise TypeError("HeatExchanger: Parameter 'rated_water_flowrate' must be convertible to type 'float'.")
+                raise TypeError(f"HeatExchanger: Argument '{argument_name}' must be convertible to type 'float'.")
             
             if not value > 0:
-                raise ValueError("HeatExchanger: Parameter 'rated_water_flowrate' must be > 0.")
+                raise ValueError("HeatExchanger: Argument '{argument_name}' must be > 0.")
+        
+        if argument_name in [
+                
+                "fluid",
+                "fluid_source",
+                "fluid_load", ]:
             
-        if argument_name == "release_vapor":
+            from .fluids import Fluid, FluidNameError
+            
+            if not ( isinstance( value, Fluid ) or type( value ) is str ):
+                raise TypeError(f"HeatExchanger: Argument '{argument_name}' must be either a string or and instance of sercpy.fluids.Fluid.")
+            
+            if type( value ) is str:
+                try:
+                    value_2 = Fluid( value, p = 200000, T_ref = 50 )
+                except FluidNameError:
+                    raise TypeError(f"HeatExchanger: Argument '{argument_name}' (value: '{value}') is not a valid name to initialize an instance of sercpy.fluids.Fluid.")
+                value = value_2
+            
+            if value.T_ref is None:
+                raise AttributeError(f"HeatExchanger: Argument '{argument_name}' (instance of sercpy.fluids.Fluid) does not have reference properties. To fix this, assign a reference temperature (parameter 'T_ref') when initializing the fluid.")
+        
+        if argument_name == "flowrate_units":
+            if not type( value ) is str:
+                raise TypeError("HeatExchanger: Argument 'flowrate_units' must be a string.")
             try:
-                value = bool( value )
+                assert get_unit_types( value ) in [ 'mass / time', 'volume / time' ]
             except:
-                raise TypeError("HeatExchanger: Parameter 'release_vapor' must be a boolean value.")
-            
+                raise ValueError(f"HeatExchanger: Argument 'flowrate_units' (value: {value}) was not identified as a flowrate unit.")
+        
+        if argument_name == "release_vapor":
+            if not ( type(value) is bool or value in [ 0, 1 ] ):
+                raise TypeError("HeatExchanger: Argument 'release_vapor' must be a boolean value.")
+            value = bool(value)
+        
         if argument_name == "vapor_tolerance":
             try:
                 value = float( value )
@@ -317,7 +439,7 @@ class HeatExchanger( Device ):
                 raise TypeError("HeatExchanger: Argument 'vapor_tolerance' must be converible to type 'float'.")
             if not ( value >= 1e-8 and value <= 1e-1 ):
                 raise ValueError("HeatExchanger: Argument 'vapor_tolerance' must be in the range 1e-8 <= vapor_tolerance <= 1e-1.")
-            
+        
         if argument_name == "max_iterations":
             try:
                 assert value.is_integer()
@@ -327,7 +449,7 @@ class HeatExchanger( Device ):
                 
             if not ( value >= 3 and value <= 300 ):
                 raise ValueError("HeatExchanger: Argument 'max_iterations' must be in the range 3 <= max_iterations <= 300.")
-                
+        
         return value
     
     def _compute_effectiveness(self, flowrate_source, cp_source, flowrate_load, cp_load):
@@ -343,7 +465,7 @@ class HeatExchanger( Device ):
             epsilon = 1
         else:
             NTU = self._UA/C_min
-            if C_rel == 1:
+            if abs( 1 - C_rel ) < 1e-8:
                 epsilon = NTU/(1 + NTU)
             else:
                 epsilon = float( ( 1 - np.exp( -NTU * ( 1 - C_rel ) ) ) / ( 1 - C_rel * np.exp( -NTU * ( 1 - C_rel ) ) ) )
@@ -457,7 +579,7 @@ class HeatExchanger( Device ):
                 return
                 
             if iteration_number == 0:
-                self._convergence = False
+                self.compute_input_convergence( prior = False )
             else:
                 self.compute_input_convergence()
                 if self._convergence:

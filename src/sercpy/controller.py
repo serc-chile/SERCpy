@@ -141,7 +141,7 @@ class SolarController( Controller ):
             return
         
         if not security_control_signal in [ 0, 1 ]:
-            raise ValueError(f"SolarController: Only 1 and 0 should be received from security shutdown controller. Value received: {security_control_signal}")
+            raise ValueError(f"SolarController: Only 1 or 0 should be received from security shutdown controller. Value received: {security_control_signal}")
         
         self._convergence = convergence and ( security_control_signal == self._security_control_signal_last )
         self._security_control_signal_last = security_control_signal
@@ -231,6 +231,8 @@ class LoadTempController( Controller ):
         self._last_signal_weight = last_signal_weight
         
         self._min_signal = controlled_pump.minimum_flowrate / controlled_pump.rated_flowrate
+        if self._min_signal == 0:
+            self._min_signal = 1e-4
         controlled_pump.set_connections( controller = self )
         
     def _check_condition( self, demanded_flowrate, HX_load_state_in, HX_load_state_out, set_state, tank_top_temp ):
@@ -326,7 +328,9 @@ class LoadTempController( Controller ):
             self._new_state = self._current_state
         
         if iteration_number == 0:
-            self._convergence = False
+            self.compute_input_convergence(
+                relative_inputs = [ HX_load_flowrate ],
+                state_inputs = [ HX_load_state_in, HX_load_state_out ], prior = False )
             self._update_signal_value( HX_load_flowrate, HX_load_state_in, HX_load_state_out, set_state, tank_top_temp )
             return
         else:
@@ -467,6 +471,8 @@ class TankChargeController( Controller ):
         self._temp_tolerance = temp_tolerance
         
         self._min_signal = controlled_pump.minimum_flowrate / controlled_pump.rated_flowrate
+        if self._min_signal == 0:
+            self._min_signal = 1e-4
         controlled_pump.set_connections( controller = self )
         
     def _check_condition( self, heat_source_control_signal, HX_load_state_in, HX_load_state_out ):
@@ -533,7 +539,9 @@ class TankChargeController( Controller ):
             return
         
         if iteration_number == 0:
-            self._convergence = False
+            self.compute_input_convergence(
+                relative_inputs = [ heat_source_control_signal, HX_load_flowrate ],
+                state_inputs = [ HX_load_state_in, HX_load_state_out ], prior = False )
             self._update_signal_value( heat_source_control_signal, HX_load_state_in, HX_load_state_out )
             return
         else:

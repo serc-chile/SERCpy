@@ -9,16 +9,6 @@ from .devices import Outlet, Device
 from .units import get_unit_types, convert_units
 import warnings
 
-pump_allowed_arguments = [
-    
-    "rated_flowrate",
-    "flowrate_units",
-    "rated_power",
-    "power_units",
-    "minimum_flowrate",
-    
-    ]
-
 class Pump( Device ):
     r"""
     Model for a pump with controllable flowrate.
@@ -44,6 +34,9 @@ class Pump( Device ):
     
     Parameters
     ----------
+    fluid : :doc:`Fluid </fluids/fluid_class>`
+        Model for the fluid that is propelled by the pump.
+    
     rated_flowrate : float
         Rated flowrate of the pump. It is the flowrate imposed by the pump when
         the control signal it receives is equal to `1`.
@@ -117,6 +110,7 @@ class Pump( Device ):
     def __init__(
             
             self,
+            fluid,
             rated_flowrate, *,
             flowrate_units = None,
             rated_power = None,
@@ -125,37 +119,35 @@ class Pump( Device ):
             
             ):
         
-        if rated_flowrate is None:
-            raise TypeError("Pump: rated_flowrate cannot be None.")
+        if fluid is None:
+            raise TypeError("Pump: Argument 'fluid' cannot be None.")
         
+        if rated_flowrate is None:
+            raise TypeError("Pump: Argument 'rated_flowrate' cannot be None.")
+        
+        fluid = self._validate_argument( "fluid", fluid )
         rated_flowrate = self._validate_argument( "rated_flowrate", rated_flowrate )
         flowrate_units = self._validate_argument("flowrate_units", flowrate_units)
+        minimum_flowrate = self._validate_argument( "minimum_flowrate", minimum_flowrate )
         
-        if flowrate_units is None:
-            self._flowrate_type = 'm'
-            flowrate_units = 'kg/s'
+        self._fluid = fluid
         
-        if self._flowrate_type == 'm':
-            self._rated_flowrate = convert_units( rated_flowrate, flowrate_units, 'kg/s' )
+        if flowrate_units is not None:
+            self._rated_flowrate = convert_units( rated_flowrate, flowrate_units, 'kg/s', density = self._fluid.D_ref )
         else:
-            assert self._flowrate_type == 'v'
-            self._rated_flowrate = convert_units( rated_flowrate, flowrate_units, 'm3/s' )
-        
+            self._rated_flowrate = rated_flowrate
+            
         if minimum_flowrate is not None:
-            
-            minimum_flowrate = self._validate_argument( "minimum_flowrate", minimum_flowrate )
-            
-            if self._flowrate_type == 'm':
-                self._minimum_flowrate = convert_units( minimum_flowrate, flowrate_units, 'kg/s' )
-            else:
-                assert self._flowrate_type == 'v'
-                self._minimum_flowrate = convert_units( minimum_flowrate, flowrate_units, 'm3/s' )
-            
+            self._minimum_flowrate = minimum_flowrate
             if not ( self._minimum_flowrate < self._rated_flowrate ):
                 raise ValueError("Pump: Argument 'minimum_flowrate' must be smaller than 'rated_flowrate'.")
-        
         else:
             self._minimum_flowrate = self._rated_flowrate*1e-2
+        
+        if self._fluid.fluid_name == 'Water':
+            self._water_equivalent_flowrate = self._rated_flowrate
+        else:
+            self._water_equivalent_flowrate = self._rated_flowrate * self._fluid.cp_ref / 4184
         
         if rated_power is None:
             rated_power = 0
@@ -170,6 +162,9 @@ class Pump( Device ):
         self._rated_power = convert_units( rated_power, power_units, "W" )
         
         self.outlet = Outlet()
+        
+        self.outlet.flowrate = 0
+        self.outlet.state = self._fluid.state( T = self._fluid.T_ref )
     
     @property
     def convergence(self):
@@ -187,21 +182,13 @@ class Pump( Device ):
         
     @property
     def rated_flowrate( self ):
-        "Rated flowrate of the pump. It is the same as the value introduced by the user at initialization, expressed in SI units."
+        "Rated flowrate of the pump, in kg/s."
         return self._rated_flowrate
     
     @property
     def minimum_flowrate( self ):
-        "Minimum flowrate of the pump. It is the same as the value introduced by the user at initialization, expressed in SI units."
+        "Minimum flowrate of the pump in kg/s."
         return self._minimum_flowrate
-    
-    @property
-    def flowrate_units( self ):
-        "Units of `rated_flowrate` and `minimum_flowrate`. It is either 'kg/s' or 'm3/s', depending on whether the flowrates introduced by the user at initalization were mass flowrates or volumetric flowrates."
-        if self._flowrate_type == 'm':
-            return 'kg/s'
-        else:
-            return 'm3/s'
     
     def _validate_argument( self, argument_name, value ):
         """
@@ -229,21 +216,23 @@ class Pump( Device ):
         """
         
         if type( argument_name ) is not str:
-            raise TypeError("HeatExchanger._validate_argument: Argument 'argument_name' must be a string.")
-            
-        if not argument_name in pump_allowed_arguments:
-            raise ValueError( f"HeatExchanger: '{argument_name}' is not a valid argument." )
+            raise TypeError("Pump._validate_argument: Argument 'argument_name' must be a string.")
             
         if value is None:
             return None
         
-        if argument_name == [
+        if argument_name == 'fluid':
+            
+            from .fluids import Fluid
+            if not isinstance(value, Fluid):
+                raise TypeError("Pump: Argument 'fluid' must be an instance of sercpy.fluids.Fluid.")
+            if value.T_ref is None:
+                raise AttributeError("Pump: fluid provided does not have reference properties. To fix this, assign a reference temperature (parameter 'T_ref') when initializing the fluid.")
+        
+        if argument_name in [
                 
                 "rated_flowrate",
-                "rated_power",
-                "minimum_flowrate",
-                
-                ]:
+                "rated_power", ]:
             
             try:
                 value = float( value )
@@ -252,34 +241,32 @@ class Pump( Device ):
             
             if not value > 0:
                 raise ValueError(f"Pump: Argument '{argument_name}' must be larger than zero.")
-            
+                
+        if argument_name == "minimum_flowrate":
+            try:
+                value = float( value )
+            except:
+                raise TypeError("Pump: Argument 'minimum_flowrate' must be convertible to type 'float'.")
+            if not value >= 0:
+                raise ValueError("Pump: Argument 'minimum_flowrate' must be >= 0.")
         
         if argument_name == "power_units":
             
-            try:
-                value = str( value )
-            except:
-                raise TypeError("Pump: Argument 'power_units' must be convertible to type 'str'.")
+            if type(value) is not str:
+                raise TypeError("Pump: Argument 'power_units' must be a string.")
             
             if get_unit_types( value ) != "power":
                 raise ValueError(f"Pump: Argument 'power_units' ( value specified: '{value}' ) was not recognized as a power unit.")
             
         if argument_name == "flowrate_units":
+            
+            if type(value) is not str:
+                raise TypeError("Pump: Argument 'flowrate_units' must be a string.")
+                
             try:
-                value = str( value )
+                assert get_unit_types( value ) in [ 'volume / time', 'mass / time' ]
             except:
-                raise TypeError("Pump: Argument 'flowrate_units' must be convertible to type 'str'.")
-            
-            unit_type = get_unit_types( value )
-            
-            if not unit_type in [ "volume / time", "mass / time" ]:
                 raise ValueError(f"Pump: Argument 'flowrate_units' ( value specified: '{value}' ) was not recognized as a flowrate unit.")
-            
-            if unit_type == "volumetric_flowrate":
-                warnings.warn("Pump: Specifying the rated flowrate in terms of volumetric flowrate will slow down the simulation.")
-                self._flowrate_type = 'v'
-            else:
-                self._flowrate_type = 'm'
         
         return value
         
@@ -350,9 +337,6 @@ class Pump( Device ):
             self._power = 0
         else:
             self._power = self._rated_power * ( flowrate_out / self._rated_flowrate )**3
-        
-        if self._flowrate_type == 'v':
-            flowrate_out = convert_units( flowrate_out, 'm3/s', 'kg/s', density = state_in.D )
             
         self.outlet.state = state_in
         self.outlet.flowrate = flowrate_out

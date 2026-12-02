@@ -10,27 +10,6 @@ import numpy as np
 from bisect import bisect
 from .fluids import Fluid
 
-tank_allowed_parameters = [
-    
-    "volume",
-    "aspect_ratio",
-    "diameter",
-    "height",
-    "loss_coeff",
-    "top_loss_coeff",
-    "edge_loss_coeff",
-    "bottom_loss_coeff",
-    "n_nodes",
-    "io_relative_heights",
-    "stored_fluid",
-    "initial_temperature",
-    "inlet_mode",
-    "flow_alloc_coeff",
-    "internal_tolerance",
-    "max_iterations",
-    
-    ]
-
 class StorageTank( Device ):
     r"""
     One-dimensional nodal model for a vertical, cylindrical storage tank.
@@ -799,9 +778,6 @@ class StorageTank( Device ):
         if type(parameter_name) is not str:
             raise TypeError("StorageTank._validate_argument: Parameter 'parameter_name' must be a string.")
             
-        if not parameter_name in tank_allowed_parameters:
-            raise ValueError( f"StorageTank: '{parameter_name}' is not a valid parameter." )
-            
         if value is None:
             return None
         
@@ -1363,7 +1339,7 @@ class StorageTank( Device ):
                 inlet_states.append( inlet_state )
                 
             if iteration_number == 0:
-                self._convergence = False
+                self.compute_input_convergence( prior = False )
             else:
                 self.compute_input_convergence()
                 if self._convergence:

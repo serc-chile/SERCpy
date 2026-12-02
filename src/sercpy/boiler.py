@@ -55,21 +55,6 @@ _fuel_alias_dict = {
     'FON6': 'FUELOIL6',
     'FONO6': 'FUELOIL6' }
 
-automatic_boiler_allowed_arguments = [
-    
-    "efficiency",
-    "heat_source",
-    "heating_value_type",
-    "fuel_heating_value",
-    "heating_value_units",
-    "fuel_density",
-    "density_units",
-    "fuel_pressure",
-    "fuel_pressure_abs",
-    "pressure_units",
-    "emission_factor",
-    "emission_factor_units", ]
-
 class AutomaticBoiler( Device ):
     """
     Model for a boiler that automatically adjusts 
@@ -635,9 +620,6 @@ class AutomaticBoiler( Device ):
         if type(argument_name) is not str:
             raise TypeError("SolarField._validate_argument: Argument 'argument_name' must be a string.")
         
-        if not argument_name in automatic_boiler_allowed_arguments:
-            raise ValueError( f"SolarField: '{argument_name}' is not a valid argument." )
-        
         if value is None:
             return None
         
@@ -801,7 +783,7 @@ class AutomaticBoiler( Device ):
             raise TypeError("AutomaticBoiler.compute_outputs: Argument 'iteration_number' must be an 'int'. Its value msut be >= 0.")
             
         if iteration_number == 0:
-            self._convergence = False
+            self.compute_input_convergence( prior = False )
         else:
             self.compute_input_convergence()
             if self._convergence:
