@@ -61,7 +61,7 @@ Controller 3 (C3)
 Controller C3 controls the flowrate produced by the pump that extracts water from the storage tank to heat the thermal load (see Figure 3).
 
 .. figure:: /images/controller_3.png
-   :alt: Controller 2 operation
+   :alt: Controller 3 operation
    :width: 600px
    :align: center
    
