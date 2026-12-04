@@ -58,7 +58,10 @@ Controller C2 is an optional controller for the pump that charges the storage ta
 Controller 3 (C3)
 ^^^^^^^^^^^^^^^^^
 
-Controller C3 controls the flowrate produced by the pump that extracts water from the storage tank to heat the thermal load (see Figure 3).
+Controller C3 controls the flowrate produced by the pump that extracts water from the storage tank to heat the thermal load (see Figure 3). The logic of the controller is as follows: only when the internal temperature of the storage tank is high enough for the load flow to reach a temperature higher than its setpoint, the controller reduces the flowrate produced by the pump, in order to keep the temperature of the load flow around its setpoint as it leaves the heat exchanger HX2. This has two benefits:
+
+    - It prevents the load flow from reaching temperatures higher than desired, which, depending on the process involved, could be considerably detrimental.
+    - It prevents thermal energy from being used unnecessarily, thus keeping it stored inside the tank.
 
 .. figure:: /images/controller_3.png
    :alt: Controller 3 operation
