@@ -589,15 +589,24 @@ class HeatExchanger( Device ):
         
         if flowrate_source == 0 or flowrate_load == 0:
             
-            self.outlet_source.state = state_in_source
-            self.outlet_load.state = state_in_load
+            if flowrate_source == 0 and flowrate_load != 0:
+                self.outlet_source.state = state_in_source.fluid.state( T = max( [ state_in_source.fluid.T_min , state_in_load.T ] ) )
+                self.outlet_load.state = state_in_load
+                
+            elif flowrate_source != 0 and flowrate_load == 0:
+                self.outlet_source.state = state_in_source
+                self.outlet_load.state = state_in_load.fluid.state( T = max( [ state_in_load.fluid.T_min , state_in_source.T ] ) )
+                
+            else:
+                self.outlet_source.state = state_in_source.fluid.state( T = max( [ state_in_source.fluid.T_min , operating_conditions[ 'Tamb' ] ] ) )
+                self.outlet_load.state = state_in_load.fluid.state( T = max( [ state_in_load.fluid.T_min , operating_conditions[ 'Tamb' ] ] ) )
+                
             self._effectiveness = np.nan
             self._useful_power = 0
             self._wasted_power = 0
             self._vapor_flowrate = 0
             self._iterations = 0
             self._vapor_release_convergence = True
-            
             return
         
         fluid_source = state_in_source.fluid
@@ -678,7 +687,6 @@ class HeatExchanger( Device ):
             self._wasted_power = Q_waste
             self._vapor_flowrate = vapor_flowrate
             self._iterations = it
-            
             return
         
         else:

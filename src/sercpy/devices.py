@@ -516,7 +516,7 @@ class Device:
         if name.startswith( "inlet" ) or name == 'controller':
             if hasattr( self, "_" + name ):
                 return getattr( self, "_" + name )
-            raise AttributeError(f"{class_name}: Attribute {name} has not been defined. This attribute should be specified with {class_name}.set_connections.")
+            raise AttributeError(f"{class_name}: Attribute '{name}' has not been defined. This attribute should be specified with {class_name}.set_connections.")
         
         if name.startswith( "outlet" ):
             if hasattr( self, "_" + name ):

@@ -2079,7 +2079,7 @@ class SolarField( Device ):
         
         if flowrate == 0:
             self.outlet.flowrate = 0
-            self.outlet.state = state_in
+            self.outlet.state = state_in.fluid.state( T = max( [ state_in.fluid.T_min , operating_conditions[ 'Tamb' ] ] ) )
             self._useful_power = 0
             self._wasted_power = 0
             self._vapor_flowrate = 0

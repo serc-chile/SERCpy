@@ -780,7 +780,7 @@ class AutomaticBoiler( Device ):
             return
         
         if not ( type( iteration_number ) is int and iteration_number >= 0 ):
-            raise TypeError("AutomaticBoiler.compute_outputs: Argument 'iteration_number' must be an 'int'. Its value msut be >= 0.")
+            raise TypeError("AutomaticBoiler.compute_outputs: Argument 'iteration_number' must be an 'int'. Its value must be >= 0.")
             
         if iteration_number == 0:
             self.compute_input_convergence( prior = False )
@@ -806,8 +806,11 @@ class AutomaticBoiler( Device ):
             emission_rate = self._emission_factor * consumption_rate
         else:
             emission_rate = None
-            
-        state_out = state_in.fluid.state( h = max( [ state_set.h, state_in.h ] ) )
+        
+        if flowrate > 0:
+            state_out = state_in.fluid.state( h = max( [ state_set.h, state_in.h ] ) )
+        else:
+            state_out = state_in.fluid.state( T = max( [ state_in.fluid.T_min , operating_conditions[ 'Tamb' ] ] ) )
         
         self.outlet.flowrate = flowrate
         self.outlet.state = state_out

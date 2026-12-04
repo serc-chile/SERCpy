@@ -131,13 +131,11 @@ class SolarController( Controller ):
         else:
             convergence = True
         
-        new_signal = 1 * ( self._irradiance_last >= self._min_irradiance )
-        
         try:
             security_control_signal = self._security_shutdown._control_signal
         except AttributeError:
             self._convergence = False
-            self._control_signal = new_signal
+            self._control_signal = 1 * ( self._irradiance_last >= self._min_irradiance )
             return
         
         if not security_control_signal in [ 0, 1 ]:
@@ -146,7 +144,7 @@ class SolarController( Controller ):
         self._convergence = convergence and ( security_control_signal == self._security_control_signal_last )
         self._security_control_signal_last = security_control_signal
         
-        self._control_signal = new_signal * ( security_control_signal == 1 )
+        self._control_signal = 1 * ( self._irradiance_last >= self._min_irradiance ) * ( security_control_signal == 1 )
         
 class LoadTempController( Controller ):
     
@@ -416,7 +414,6 @@ class TankChargeController( Controller ):
         
         from .pump import Pump
         from .heat_exchanger import HeatExchanger
-        from .storage import StorageTank
         
         if not isinstance(controlled_pump, Pump):
             raise TypeError("TankChargeController: Argument 'controlled_pump' must be an instance of sercpy.pump.Pump.")
@@ -557,8 +554,6 @@ class TankChargeController( Controller ):
         
         if ( not self._convergence ) and (
                 
-                self._iteration_cycle is None or self._iteration_cycle[  iteration_number % len( self._iteration_cycle )  ]
-                
-                ):
+                self._iteration_cycle is None or self._iteration_cycle[  iteration_number % len( self._iteration_cycle )  ] ):
             
             self._update_signal_value( heat_source_control_signal, HX_load_state_in, HX_load_state_out )

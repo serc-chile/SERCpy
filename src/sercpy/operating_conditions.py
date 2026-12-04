@@ -10,7 +10,10 @@ from .demand_profile import DemandProfile
 import pandas as pd
 import numpy as np
 
-class OpCondError(Exception):
+class NoTimeStepError(Exception):
+    pass
+
+class NonValidMinute(Exception):
     pass
 
 class OperatingConditions:
@@ -93,6 +96,16 @@ class OperatingConditions:
         This attribute will be `None` if no boiler
         was used to initialize the `DemandProfile`
         instance.
+        
+    valid_minutes : list of int
+        List of the valid minutes of a clock time where a timestamp can be found.
+        This depends on the time step length set by the user.
+        E.g. with a time step length of 6 minutes,
+        this list will be: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54].
+    
+    time_step_assigned : bool
+        Boolean value equal to `True` if the time step length has already
+        been specified.
     
     Methods
     -------
@@ -164,18 +177,19 @@ class OperatingConditions:
     def time_step(self):
         "Simulation time step in seconds."
         if not self._ready:
-            raise AttributeError("OperatingConditions: Time step length has not been set. This can be done with either of the attributes 'time_step' or 'time_step_min'.")
+            raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         return self._time_step
     
     @property
     def time_step_min(self):
         "Simulation time step in minutes."
         if not self._ready:
-            raise AttributeError("OperatingConditions: Time step length has not been set. This can be done with either of the attributes 'time_step' or 'time_step_min'.")
+            raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         return self._time_step_min
     
     @time_step.setter
     def time_step(self, value):
+        "Simulation time step in seconds."
         try:
             assert value.is_integer()
         except:
@@ -189,6 +203,7 @@ class OperatingConditions:
         
     @time_step_min.setter
     def time_step_min(self, value):
+        "Simulation time step in minutes."
         try:
             assert value.is_integer()
         except:
@@ -204,21 +219,21 @@ class OperatingConditions:
     def time_steps_per_year(self):
         "Number of time steps per year. It is equal to the total length of the dataset stored by the object."
         if not self._ready:
-            raise AttributeError("OperatingConditions: Time step length has not been set. This can be done with either of the attributes 'time_step' or 'time_step_min'.")
+            raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         return self._time_steps_per_year
         
     @property
     def time_steps_per_day(self):
         "Number of time steps per day."
         if not self._ready:
-            raise AttributeError("OperatingConditions: Time step length has not been set. This can be done with either of the attributes 'time_step' or 'time_step_min'.")
+            raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         return self._time_steps_per_day
     
     @property
     def time_steps_per_hour(self):
         "Number of time steps per hour."
         if not self._ready:
-            raise AttributeError("OperatingConditions: Time step length has not been set. This can be done with either of the attributes 'time_step' or 'time_step_min'.")
+            raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         return self._time_steps_per_hour
     
     @property
@@ -291,7 +306,7 @@ class OperatingConditions:
             T_set = np.asarray( self._minutal_profiles[ "T_set" ] )
             self._max_dT = float( ( T_set - T_in ).max() )
         return self._max_dT
-        
+    
     @property
     def fluid(self):
         """
@@ -325,6 +340,21 @@ class OperatingConditions:
         """
         return self._heater
     
+    @property
+    def valid_minutes(self):
+        "List of the valid minutes of a clock time where a timestamp can be found. This depends on the time step length set by the user. E.g. with a time step length of 6 minutes, this list will be: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54]."
+        if not self._ready:
+            raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
+        return self._valid_minutes
+    
+    @property
+    def time_step_assigned(self):
+        """
+        Boolean value equal to `True` if the time step length has already
+        been specified.
+        """
+        return self._ready
+    
     def to_df(self):
         """
         Get the entire dataset stored by the `OperatingConditions` instance as a `pandas.DataFrame`.
@@ -336,7 +366,7 @@ class OperatingConditions:
 
         """
         if not self._ready:
-            raise AttributeError("OperatingConditions.to_df: Time step length must be set in order to generate the dataset. This can be done with either of the attributes 'time_step' or 'time_step_min'.")
+            raise AttributeError("OperatingConditions.to_df: Time step length must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         
         return pd.DataFrame.from_dict( self._effective_profiles )
     
@@ -397,7 +427,7 @@ class OperatingConditions:
         elif avg_value < 0:
             return 360 + avg_value
         return avg_value
-        
+    
     def _set_time_step( self, *, time_step_min = None, time_step = None ):
         """
         Set the time step of an `OperatingConditions` instance.
@@ -489,8 +519,49 @@ class OperatingConditions:
         
         self._time_step = self._time_step_min * 60
         
+        self._valid_minutes = [ 60 * i // self._time_steps_per_hour for i in range( self._time_steps_per_hour ) ]
+        
         self._ready = True
+        
+    def find_time_step( self, month, day, hour, minute ):
+        
+        if not self._ready:
+            raise AttributeError("OperatingConditions.find_time_step: Time step length must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
+        
+        if not all( [ type( variable ) is int for variable in [ month, day, hour, minute ] ] ):
+            raise TypeError("OperatingConditions.find_time_step: All arguments (month, day, hour, and minute) must be integers (type 'int').")
             
+        if not ( month >= 1 and month <= 12 ):
+            raise ValueError("OperatingConditions.find_time_step: Argument 'month' is not within the allowed range: 1 <= month <= 12.")
+        max_day = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 ][ month - 1 ]
+        if not ( day >= 1 and day <= max_day ):
+            raise ValueError(f"OperatingConditions.find_time_step: Argument 'day' is not within the allowed range for the month specified: 1 <= day <= {max_day}.")
+        if not ( hour >= 0 and hour <= 23 ):
+            raise ValueError("OperatingConditions.find_time_step: Argument 'hour' is not within the allowed range: 0 <= hour <= 23.")
+        if not ( minute >= 0 and minute <= 59 ):
+            raise ValueError("OperatingConditions.find_time_step: Argument 'minute' is not within the allowed range: 0 <= minute <= 59.")
+        
+        if not minute in self._valid_minutes:
+            raise NonValidMinute(f"OperatingConditions.find_time_step: Argument 'minute' must be one of the allowed values: {self._valid_minutes}.")
+        
+        date_times = pd.DatetimeIndex( self._effective_profiles[ "timestamp" ] )
+        
+        ts = pd.Timestamp(
+            
+            year = date_times[0].year, month = month, day = day,
+            hour = hour, minute = minute, tz = date_times.tz, )
+        
+        try:
+            loc = date_times.get_loc( ts )
+        except KeyError:
+            raise Exception("OperatingConditions.find_time_step: Datetime provided could not be found in the dataset. This may be due to time changes due to daylight saving time.")
+        
+        if isinstance(loc, (int, np.integer)):   # unique match
+            return int(loc)
+        if isinstance(loc, slice):               # duplicates next to each other (sorted index)
+            return loc.start
+        return int( np.argmax(loc) )               # boolean mask (unsorted index): first True
+        
     def get_conditions( self, time_step_number ):
         """
         Method to retrieve the operating conditions for a specific moment. The instant in time is specified as an index within the yearly profile.
@@ -515,9 +586,9 @@ class OperatingConditions:
             raise TypeError(f"OperatingConditions: Argument 'time_step_number' could not be interpreted as a number. Value type: { type( time_step_number ) }.")
         except AssertionError:
             raise ValueError("OperatingConditions: Argument 'time_step_number' must be an integer value.")
-            
+        
         if not self._ready:
-            raise OpCondError("OperatingConditions.get_conditions: Time step has not been set. Use the method `OperatingConditions._set_time_step`.")
+            raise NoTimeStepError("OperatingConditions.get_conditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         
         time_step_number = int( time_step_number )
         
@@ -531,8 +602,8 @@ class OperatingConditions:
                 result[ key ] = self._effective_profiles[ key ][ time_step_number ]
             else:
                 result[ key ] = float( self._effective_profiles[ key ][ time_step_number ] )
-                
+        
         result[ 'time_step' ] = self._time_step
         result[ 'fluid' ] = self._fluid
-                
+        
         return result

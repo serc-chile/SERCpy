@@ -6,7 +6,7 @@ Created on Tue Oct 27 15:44:20 2026
 """
 
 import pandas as pd
-from .operating_conditions import OperatingConditions
+from .operating_conditions import OperatingConditions, NonValidMinute
 from .devices import SystemInlet, Device
 from .solar import SolarField
 from .storage import StorageTank
@@ -17,6 +17,7 @@ from .controller import SolarController, LoadTempController, TankChargeControlle
 from .fluids import Fluid
 import warnings
 from timeit import default_timer
+import numpy as np
 
 class SimulationResult:
     """
@@ -49,10 +50,6 @@ class SimulationResult:
     security_shutdown_time : float
         Time during which the operation of the solar thermal field was shut down
         because the storage tank reached its maximum allowed temperature (s).
-    
-    
-    
-    
     
     """
     def __init__(self):
@@ -124,7 +121,7 @@ class SimulationResult:
     @property
     def df(self):
         """
-        DataFrame containing all the data recorded in every simulation time step.
+        DataFrame containing the data recorded in every simulation time step.
         The columns' names are the same as the keyword arguments specified by the
         user when calling the method SimulationResult.record_results.
         """
@@ -189,7 +186,7 @@ class Simulation:
         in a simulation; this implies:
             
             - The connections between them must already be established.
-            - The convergence criteria of all components must be set.
+            - The convergence criteria of all components must already be set.
     
     time_step_recording_function : func
         Function that takes an instance of SimulationResult, carries out the
@@ -215,7 +212,7 @@ class Simulation:
         self.operating_conditions = operating_conditions
         self.devices_list = devices_list
         self.time_step_recording_function = time_step_recording_function
-        self._max_iterations = max_iterations
+        self.max_iterations = max_iterations
         
     @property
     def operating_conditions(self):
@@ -252,8 +249,21 @@ class Simulation:
         if not callable( value ):
             raise TypeError("Simulation: Attribute 'time_step_recording_function' must be a callable element.")
         self._time_step_recording_function = value
+        
+    @property
+    def max_iterations(self):
+        return self._max_iterations
+        
+    @max_iterations.setter
+    def max_iterations(self, value):
+        try:
+            assert value.is_integer()
+        except:
+            raise TypeError("Simulation: Attribute 'max_iterations' must be an integer value.")
+        value = int( value )
+        self._max_iterations = value
     
-    def compute_time_step( self , time_step_number, simulation_result ):
+    def compute_time_step( self , time_step_number, simulation_result, record_results ):
         
         conditions = self._operating_conditions.get_conditions( time_step_number )
         
@@ -275,11 +285,101 @@ class Simulation:
         for device in self._devices_list:
             device.update_state()
         
-        if time_step_number >= 0:
+        if record_results:
             simulation_result.record_results( timestamp = conditions[ 'timestamp' ] )
             self.record_time_step( simulation_result )
+    
+    def _validate_datetime( self, datetime, argument_name ):
+        class_name = self.__class__.__name__
+        try:
+            month = datetime.month
+        except:
+            try:
+                month = datetime[ 'month' ]
+            except:
+                raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'month'.")
+        if not month.is_integer():
+            raise TypeError(f"{class_name}.run: Attribute 'month' of argument '{argument_name}' is expected be an integer value.")
+        
+        try:
+            day = datetime.day
+        except:
+            try:
+                day = datetime[ 'day' ]
+            except:
+                raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'day'.")
+        if not day.is_integer():
+            raise TypeError(f"{class_name}.run: Attribute 'day' of argument '{argument_name}' is expected be an integer value.")
+            
+        try:
+            hour = datetime.hour
+        except:
+            try:
+                hour = datetime[ 'hour' ]
+            except:
+                raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'hour'.")
+        if not hour.is_integer():
+            raise TypeError(f"{class_name}.run: Attribute 'hour' of argument '{argument_name}' is expected be an integer value.")
+        
+        try:
+            minute = datetime.minute
+        except:
+            try:
+                minute = datetime[ 'minute' ]
+            except:
+                raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'minute'.")
+        if not minute.is_integer():
+            raise TypeError(f"{class_name}.run: Attribute 'minute' of argument '{argument_name}' is expected be an integer value.")
+        
+        month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )
+        
+        return month, day, hour, minute
                 
-    def run( self, pre_heating_days = 0 ):
+    def run( self, pre_heating_days = None, datetime_init = None, datetime_end = None, include_right = None ):
+        
+        class_name = self.__class__.__name__
+        
+        if pre_heating_days is None:
+            pre_heating_days = 0
+        try:
+            assert pre_heating_days.is_integer()
+        except:
+            raise TypeError(f"{class_name}.run: Argument 'pre_heating_days' must be an integer value.")
+        pre_heating_days = int( pre_heating_days )
+        if not pre_heating_days >= 0:
+            raise ValueError(f"{class_name}.run: Argument 'pre_heating_days' must be >= 0.")
+            
+        if include_right is None:
+            include_right = True
+        if not ( type( include_right ) is bool or include_right in [ 0, 1 ] ):
+            raise TypeError(f"{class_name}.run: Argument 'include_right' must a boolean value.")
+        
+        if not self._operating_conditions.time_step_assigned:
+            raise Exception("SERCpy: {class_name} can not be run. A time step length must be assigned to instances of the class 'OperatingConditions' before they are used in a system simulation.")
+        
+        if datetime_init is None:
+            time_step_init = 0
+        else:
+            month_0, day_0, hour_0, minute_0 = self._validate_datetime( datetime_init, "datetime_init" )
+            try:
+                time_step_init = self.operating_conditions.find_time_step( month_0, day_0, hour_0, minute_0 )
+            except NonValidMinute:
+                raise ValueError(f"{class_name}.run: Argument 'datetime_init' is not valid because the instance of OperatingConditions only has timestamps with the following minutes: {self.operating_conditions.valid_minutes}.")
+            
+        if datetime_end is None:
+            time_step_end = self._operating_conditions.time_steps_per_year
+        else:
+            month_f, day_f, hour_f, minute_f = self._validate_datetime( datetime_end, "datetime_end" )
+            try:
+                time_step_end = self.operating_conditions.find_time_step( month_f, day_f, hour_f, minute_f ) + 1
+            except NonValidMinute:
+                raise ValueError(f"{class_name}.run: Argument 'datetime_end' is not valid because the instance of OperatingConditions only has timestamps with the following minutes: {self.operating_conditions.valid_minutes}.")
+        
+        if time_step_end <= time_step_init + 1:
+            time_step_end = time_step_end + self._operating_conditions.time_steps_per_year
+            
+        if datetime_end is not None and not include_right:
+            time_step_end = time_step_end - 1
         
         simulation_result = SimulationResult()
         
@@ -296,11 +396,12 @@ class Simulation:
         
         simulation_result.start_simulation()
         
-        for time_step_number in range( - pre_heating_time_steps, self._operating_conditions.time_steps_per_year ):
-            self.compute_time_step( time_step_number, simulation_result )
+        for time_step_number in range( time_step_init - pre_heating_time_steps, time_step_end ):
             
+            self.compute_time_step( time_step_number, simulation_result, record_results = time_step_number >= time_step_init )
+        
         simulation_result.finish_simulation()
-            
+        
         return simulation_result
     
     def record_time_step( self, simulation_result ):
@@ -332,7 +433,7 @@ class HeatingSystem1( Simulation ):
     This system also has a "security shutdown controller". This controller
     shuts down the solar field (actually, the pump that propels the heat transfer
     fluid through the solar field) when a certain maximum temperature has been
-    reached inside the tank 
+    reached inside the tank.
     
     Parameters
     ----------
@@ -361,50 +462,96 @@ class HeatingSystem1( Simulation ):
     
     HX1 : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`, optional
         Heat exchanger through wich the storage tank gets charged with thermal energy
-        from the storage tank. If not provided, 
+        from the solar field. If not provided, a heat exchanger with 85% nominal
+        effectiveness is assumed.
     
     HX2 : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`, optional
-        complete here...
+        Heat exchanger through which the thermal load gets heated with thermal energy
+        from the storage tank. If not provided, a heat exchanger with 85% nominal
+        effectiveness is assumed.
     
     min_irradiance : float, optional
-        complete here...
+        Minimal irradiance value (W/m2) with which the solar field
+        (actually, the pump that propels the heat transfer
+        fluid through the solar field) starts to operate.
     
     solar_field_pump : :doc:`Pump </devices/pump/pump>`, optional
-        complete here...
+        Pump that propels the heat transfer fluid through the solar field.
+        If not provided, it is sized considering the features of the solar field.
     
     tank_charge_pump : :doc:`Pump </devices/pump/pump>`, optional
-        complete here...
+        Pump that propels the fluid stored in the storage tank through the
+        heat exchanger `HX1` in order to charge the tank with thermal energy
+        from the solar field. If not provided, it is sized considering the
+        features of the solar field's pump.
     
     tank_discharge_pump : :doc:`Pump </devices/pump/pump>`, optional
-        complete here...
+        Pump that propels the fluid stored in the storage tank through the
+        heat exchanger `HX2` in order to heat the thermal load with energy from
+        the tank. If not provided, it is sized considering the
+        thermal load.
     
     tank_max_temp : float, optional
-        complete here...
+        Temperature (°C) that the tank has to reach in order for the solar field
+        to stop operating. It is the maximum temperature allowed for the storage
+        tank. If not provided, it is determined based on the temperature of the
+        thermal load.
     
     shutdown_hysteresis_dT : float, optional
-        complete here...
+        Difference between the internal temperature of the storage tank
+        at which the solar field stops operating (`tank_max_temp`) and the temperature
+        at which the solar field starts operating again. E.g. if `tank_max_temp` is set
+        to 100 (°C) and `shutdown_hysteresis_dT` is set to 5 (°C), the solar field
+        will stop operating when the tank reaches 100 °C, and will start operating
+        again when the tank's temperature drops below 95 °C.
+        If not provided, it defaults to `5`.
     
     tank_charge_controller : bool, optional
-        complete here...
+        If this parameter is set to `True`, a controller will be implemented to manage
+        the flow propelled by `tank_charge_pump`, i.e., the flow that is extracted from
+        the tank to charge it with energy from the solar field. This controller works the following way:
+        when the solar field is not producing enough power to heat that flow more than a certain
+        **minimum temperature change**, the pump reduces the flowrate it produces
+        in order to keep the temperature change of the flow at that minimum level.
+        This avoids unnecessary fluid circulation inside the tank, which contributes
+        to improve its stratification. The **minimum temperature change** just mentioned is
+        defined with the parameter `tank_charge_min_dT`. If the parameter is set to `False`,
+        the pump will operate with its rated flowrate, only when pump of the solar field
+        is operating as well. The drawback of setting this
+        parameter to `True` is that it considerably increases the simulation time.
+        If not provided, this parameter is set to `False`.
     
     tank_charge_min_dT : float, optional
-        complete here...
-    
-    solar_field_fluid : :doc:`Fluid </fluids/fluid_class>`, optional
-        complete here...
+        Minimum temperature increase expected for the flow moved by `tank_charge_pump`.
+        See the parameter `tank_charge_controller` for more details. This parameter
+        is only taken into account when `tank_charge_controller` is set to `True`.
+        If not provided, it defaults to `5` (°C).
     
     tank_discharge_turnon_dT : float, optional
-        complete here...
+        Minimum temperature difference (°C) between the storage tank
+        and the thermal load flow, so that the pump that heats the load flow
+        (parameter `tank_discharge_pump`) starts to operate. If not provided, it
+        is defined as `operating_conditions.min_dT/3`.
     
     tank_discharge_turnoff_dT : float, optional
-        complete here...
+        Tank-to-load temperature difference (°C) below which the pump
+        that heats the load flow (parameter `tank_discharge_pump`)
+        gets turned off. If not provided, it is defined as `tank_discharge_turnon_dT/3`.
+        This parameter can only be provided if `tank_discharge_turnon_dT` is provided
+        as well.
     
     relative_tolerance : float, optional
-        complete here...
+        Relative tolerance value that will be assigned to all devices of the system
+        through the method `Device.set_convergence_criteria`. Temperature tolerance
+        is based on the same value, setting the argument `temp_normalization_range`
+        of the same method to `operating_conditions.min_dT`.
     
     max_iterations : int, optional
-        complete here...
-    
+        Maximum number of iterations allowed in each simulation time step.
+        When the number of iterations performed for the same time step reaches
+        this value, iterations are interrupted and the simulation proceeds to the
+        next time step. Allowed range: `10 <= max_iterations <= 1000`. If not provided,
+        it defaults to `400`.
     
     """
     
@@ -426,7 +573,6 @@ class HeatingSystem1( Simulation ):
             shutdown_hysteresis_dT = None,
             tank_charge_controller = None,
             tank_charge_min_dT = None,
-            solar_field_fluid = None,
             tank_discharge_turnon_dT = None,
             tank_discharge_turnoff_dT = None,
             relative_tolerance = None,
@@ -460,6 +606,8 @@ class HeatingSystem1( Simulation ):
         # Compute features of the storage tank if it was not provided by the user
         if storage_tank is None:
             
+            tank_mode = 'auto'
+            
             if tank_max_temp is None:
                 tank_max_temp = max( [ 100, operating_conditions.max_Tin + 30, operating_conditions.max_Tset + 20 ] )
             
@@ -482,7 +630,6 @@ class HeatingSystem1( Simulation ):
                 tank_fluid = Fluid( 'therminol 66', T_ref = tank_fluid_T_ref )
                 tank_volume = 0.26 * solar_field.collection_area
             
-            
             tank_aspect_ratio = 1.5
             storage_tank = StorageTank(
                 
@@ -491,6 +638,9 @@ class HeatingSystem1( Simulation ):
                 stored_fluid = tank_fluid )
             
         else:
+            
+            tank_mode = 'manual'
+            
             if not isinstance(storage_tank, StorageTank):
                 raise TypeError("HeatingSystem1: Argument 'storage_tank' must be an instance of sercpy.storage.StorageTank.")
             
@@ -526,67 +676,66 @@ class HeatingSystem1( Simulation ):
         if not storage_tank.io_positions_defined:
             storage_tank.io_relative_heights = [ ( 1, 0 ), ( 0, 1 ) ]
         
-        # Define solar field's heat transfer fluid
-        if solar_field_fluid is None:
-            
-            if tank_max_temp > 105:
-                solar_field_fluid_T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10
-                solar_field_fluid = Fluid( 'therminol 66', T_ref = solar_field_fluid_T_ref )
-            else:
-                solar_field_fluid = Fluid("Ethylene Glycol 30%", T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10 )
-        else:
-            if not isinstance( solar_field_fluid, Fluid ):
-                raise ValueError("HeatingSystem1: Argument 'solar_field_fluid' must be an instance of sercpy.fluids.Fluid.")
-                
-        ## Compute default (recommended) rated flowrates for the three pumps of the system
-        ## Compute reference reference cp values
-        if hasattr( solar_field_fluid, "cp_ref" ):
-            solar_field_fluid_cp_ref = solar_field_fluid.cp_ref
-        else:
-            solar_field_fluid_cp_ref = solar_field_fluid.state( T = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10 ).cp
-        
-        # TO DO: Generalize for solar fields whose collectors have been tested with fluids different from water
-        solar_field_default_flowrate = solar_field.rated_flowrate * 4184 / solar_field_fluid_cp_ref
-        
-        tank_fluid_cp_ref = storage_tank.stored_fluid.cp_ref
-        
-        if hasattr( operating_conditions.fluid, "cp_ref" ):
-            load_fluid_cp_ref = operating_conditions.fluid.cp_ref
-        else:
-            load_fluid_cp_ref = operating_conditions.fluid.state( T = ( operating_conditions.max_Tset + operating_conditions.min_Tin ) / 2 ).cp
-        
-        # Defult flowrates
-        solar_field_default_flowrate = solar_field.rated_flowrate * 4184 / solar_field_fluid_cp_ref
-        tank_charge_default_flowrate = solar_field_default_flowrate * solar_field_fluid_cp_ref / tank_fluid_cp_ref
-        tank_discharge_default_flowrate = operating_conditions.max_flowrate * load_fluid_cp_ref / tank_fluid_cp_ref
-            
-        # Define Pump instances if they have not been provided by the user
         if solar_field_pump is None:
-            solar_field_pump = Pump( solar_field_default_flowrate )
-        
+            
+            # Define solar field's heat transfer fluid
+            solar_field_fluid_T_ref = ( tank_max_temp + operating_conditions.min_Tin ) / 2 + 10
+            if tank_max_temp > 105:
+                solar_field_fluid_name = 'therminol 66'
+            else:
+                solar_field_fluid_name = 'Ethylene Glycol 30%'
+            solar_field_fluid = Fluid( solar_field_fluid_name, T_ref = solar_field_fluid_T_ref )
+            
+            # Define solar field's rated flowrate
+            solar_field_rated_flowrate = solar_field.rated_flowrate * 4184 / solar_field_fluid.cp_ref
+            
+            # Define solar field's pump
+            solar_field_pump = Pump( solar_field_fluid, solar_field_rated_flowrate )
+            
         if not isinstance( solar_field_pump, Pump ):
             raise TypeError("HeatingSystem1: Argument 'solar_field_pump' must be an instance of sercpy.pump.Pump.")
         
         if tank_charge_pump is None:
-            tank_charge_pump = Pump( tank_charge_default_flowrate )
+            
+            tank_charge_rated_flowrate = solar_field_pump.rated_flowrate * solar_field_pump.fluid.cp_ref / storage_tank.stored_fluid.cp_ref
+            tank_charge_pump = Pump( storage_tank.stored_fluid, tank_charge_rated_flowrate )
+            
+        else:
+            
+            if tank_mode == 'auto':
+                raise TypeError("HeatingSystem1: It is not allowed to specify `tank_charge_pump` if `storage_tank` is not specified.")
         
-        if not isinstance( tank_charge_pump, Pump ):
-            raise TypeError("HeatingSystem1: Argument 'tank_charge_pump' must be an instance of sercpy.pump.Pump.")
+            if not isinstance( tank_charge_pump, Pump ):
+                raise TypeError("HeatingSystem1: Argument 'tank_charge_pump' must be an instance of sercpy.pump.Pump.")
+                
+            if tank_charge_pump.fluid is not storage_tank.stored_fluid:
+                raise TypeError("HeatingSystem1: 'tank_charge_pump.fluid' and 'storage_tank.stored_fluid' must be the same instance of sercpy.fluids.Fluid.")
         
         if tank_discharge_pump is None:
-            tank_discharge_pump = Pump( tank_discharge_default_flowrate )
-        
-        if not isinstance( tank_discharge_pump, Pump ):
-            raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.pump.Pump.")
             
-        # Compute default flowrates of the heat exchangers
-        HX1_default_rated_flowrate = max( [  solar_field_pump.rated_flowrate * solar_field_fluid_cp_ref / 4184,  tank_charge_pump.rated_flowrate * tank_fluid_cp_ref / 4184 ] )
-        HX2_default_rated_flowrate = max( [  tank_discharge_pump.rated_flowrate * tank_fluid_cp_ref / 4184,  operating_conditions.max_flowrate * load_fluid_cp_ref / 4184 ] )
+            # Rated flowrate for the pump that heats the thermal load flow is based on the 90th percentile of the thermal load flowrates
+            load_90th_percentile_flowrate = float( np.percentile( operating_conditions.to_df()[ 'flowrate' ] , 90 ) )
+            tank_discharge_rated_flowrate = load_90th_percentile_flowrate * operating_conditions.fluid.cp_ref / storage_tank.stored_fluid.cp_ref
+            tank_discharge_pump = Pump( storage_tank.stored_fluid, tank_discharge_rated_flowrate )
+            
+        else:
+            
+            if tank_mode == 'auto':
+                raise TypeError("HeatingSystem1: It is not allowed to specify `tank_discharge_pump` if `storage_tank` is not specified.")
+        
+            if not isinstance( tank_discharge_pump, Pump ):
+                raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.pump.Pump.")
+                
+            if tank_discharge_pump.fluid is not storage_tank.stored_fluid:
+                raise TypeError("HeatingSystem1: 'tank_discharge_pump.fluid' and 'storage_tank.stored_fluid' must be the same instance of sercpy.fluids.Fluid.")
         
         if HX1 is None:
             HX1 = HeatExchanger(
                 rated_effectiveness = 0.85,
-                rated_water_flowrate = HX1_default_rated_flowrate )
+                rated_flowrate_source = solar_field_pump.rated_flowrate,
+                rated_flowrate_load = tank_charge_pump.rated_flowrate,
+                fluid_source = solar_field_pump.fluid,
+                fluid_load = tank_charge_pump.fluid )
         
         if not isinstance(HX1, HeatExchanger):
             raise TypeError("HeatingSystem1: Argument 'HX1' must be an instance of sercpy.heat_exchanger.HeatExchanger.")
@@ -594,14 +743,21 @@ class HeatingSystem1( Simulation ):
         if HX2 is None:
             HX2 = HeatExchanger(
                 rated_effectiveness = 0.85,
-                rated_water_flowrate = HX2_default_rated_flowrate )
+                rated_flowrate_source = tank_discharge_pump.rated_flowrate,
+                rated_flowrate_load = operating_conditions.max_flowrate,
+                fluid_source = tank_discharge_pump.fluid,
+                fluid_load = operating_conditions.fluid )
         
         if not isinstance(HX2, HeatExchanger):
             raise TypeError("HeatingSystem1: Argument 'HX2' must be an instance of sercpy.heat_exchanger.HeatExchanger.")
         
+        # Initialize system inlet
+        # One inlet is for the system operating with the solar installation
+        # The other inlet is for the control system (boiler only)
         system_inlet_solar = SystemInlet()
         system_inlet_control = SystemInlet()
         
+        # Set connections between the system's components
         solar_field.set_connections( inlet = solar_field_pump.outlet )
         solar_field_pump.set_connections( inlet = HX1.outlet_source )
         HX1.set_connections( inlet_source = solar_field.outlet, inlet_load = tank_charge_pump.outlet )
@@ -611,9 +767,6 @@ class HeatingSystem1( Simulation ):
         HX2.set_connections( inlet_source = tank_discharge_pump.outlet, inlet_load = system_inlet_solar.outlet )
         auxiliary_heater.set_connections( inlet = HX2.outlet_load )
         conventional_heater.set_connections( inlet = system_inlet_control.outlet )
-        
-        solar_field.outlet.flowrate = 0
-        solar_field.outlet.state = solar_field_fluid.state( T = 40 )
         
         if shutdown_hysteresis_dT is None:
             shutdown_hysteresis_dT = 5
@@ -656,7 +809,6 @@ class HeatingSystem1( Simulation ):
         if tank_charge_controller:
             if tank_charge_min_dT is None:
                 tank_charge_min_dT = 5
-            
             try:
                 tank_charge_min_dT = float( tank_charge_min_dT )
             except:
@@ -717,26 +869,26 @@ class HeatingSystem1( Simulation ):
         
         devices_list = [
             
-            system_inlet_solar,
-            security_shutdown_controller,
-            solar_controller,
-            solar_field,
-            solar_field_pump,
-            HX1,
-            tank_charge_pump,
-            storage_tank,
-            tank_discharge_pump,
-            HX2,
-            auxiliary_heater,
-            system_inlet_control, 
-            conventional_heater ]
+            system_inlet_solar, # 0
+            security_shutdown_controller, # 1
+            solar_controller, # 2 
+            solar_field, # 3
+            solar_field_pump, # 4
+            HX1, # 5
+            tank_charge_pump, # 6
+            storage_tank, # 7
+            tank_discharge_pump, # 8
+            HX2, # 9
+            auxiliary_heater, # 10
+            system_inlet_control, # 11
+            conventional_heater ] # 12
         
         if tank_charge_controller:
             
             devices_list = devices_list + [
                 
-                tank_to_SF_controller,
-                tank_to_load_controller ]
+                tank_to_SF_controller, # 13
+                tank_to_load_controller ] # 14
         
         else:
             devices_list = devices_list + [ tank_to_load_controller ]
@@ -759,17 +911,17 @@ class HeatingSystem1( Simulation ):
                 temp_normalization_range = operating_conditions.min_dT )
         
         if max_iterations is None:
-            max_iterations = 200
+            max_iterations = 400
         else:
             try:
                 assert max_iterations.is_integer()
             except:
                 raise TypeError("HeatingSystem1: Argument 'max_iterations' must be an integer value.")
             max_iterations = int( max_iterations )
-            if not ( max_iterations >= 10 and max_iterations <= 500 ):
-                raise ValueError("HeatingSystem1: Argument 'max_iterations' must be in the range 10 <= max_iterations <= 500.")
+            if not ( max_iterations >= 10 and max_iterations <= 1000 ):
+                raise ValueError("HeatingSystem1: Argument 'max_iterations' must be in the range 10 <= max_iterations <= 1000.")
         
-        def time_step_recording_function( simulation_result ): 
+        def time_step_recording_function( simulation_result ):
             
             simulation_result.record_results(
                 
@@ -788,32 +940,32 @@ class HeatingSystem1( Simulation ):
         
     @property
     def solar_field(self):
+        "Instance of sercpy.solar.SolarField that represents the solar field of the system."
         return self.devices_list[ 3 ]
     
     @property
     def storage_tank(self):
+        "Instance of sercpy.solar.StorageTank that represents the energy storage tank of the system."
         return self.devices_list[ 7 ]
     
     @property
     def conventional_heater(self):
+        "Instance of sercpy.solar.AutomaticBoiler that represents the auxiliary heater of the system."
         return self.devices_list[ 12 ]
     
     @property
     def HX1(self):
+        "Instance of sercpy.solar.HeatExchanger heat exchanger where energy gets passed from the solar field to the storage tank."
         return self.devices_list[ 5 ]
     
     @property
     def HX2(self):
+        "Instance of sercpy.solar.HeatExchanger heat exchanger where energy gets passed from the storage tank to the thermal load."
         return self.devices_list[ 9 ]
     
-    def run( self, pre_heating_days = 10 ):
+    def run( self, pre_heating_days = 0, datetime_init = None, datetime_end = None ):
         
-        if not type(  pre_heating_days ) is int:
-            raise TypeError("HeatingSystem1.run: Argument 'pre_heating_days' must be an int.")
-        if not pre_heating_days >= 0:
-            raise ValueError("HeatingSystem1.run: Argument 'pre_heating_days' must be >= 0.")
-        
-        simulation_result = super().run( pre_heating_days )
+        simulation_result = super().run( pre_heating_days, datetime_init, datetime_end  )
         simulation_result.solar_fraction = sum( simulation_result.useful_solar_power ) / sum( simulation_result.conventional_power_control )
         time_step = ( simulation_result.timestamp[ 1 ]  - simulation_result.timestamp[ 0 ] ).total_seconds()
         simulation_result.solar_contribution = time_step*sum( simulation_result.useful_solar_power )

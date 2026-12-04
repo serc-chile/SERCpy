@@ -112,9 +112,7 @@ class Pump( Device ):
             flowrate_units = None,
             rated_power = None,
             power_units = None,
-            minimum_flowrate = None,
-            
-            ):
+            minimum_flowrate = None, ):
         
         if fluid is None:
             raise TypeError("Pump: Argument 'fluid' cannot be None.")
@@ -125,6 +123,8 @@ class Pump( Device ):
         fluid = self._validate_argument( "fluid", fluid )
         rated_flowrate = self._validate_argument( "rated_flowrate", rated_flowrate )
         flowrate_units = self._validate_argument("flowrate_units", flowrate_units)
+        rated_power = self._validate_argument("rated_power", rated_power)
+        power_units = self._validate_argument("power_units", power_units)
         minimum_flowrate = self._validate_argument( "minimum_flowrate", minimum_flowrate )
         
         self._fluid = fluid
@@ -148,13 +148,9 @@ class Pump( Device ):
         
         if rated_power is None:
             rated_power = 0
-        else:
-            rated_power = self._validate_argument("rated_power", rated_power)
         
         if power_units is None:
             power_units = 'W'
-        else:
-            power_units = self._validate_argument("power_units", power_units)
         
         self._rated_power = convert_units( rated_power, power_units, "W" )
         
@@ -298,7 +294,10 @@ class Pump( Device ):
         Parameters
         ----------
         operating_conditions : dict
-            Dictionary returned by an :doc:`OperatingConditions </operating_conditions/operating_conditions>` instance when its method `get_conditions` is called.
+            Dictionary returned by an
+            :doc:`OperatingConditions </operating_conditions/operating_conditions>`
+            instance when its method `get_conditions` is called.
+            This parameter is actually not used.
         
         iteration_number : int
             Number of the iteration.
@@ -310,7 +309,8 @@ class Pump( Device ):
         """
         
         if type( operating_conditions ) is not dict:
-            raise TypeError("Pump.compute_outputs: Parameter 'operating_conditions' must be a dictionary.")
+            raise TypeError("AutomaticBoiler.compute_outputs: Argument 'operating_conditions' must be a dictionary.")
+        
         if not ( type( iteration_number ) is int and iteration_number >= 0 ):
             raise TypeError("Pump.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value msut be >= 0.")
         
@@ -329,7 +329,12 @@ class Pump( Device ):
             return
         
         if state_in.fluid is not self._fluid:
-            raise ValueError("Pump.compute_outputs: Fluid entering the pump is not the one expected.")
+            raise ValueError("Pump.compute_outputs: Fluid entering the pump is not the one expected. The expected fluid is the instance of sercpy.fluids.Fluid provided at initialization through the parameter 'fluid'.")
+        
+        if iteration_number == 0:
+            prior = False
+        else:
+            prior = True
         
         flowrate_out = control_signal_value * self._rated_flowrate
         
@@ -343,9 +348,13 @@ class Pump( Device ):
         else:
             self._power = self._rated_power * ( flowrate_out / self._rated_flowrate )**3
             
-        self.outlet.state = state_in
         self.outlet.flowrate = flowrate_out
         
-        prior = self._flow_convergence( flowrate_in, flowrate_out )
+        if flowrate_out == 0:
+            self.outlet.state = state_in.fluid.state( T = max( [ state_in.fluid.T_min, operating_conditions[ 'Tamb' ] ] ) )
+        else:
+            self.outlet.state = state_in
+        
+        prior = prior and self._flow_convergence( flowrate_in, flowrate_out )
         
         self.compute_input_convergence( prior = prior )

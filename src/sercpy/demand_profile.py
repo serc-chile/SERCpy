@@ -452,9 +452,15 @@ class DemandProfile:
         
         if type( fluid ) is str:
             try:
-                self._fluid = Fluid( fluid, p = 800000, T_ref = float( ( np.mean( self._monthly_T_in ) + np.mean( self._monthly_T_set ) )/2 ) )
+                fluid_2 = Fluid( fluid, p = 800000, T_ref = float( ( np.mean( self._monthly_T_in ) + np.mean( self._monthly_T_set ) )/2 ) )
             except FluidNameError:
-                raise TypeError(f"Class DemandProfile: Fluid (sercpy.fluids.Fluid) instance could not be constructed because the fluid name entered (= {fluid}) is not valid.")
+                raise TypeError(f"Class DemandProfile: Fluid (sercpy.fluids.Fluid) instance could not be constructed because the fluid name entered (value: {fluid}) is not valid.")
+            fluid = fluid_2
+        
+        elif fluid.T_ref is None:
+            fluid.T_ref = float( ( np.mean( self._monthly_T_in ) + np.mean( self._monthly_T_set ) )/2 )
+        
+        self._fluid = fluid
         
         self._heater = self._validate_argument("heater", heater)
         
