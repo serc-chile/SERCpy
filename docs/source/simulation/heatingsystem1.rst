@@ -41,7 +41,7 @@ Both heat exchangers of the system are modeled with instances of the class :doc:
 Controller 1 (C1)
 ^^^^^^^^^^^^^^^^^
 
-Controller C1 is the simplest of the three controllers present in the system. All it does is turning on the pump that propels the heat transfer fluid through the solar field when the irradiance on the plane of the collectors surpasses a certain minumum value. This minimum value is set by the user with the initialization parameter `min_irraidance`. The control signal produced by this controlled has two possible values only: `1.0` and `0.0`. This implies that the controlled pump either operates with its rated flowrate or it does not operate at all.
+Controller C1 is the simplest of the three controllers present in the system. All it does is turning on the pump that propels the heat transfer fluid through the solar field when the irradiance on the plane of the collectors surpasses a certain minumum value. This minimum value is set by the user with the initialization parameter `min_irraidance`. The control signal produced by this controller has two possible values only: `1.0` and `0.0`. This implies that the controlled pump either operates with its rated flowrate or it does not operate at all.
 
 Controller 2 (C2)
 ^^^^^^^^^^^^^^^^^
