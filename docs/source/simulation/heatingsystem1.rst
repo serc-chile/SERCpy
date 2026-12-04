@@ -36,19 +36,36 @@ It is assumed that the auxiliary heater of the system is the same conventional h
 Heat Exchangers (HX1, HX2)
 ^^^^^^^^^^^^^^^^^^^^^^^^^^
 
-Both heat exchangers of the system are modeled as instances of the class :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`. If not provided, they are defined internally assuming an effectiveness of `0.85` under nominal operating conditions. HX1 represents the heat exchanger through which the storage tank receives thermal energy from the solar field, whereas HX2 represents the heat exchanger from which the thermal load flow gets heated with energy from the storage tank.
+Both heat exchangers of the system are modeled with instances of the class :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`. If not provided, they are defined internally assuming an effectiveness of `0.85` under nominal operating conditions. HX1 represents the heat exchanger through which the storage tank receives thermal energy from the solar field, whereas HX2 represents the heat exchanger from which the thermal load flow gets heated with energy from the storage tank.
 
 Controller 1 (C1)
 ^^^^^^^^^^^^^^^^^
 
-Controller C1 is the simplest of the three controllers present in the system. All it does is turning on the pump that propels the heat transfer fluid through the solar field when the irradiance on the plane of the collectors surpasses a certain minumum value. This minimum value is set by the user with the initialization parameter `min_irraidance`.
+Controller C1 is the simplest of the three controllers present in the system. All it does is turning on the pump that propels the heat transfer fluid through the solar field when the irradiance on the plane of the collectors surpasses a certain minumum value. This minimum value is set by the user with the initialization parameter `min_irraidance`. The control signal produced by this controlled has two possible values only: `1.0` and `0.0`. This implies that the controlled pump either operates with its rated flowrate or it does not operate at all.
 
 Controller 2 (C2)
 ^^^^^^^^^^^^^^^^^
 
-Controller C2
+Controller C2 is an optional controller for the pump that charges the storage tank (see Figure 2). In order for it to be implemented, the initialization parameter `tank_charge_controller` (bool) of `HeatingSystem1` must be set to `True`. The controller works as follows: when the solar field is not producing enough energy for the heated flow to achieve a minimum temperature shift, the controller reduces the flowrate moved by the pump, thus increasing the temperature change experimented by the flow. When this is done, the flowrate is adjusted so that the temperature shift is approximately equal to the minimum value set by the user. This prevents stratification inside the tank from vanishing because the upper part of the tank is receiving large amounts of low-temperature fluid. The minimum temperature change expected can be set by the user with the parameter `tank_charge_min_dT`. If this parameter is not provided, it defaults to `5` (°C) . The main drawback of using this controller is that it considerably increases the simulation time. Therefore, the parameter `tank_charge_controller` is set to `False` by default. This implies that the pump is controlled by the controller C1 (i.e., it operates with its rated flowrate when the solar field is also operating).
 
-Both heat exchangers of the class 
+.. figure:: /images/controller_2.png
+   :alt: Controller 2 operation
+   :width: 600px
+   :align: center
+   
+   Figure 2: Controller 2 operation
+
+Controller 3 (C3)
+^^^^^^^^^^^^^^^^^
+
+Controller C3 controls the flowrate produced by the pump that extracts water from the storage tank to heat the thermal load (see Figure 3).
+
+.. figure:: /images/controller_3.png
+   :alt: Controller 2 operation
+   :width: 600px
+   :align: center
+   
+   Figure 2: Controller 3 operation
 
 .. currentmodule:: sercpy.simulation
 
