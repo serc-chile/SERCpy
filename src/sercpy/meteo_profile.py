@@ -62,23 +62,23 @@ class MeteoProfile:
     of this class </meteo_profile/MeteoProfile_tutorial>` for some examples
     on how to construct the instances and get results from them. 
     
+    **The two first parameters can be passed as positional parameters, all the
+    others are keyword-only.**
+    
     Parameters
     ----------
-    location : tuple of two float, optional
-        Tuple with the form `(latitude, longitude)` defining the place
-        where the simulation will be performed. Only needed
-        when: **(1)** the user provides a custom-format file,
-        or **(2)** the TMY is downloaded internally by the class
+    latitude : float, optional
+        Latitude of the location where the simulation will be carried out (degree).
+        Only needed when: **(1)** the user provides a standard csv file
+        (see the `tutorial on the class <https://sercpy.readthedocs.io/en/latest/demand_profile/DemandProfile_tutorial.html>`_
+         for more details),
+        or **(2)** the meteorological data set is downloaded internally by the class
         instance from `Ministry of Energy's
         "Renewable Energies API" <https://api.minenergia.cl/>`__.
     
-    latitude : float, optional
-        If provided along with `longitude`,
-        it is a substitute for the argument `location`.
-    
     longitude : float, optional
-        If provided along with `latitude`,
-        it is a substitute for the argument `location`.
+        Latitude of the location where the simulation will be carried out (degree).
+        The conditions for this parameter being required are the same as for `latitude`.
     
     ground_albedo : float, optional
         Irradiance fraction reflected by
@@ -94,39 +94,38 @@ class MeteoProfile:
         to store the key permanently.
     
     tmy_file_path : str, optional
-        Path of the user-provided csv data file. If the file does
-        not align with one of the standard formats known to
-        the platform (see the :doc:`tutorial about the
-        class </meteo_profile/MeteoProfile_tutorial>`,
-        Section 1, for more information), then the next arguments,
-        up to `elevation_units`, might be useful to the user.
-        In the next arguments, the terms 'custom format'
-        and 'custom file' refer to any csv file that does
-        not have the `SAM <https://sam.nlr.gov/>`__ nor the
-        `Solar Explorer <https://solar.minenergia.cl/inicio>`__ form.
+        Path of the user-provided csv data file. If the file only contains a plain
+        data table, then the next parameters, up to `elevation_units`, may be
+        needed by the user. This type of file will be called "standard csv file"
+        in the next descriptions. If the file is formatted according to the
+        `Solar Explorer <https://solar.minenergia.cl/inicio>`_ standard or the
+        `SAM <https://sam.nlr.gov/>`_ standard, this information is contained within the file,
+        and those parameters can therefore be skipped. See more information on the
+        accepted file formats in the
+        `tutorial on this class <https://sercpy.readthedocs.io/en/latest/meteo_profile/MeteoProfile_tutorial.html>`_.
     
     tmy_utc_offset : str, optional
         UTC offset of the data in the csv file provided by the user.
-        Only needed for custom files. If not provided, this parameter
+        Only needed for standard csv files. If not provided, this parameter
         will be inferred from the location; however, this can
         lead to large errors.
     
     sep : str, optional
         Same effect as in the function
         `pandas.read_csv <https://pandas.pydata.org/docs/reference/api/pandas.read_csv.html>`__.
-        Only considered when a custom csv file
+        Only considered when a standard csv file
         is provided by the user. If not provided,
         it defaults to `","`.
     
     irradiance_units : str, optional
         Units in which irradiance is expressed in the csv file.
-        Only considered when a custom csv file is provided
+        Only considered when a standard csv file is provided
         by the user. If not provided, 'W/m2' is assumed.
         See :doc:`/units/units`.
     
     temp_units : str, optional
         Units in which ambient temperature is expressed in the
-        csv file. Only considered when a custom csv file
+        csv file. Only considered when a standard csv file
         is provided by the user. If not provided, '°C'
         is assumed. See :doc:`/units/units`.
         
@@ -136,15 +135,18 @@ class MeteoProfile:
     elevation : float, optional
         Terrain elevation of the place where the TMY is taken from.
         It is used to compute the atmospheric pressure
-        in that location. If not provided, the value 0 is assumed.
+        in that location. Only considered when a standard csv file
+        is provided by the user. If not provided, the value `0` is assumed.
     
     elevation_units : str, optional
         Units in which elevation is being provided.
-        If not provided, 'm' is assumed. See :doc:`/units/units`.
+        Only considered when a standard csv file
+        is provided by the user.
+        If not provided, `"m"` is assumed. See :doc:`/units/units`.
     
     tz : str, optional
         Name of the time zone corresponding to the location;
-        e.g. 'America/New_York' or 'America/Santiago'.
+        e.g. `"America/New_York"`; `"America/Santiago"`.
         This argument is most likely unncesessary since
         the time zone is automatically determined from
         the location, unless it is provided.
@@ -153,8 +155,13 @@ class MeteoProfile:
         Alias for tz.
     
     solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        Used to compute the irradiance on the
-        plane of the array, IAM factors and self-shading effects.
+        Instance of `sercpy.solar.SolarField` that is used to compute the
+        plane of array-, IAM correction factor data. The is needed for
+        carrying out simulations with `SolarField` instances.
+        If the `SolarField` instance is not provided at initialization,
+        the same data just mentioned can be computed thereafter with the method
+        `MeteoProfile.compute_poa_irradiance`.
+        
         
     Attributes
     ----------
@@ -195,11 +202,12 @@ class MeteoProfile:
     
     def __init__(
             
-            self,  *,
+            self,
             
-            location = None,
             latitude = None,
             longitude = None,
+            
+            *,
             
             ground_albedo = None,
             
@@ -231,13 +239,8 @@ class MeteoProfile:
         self.angle_columns = [ 'azimuth', 'zenith', 'apparent_zenith',
                                'aoi', 'aoi_l', 'aoi_t' ]
         
-        # If location is provided
-        if location is not None:
-            
-            self._latitude, self._longitude = self._validate_argument("location", location)
-        
         # If latitude and longitude are provided
-        elif latitude is not None or longitude is not None:
+        if latitude is not None or longitude is not None:
             
             if latitude is None or longitude is None:
                 raise ValueError("MeteoProfile: latitude and longitude must be provided together.")
@@ -1041,14 +1044,6 @@ class MeteoProfile:
         if value is None:
             return value
         
-        if argument_name == "location":
-            try:
-                value = tuple( value )
-                assert len( value ) == 2
-                value = ( float( value[0] ), float( value[1] ) )
-            except:
-                raise ValueError( "MeteoProfile: Argument 'location' must be convertible to a tuple with length 2." )
-                
         if argument_name in [ "latitude", "longitude" ]:
             try:
                 value = float( value )
