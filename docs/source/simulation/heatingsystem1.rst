@@ -50,7 +50,7 @@ Controller C2 is an optional controller for the pump that charges the storage ta
 
 .. figure:: /images/controller_2.png
    :alt: Controller 2 operation
-   :width: 600px
+   :width: 480px
    :align: center
    
    Figure 2: Controller 2 operation
@@ -62,7 +62,7 @@ Controller C3 controls the flowrate produced by the pump that extracts water fro
 
 .. figure:: /images/controller_3.png
    :alt: Controller 3 operation
-   :width: 600px
+   :width: 480px
    :align: center
    
    Figure 2: Controller 3 operation
