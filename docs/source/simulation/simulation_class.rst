@@ -5,3 +5,7 @@ Simulation
 
 .. autoclass:: Simulation
 
+.. toctree::
+  :hidden:
+  
+  heatingsystem1
