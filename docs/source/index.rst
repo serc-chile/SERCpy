@@ -19,5 +19,6 @@ Contents
    demand_profile/demand_profile
    operating_conditions/operating_conditions
    devices/devices
+   simulation/simulation_class
    fluids/fluids
    units/units
