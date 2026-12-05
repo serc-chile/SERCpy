@@ -5,7 +5,7 @@ Units
 
 Internally, classes and simulations work with SI units, except for temperature which is stored in °C. Furthermore, flowrates are internally treated as mass flowrates, although they can easily be converted to volumetric flowrates as just discussed. Nevertheless, the user can specify most variables with various possible units, and they are converted to the default system when processed. This section details all the possible units available to the user.
 
-.. _available_units
+.. _available_units:
 
 Available units
 ---------------
@@ -181,7 +181,7 @@ where:
   - `A` stands for any area unit
   - `D` stands for any distance unit.
 
-.. _converting_units
+.. _converting_units:
 
 Converting units
 ----------------
