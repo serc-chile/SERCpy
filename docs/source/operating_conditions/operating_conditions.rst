@@ -1,5 +1,5 @@
-System Operating Conditions
-===========================
+Class OperatingConditions
+=========================
 
 After having established a :doc:`Meteorological Profile </meteo_profile/meteo_profile>` and a :doc:`Demand Profile </demand_profile/demand_profile>`, the class `OperatingConditions` extracts the data stored by the instances of these two classes and establishes the definitive profiles that will be passed to the solar system simulation. The two main tasks carried out by `OperatingConditions` instances are:
 
