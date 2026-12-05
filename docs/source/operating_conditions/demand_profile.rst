@@ -9,6 +9,8 @@ Another factor that can greatly impact the performance of a solar thermal system
 
 Follow the :doc:`tutorial on the class <DemandProfile_tutorial>` to get familiarized with the its construction modes and some of the most relevant construction parameters, and then see the :doc:`documentation of the class and its methods <demand_profile_class>` to delve deeper into the available functionalities and the parameters they work with.
 
+Class DemandProfile
+-------------------
 
 .. currentmodule:: sercpy.demand_profile
 
