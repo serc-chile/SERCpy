@@ -7,10 +7,19 @@ Another factor that can greatly influence the performance of a solar energy syst
 
 Follow the :doc:`tutorial on the class <MeteoProfile_tutorial>` to get familiarized with the different construction modes of the class and some of the most relevant construction parameters, and then see the :doc:`documentation of the class and its methods <meteo_profile_class>` to delve deeper into the available functionalities and the parameters they work with.
 
-.. toctree::
-  :maxdepth: 3
+.. currentmodule:: sercpy.meteo_profile
 
-  meteo_profile_class
-  MeteoProfile_tutorial
+.. autoclass:: MeteoProfile
 
+Methods
+-------
 
+.. autosummary::
+   :toctree: generated/
+
+   MeteoProfile.get_conditions
+   MeteoProfile.compute_poa_irradiance
+   MeteoProfile.download_tmy
+   MeteoProfile.get_timezone
+   MeteoProfile.is_Chile
+   MeteoProfile.altitude_to_pressure
