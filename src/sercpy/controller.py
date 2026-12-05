@@ -233,7 +233,7 @@ class LoadTempController( Controller ):
     higher than its setpoint, the controller reduces the flowrate
     produced by the pump, in order to keep the temperature of the
     load flow around its setpoint as it leaves
-    the heat exchanger HX2. This has two benefits:
+    the heat exchanger. This has two benefits:
 
         - It prevents the load flow from reaching
           temperatures higher than desired, which,
