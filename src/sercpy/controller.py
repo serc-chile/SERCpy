@@ -71,38 +71,94 @@ class Controller( Device ):
     
     @property
     def signal_value(self):
+        """
+        Floating point value in the range 0 - 1 that represents the control
+        signal produced by the controller.
+        """
         return self.control_signal
     
     @signal_value.setter
     def signal_value( self, value ):
+        """
+        Floating point value in the range 0 - 1 that represents the control
+        signal produced by the controller.
+        """
         self.control_signal = value
     
     @property
     def signal(self):
+        """
+        Alias for 'signal_value'.
+        Floating point value in the range 0 - 1 that represents the control
+        signal produced by the controller.
+        """
         return self.control_signal
     
     @signal.setter
     def signal(self, value):
+        """
+        Alias for 'signal_value'.
+        Floating point value in the range 0 - 1 that represents the control
+        signal produced by the controller.
+        """
         self.control_signal = value
 
 class SolarController( Controller ):
+    """
+    Controller for a pump that propels
+    the heat transfer fluid through a solar field.
     
-    def __init__(self, min_irradiance, controlled_pump, security_shutdown = None ):
+    The control signal produced
+    by this controller can take
+    only two values: `0` and `1`.
+    When the control signal is equal to `1`,
+    the pump operates with its
+    rated flowrate; when it is equal to `0`, the
+    pump does not operate.
+    
+    Parameters
+    ----------
+    min_irradiance : float
+        Minimum irradiance value
+        (W/m2) with which the pump will
+        start operating.
+    
+    controlled_pump : :doc:`Pump </pump/pump>`, optional
+        Pump controlled by the controller.
+        The only purpose of providing this
+        argument is that the controller
+        automatically sets itself as the
+        controller of the pump. In other
+        words, it establishes a connection 
+        between itself and the pump, so
+        that the pump takes the signal of the
+        controller as control signal when
+        being simulated. If this parameter is
+        not provided, the same connection
+        can be established manually by the user.
+    
+    security_shutdown : `ExcessTempShutDown <>`_
+        
+    
+    """
+    
+    def __init__(self, min_irradiance, controlled_pump = None, security_shutdown = None ):
         
         from .pump import Pump
         
-        if not isinstance(controlled_pump, Pump):
-            raise TypeError("SolarController: Argument 'controlled_pump' must be an instance of sercpy.pump.Pump.")
+        if controlled_pump is not None:
+            if not isinstance(controlled_pump, Pump):
+                raise TypeError("SolarController: Argument 'controlled_pump' must be an instance of sercpy.pump.Pump.")
+            controlled_pump.set_connections( controller = self )
+        
         if security_shutdown is None:
             self._security_shutdown = Controller()
         else:
             if not isinstance(security_shutdown, Controller):
-                raise TypeError("SolarController: Argument 'security_shutdown' is expected to be a controller.")
+                raise TypeError("SolarController: Argument 'security_shutdown' is expected to be a controller (i.e. an instance of sercpy.controller.Controller).")
             self._security_shutdown = security_shutdown
             
         self._security_control_signal_last = 1
-            
-        controlled_pump.set_connections( controller = self )
         
         try:
             min_irradiance = float( min_irradiance )
@@ -147,6 +203,103 @@ class SolarController( Controller ):
         self._control_signal = 1 * ( self._irradiance_last >= self._min_irradiance ) * ( security_control_signal == 1 )
         
 class LoadTempController( Controller ):
+    """
+    Controller that prevents the thermal
+    load flow from reaching excessive temperatures.
+    
+    This controller is meant to be
+    used in systems with the following features:
+        
+        - It is required to heat a flow that represents the thermal load
+          of the heating system.
+          
+        - That flow is heated through a heat exchanger,
+          with thermal energy extracted from a storage tank.
+        
+        - The load flow has a certain "setpoint" or desired outlet temperature,
+          and it is not supposed to surpass that temperature.
+          
+        - To heat the load flow, a hot flow is extracted from the upper part
+          of the tank with a pump; then it passes through the aforementioned
+          heat exchanger to heat the load flow, and is re-introduced into the
+          lower part of the tank.
+          
+    The logic of the controller is as follows:
+    
+    Only when the internal temperature of the storage tank
+    is high enough for the load flow to reach a temperature
+    higher than its setpoint, the controller reduces the flowrate
+    produced by the pump, in order to keep the temperature of the
+    load flow around its setpoint as it leaves
+    the heat exchanger HX2. This has two benefits:
+
+        - It prevents the load flow from reaching
+          temperatures higher than desired, which,
+          depending on the process involved,
+          could be considerably detrimental.
+        
+        - It prevents thermal energy from being
+          used unnecessarily,
+          thus keeping it
+          stored inside the tank.
+    
+    Parameters
+    ----------
+    heat_exchanger : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`
+        Heat exchanger where the flow extracted from the tank gets heated.
+    
+    min_dT : float
+        Minimum temperature change expected for the heated flow (°C).
+    
+    temp_tolerance : float
+        Maximum temperature discrepancy (°C)
+        allowed between the expected temperature
+        shift and the actual temperature
+        shift experimented by the heated flow.
+    
+    heat_source_controller : :doc:`Controller </devices/controller/controller>`
+        Controller that activates and deactivates the heat source. This heat source
+        is most likely a solar field that represent the heat source at the other
+        side of the heat exchanger therefore, this argument will most likely be
+        an instance of
+        :doc:`Controller </devices/controller/solar_controller>`.
+    
+    controlled_pump : :doc:`Pump </devices/pump/pump>`, optional
+        Pump controlled by the controller.
+        The only purpose of providing this
+        argument is that the controller
+        automatically sets itself as the
+        controller of the pump. In other
+        words, it establishes a connection 
+        between itself and the pump, so
+        that the pump takes the signal of the
+        controller as control signal when
+        being simulated. If this parameter is
+        not provided, the same connection
+        can be established manually by the user.
+    
+    last_signal_weight : float, optional
+        When performing iterations to find the signal value that satisfies the
+        condition required, the new signal value is computed as:
+            
+            `new_signal=last_signal*last_signal_weight+new_signal*(1-last_signal_weight)`
+        
+        Thus, the parameter `last_signal_weight`, if larger than zero, is a stabilizer
+        for the signal values produced by the controller in consecutive iterations.
+        Allowed range: `0 <= last_signal_weight <= 0.999`. If not provided, its
+        value defaults to `0.0`.
+    
+    iteration_cycle : list of bool, optional
+        This parameter specifies on which iterations of each simulation time step
+        the controller will actually update its signal value. If not specified,
+        the signal is updated in every iteration. For instance, if the value of
+        this parameter is `[0, 0, 1, 0, 1, 0, 0]`, the controller will only update
+        its signal in the 3rd and 5th iterations of 7-iteration cycles.
+        Changing the controller's signal value in every iteration commonly
+        impedes convergence, especially if there is more than one controller
+        looking for a solution.
+    
+    """
     
     def __init__( self, *,
                  
@@ -217,7 +370,6 @@ class LoadTempController( Controller ):
         
         self._control_signal = 1
         self._current_state = 'on'
-        self._controlled_pump = controlled_pump
         self._heat_exchanger = heat_exchanger
         self._tank = tank
         
@@ -355,14 +507,64 @@ class LoadTempController( Controller ):
         self._current_state = self._new_state
         
 class ExcessTempShutDown( Controller ):
+    """
+    Controller that prevents an
+    energy storage tank from overheating.
+    
+    The control signal produced by
+    this controller is equal to `1`
+    unless the temperature of
+    the tank's top node suprasses
+    a certain limit. In that case,
+    the signal changes to `0` until the
+    tank's temperature drops below
+    that temperature minus a hysteresis value.
+    
+    For instance, if the maximum temperature
+    allowed for the tank is 100 °C and the hysteresis
+    is 5 °C, the signal changes to `0` when the tank
+    reaches 100 °C, and it changes to `1` again when the tank's
+    temperature drops below 95 °C.
+    
+    Parameters
+    ----------
+    tank : :doc:`StorageTank </devices/storage/storagetank_class>`
+        Storage tank whose temperature will be monitored.
+    
+    tank_max_temp : float
+        Maximum temperature allowed for the tank (°C).
+        Allowed range: `30 <= tank_max_temp <= 250`.
+    
+    hysteresis : float
+        Difference between the temperature at which the controller shuts down
+        the system, and the temperature at which the system turns on again.
+    
+    """
     
     def __init__( self, *,
                  
                  tank,
                  tank_max_temp,
-                 hysteresis,
-                 
-                 ):
+                 hysteresis, ):
+        
+        from .storage import StorageTank
+        
+        if not isinstance( tank, StorageTank ):
+            raise TypeError("ExcessTempShutDown: Argument 'tank' must be an instance of sercpy.storage.StorageTank.")
+        
+        try:
+            tank_max_temp = float( tank_max_temp )
+        except:
+            raise TypeError("ExcessTempShutDown: Argument 'tank_max_temp' must be convertible to type 'float'.")
+        if not ( tank_max_temp >= 30 and tank_max_temp <= 250 ):
+            raise ValueError("ExcessTempShutDown: Argument 'tank_max_temp' must be in the range 30°C <= tank_max_temp <= 250°C.")
+        
+        try:
+            hysteresis = float( hysteresis )
+        except:
+            raise TypeError("ExcessTempShutDown: Argument 'tank_max_temp' must be convertible to type 'float'.")
+        if not hysteresis > 0:
+            raise ValueError("ExcessTempShutDown: Argument 'hysteresis' must be larger than zero.")
         
         self._control_signal = 1
         self._current_state = 'on'
@@ -399,14 +601,104 @@ class ExcessTempShutDown( Controller ):
         self._current_state = self._new_state
 
 class TankChargeController( Controller ):
+    """
+    Controller that controls the charging process of a thermal storage tank.
+    
+    This controller can be used when the system meets a few requirements:
+        
+        - A storage tank receives thermal energy
+          from a solar field through a heat exchanger.
+        
+        - In order to charge the tank, a
+          pump extracts a fluid flow from the lower part
+          of the tank and makes it pass through a heat exchanger,
+          where it receives energy from the solar field.
+        
+        - After passing through the heat
+          exchanger, the flow is re-introduced
+          into the upper part of the tank.
+    
+    This controller is meant to control the pump that
+    propels the flow that is taken from the tank and
+    re-introduced after being heated.
+    
+    The effect of this controller is as follows:
+    when the solar field is not producing enough power
+    for the heated flow to achieve a minimum temperature shift,
+    the controller reduces the flowrate produced by the pump,
+    thus increasing the temperature change experimented by the flow.
+    When this is done, the flowrate is adjusted
+    so that the temperature shift is approximately equal to the
+    minimum value set by the user. This prevents stratification
+    inside the tank from vanishing because the upper
+    part of the tank is receiving
+    large amounts of low-temperature fluid.
+    
+    Parameters
+    ----------
+    heat_exchanger : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`
+        Heat exchanger where the flow extracted from the tank gets heated.
+    
+    min_dT : float
+        Minimum temperature change expected for the heated flow (°C).
+    
+    temp_tolerance : float
+        Maximum temperature discrepancy (°C)
+        allowed between the expected temperature
+        shift and the actual temperature
+        shift experimented by the heated flow.
+    
+    heat_source_controller : :doc:`Controller </devices/controller/controller>`
+        Controller that activates and deactivates the heat source. This heat source
+        is most likely a solar field that represent the heat source at the other
+        side of the heat exchanger therefore, this argument will most likely be
+        an instance of
+        :doc:`Controller </devices/controller/solar_controller>`.
+    
+    controlled_pump : :doc:`Pump </devices/pump/pump>`, optional
+        Pump controlled by the controller.
+        The only purpose of providing this
+        argument is that the controller
+        automatically sets itself as the
+        controller of the pump. In other
+        words, it establishes a connection 
+        between itself and the pump, so
+        that the pump takes the signal of the
+        controller as control signal when
+        being simulated. If this parameter is
+        not provided, the same connection
+        can be established manually by the user.
+    
+    last_signal_weight : float, optional
+        When performing iterations to find the signal value that satisfies the
+        condition required, the new signal value is computed as:
+            
+            `new_signal=last_signal*last_signal_weight+new_signal*(1-last_signal_weight)`
+        
+        Thus, the parameter `last_signal_weight`, if larger than zero, is a stabilizer
+        for the signal values produced by the controller in consecutive iterations.
+        Allowed range: `0 <= last_signal_weight <= 0.999`. If not provided, its
+        value defaults to `0.0`.
+    
+    iteration_cycle : list of bool, optional
+        This parameter specifies on which iterations of each simulation time step
+        the controller will actually update its signal value. If not specified,
+        the signal is updated in every iteration. For instance, if the value of
+        this parameter is `[0, 0, 1, 0, 1, 0, 0]`, the controller will only update
+        its signal in the 3rd and 5th iterations of 7-iteration cycles.
+        Changing the controller's signal value in every iteration commonly
+        impedes convergence, especially if there is more than one controller
+        looking for a solution.
+    
+    """
     
     def __init__( self, *,
                  
-                  controlled_pump,
                   heat_exchanger,
                   min_dT,
                   temp_tolerance,
                   heat_source_controller,
+                  controlled_pump = None,
                   last_signal_weight = None,
                   iteration_cycle = None ):
         
@@ -421,7 +713,7 @@ class TankChargeController( Controller ):
             raise TypeError("TankChargeController: Argument 'heat_exchanger' must be an instance of sercpy.pump.HeatExchanger.")
         if not isinstance(heat_source_controller, Controller):
             raise TypeError("TankChargeController: Argument 'heat_source_controller' must be an instance of sercpy.pump.Controller.")
-            
+        
         try:
             min_dT = float( min_dT )
         except:
@@ -435,7 +727,7 @@ class TankChargeController( Controller ):
             raise TypeError("TankChargeController: 'temp_tolerance' must be convertible to type 'float'.")
         if not temp_tolerance > 0:
             raise ValueError("TankChargeController: Argument 'temp_tolerance' must be larger than zero.")
-            
+        
         if last_signal_weight is not None:
             try:
                 last_signal_weight = float( last_signal_weight )
@@ -456,7 +748,6 @@ class TankChargeController( Controller ):
         ## Assign attributes
         
         self._control_signal = 1
-        self._controlled_pump = controlled_pump
         self._heat_exchanger = heat_exchanger
         self._heat_source_controller = heat_source_controller
         
@@ -471,7 +762,7 @@ class TankChargeController( Controller ):
         if self._min_signal == 0:
             self._min_signal = 1e-4
         controlled_pump.set_connections( controller = self )
-        
+    
     def _check_condition( self, heat_source_control_signal, HX_load_state_in, HX_load_state_out ):
         
         current_signal = self._control_signal

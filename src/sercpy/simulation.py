@@ -57,6 +57,7 @@ class SimulationResult:
     
     @property
     def simulation_time(self):
+        "Time taken by the simulation to run (in seconds)"
         if not hasattr( self, "_simulation_time" ):
             raise AttributeError("SimulationResult: Attribute 'simulation_time' has not been recorded yet.")
         return self._simulation_time
@@ -73,6 +74,10 @@ class SimulationResult:
     
     @solar_fraction.setter
     def solar_fraction(self, value):
+        """
+        Number in the range 0 - 1 that expresses the fraction of the total energy
+        demand that is provided by the solar installation.
+        """
         try:
             value = float(value)
         except:
@@ -90,6 +95,7 @@ class SimulationResult:
     
     @solar_contribution.setter
     def solar_contribution(self, value):
+        "Total solar energy delivered to the thermal load during the year (J)."
         try:
             value = float(value)
         except:
@@ -110,6 +116,10 @@ class SimulationResult:
     
     @security_shutdown_time.setter
     def security_shutdown_time(self, value):
+        """
+        Time during which the operation of the solar thermal field was shut down
+        because the storage tank reached its maximum allowed temperature (s).
+        """
         try:
             value = float(value)
         except:
@@ -160,7 +170,32 @@ class SimulationResult:
         delattr( self, "_simulation_start_time" )
     
     def __getattr__(self, name):
+        """
+        Custom method to return attributes.
         
+        What this method does is to check whether the dictionary that stores the 
+        simulation results (attribute "_results_dict") has a component with the same
+        name as the attribute looked for.
+        
+        If it does, it returns that component of the dictionary, which is a list of the
+        values recorded in every time step of the simulation.
+
+        Parameters
+        ----------
+        name : str
+            Name of the attribute, which should also be a component of the attribute "_results_dict".
+
+        Raises
+        ------
+        AttributeError
+            If self._results_dict does not have the name provided as a component (key).
+        
+        Returns
+        -------
+        list
+            List of values of the variable asked for, recorded during the simulation.
+
+        """
         if not name in self._results_dict:
             raise AttributeError(f"'SimulationResult' object has no attribute '{name}'")
         return self._results_dict[ name ]
@@ -216,46 +251,94 @@ class Simulation:
         
     @property
     def operating_conditions(self):
+        """
+        Instance of sercpy.operating_conditions.OperatingConditions that
+        stores the conditions under which
+        the thermal system operates during one typical year.
+        """
         if not hasattr( self, "_operating_conditions" ):
             raise AttributeError( "Simulation: Attribute 'operating_conditions' has not been specified." )
         return self._operating_conditions
     
     @operating_conditions.setter
     def operating_conditions(self, value):
+        """
+        Instance of sercpy.operating_conditions.OperatingConditions that
+        stores the conditions under which
+        the thermal system operates during one typical year.
+        """
         if not isinstance( value, OperatingConditions ):
             raise TypeError("Simulation: Attribute 'operating_conditions' must be an instance of sercpy.operating_conditions.OperatingConditions.")
         self._operating_conditions = value
     
     @property
     def devices_list(self):
+        """
+        List of instances of sercpy.devices.Device that represent the
+        components of the thermal system. It is the list
+        provided at initialization with the same parameter name.
+        """
         if not hasattr( self, "_devices_list" ):
             raise AttributeError("Simulation: Attribute 'devices_list' has not been specified.")
         return self._devices_list
     
     @devices_list.setter
     def devices_list(self, value):
+        """
+        List of instances of sercpy.devices.Device that represent the
+        components of the thermal system. It is the list
+        provided at initialization with the same parameter name.
+        """
         if not ( type( value ) is list and all( [ isinstance( element, Device ) for element in value  ] ) ):
             raise TypeError("Simulation: Attribute 'devices_list' must be a list of instances of sercpy.devices.Device")
         self._devices_list = value
         
     @property
     def time_step_recording_function(self):
+        """
+        Callable object that receives
+        a `sercpy.simulation.SimulationResult` instance as argument and
+        calls the method `SimulationResult.record_results`
+        in order to store the results of
+        the current time step.
+        It is the object provided at initialization with the
+        same parameter name.
+        """
         if not hasattr( self, "_time_step_recording_function" ):
             raise AttributeError("Simulation: Attribute 'time_step_recording_function' has not been specified.")
         return self._time_step_recording_function
     
     @time_step_recording_function.setter
     def time_step_recording_function(self, value):
+        """
+        Callable object that receives
+        a `sercpy.simulation.SimulationResult` instance as argument and
+        calls the method `SimulationResult.record_results`
+        in order to store the results of
+        the current time step.
+        It is the object provided at initialization with the
+        same parameter name.
+        """
         if not callable( value ):
             raise TypeError("Simulation: Attribute 'time_step_recording_function' must be a callable element.")
         self._time_step_recording_function = value
         
     @property
     def max_iterations(self):
+        """
+        Maximum number of allowed iterations for each simulation time step.
+        It is the value provided at initialization with the
+        same parameter name.
+        """
         return self._max_iterations
         
     @max_iterations.setter
     def max_iterations(self, value):
+        """
+        Maximum number of allowed iterations for each simulation time step.
+        It is the value provided at initialization with the
+        same parameter name.
+        """
         try:
             assert value.is_integer()
         except:
@@ -437,13 +520,13 @@ class HeatingSystem1( Simulation ):
     
     Parameters
     ----------
-    solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        Solar field of the thermal system
-    
     operating_conditions : :doc:`OperatingConditions </operating_conditions/operating_conditions>`
         Object that contains the conditions under which the system operates during a
         typical year. The information stored in this object encompasses both
         meteorological- and thermal demand conditions.
+    
+    solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
+        Solar field of the thermal system
     
     storage_tank : :doc:`StorageTank </devices/storage/storagetank_class>`, optional
         Energy storage tank. If not provided, a tank is defined internally based
@@ -501,10 +584,10 @@ class HeatingSystem1( Simulation ):
         Difference between the internal temperature of the storage tank
         at which the solar field stops operating (`tank_max_temp`) and the temperature
         at which the solar field starts operating again. E.g. if `tank_max_temp` is set
-        to 100 (°C) and `shutdown_hysteresis_dT` is set to 5 (°C), the solar field
+        to 100 (°C) and `shutdown_hysteresis_dT` is set to `5.0` (°C), the solar field
         will stop operating when the tank reaches 100 °C, and will start operating
         again when the tank's temperature drops below 95 °C.
-        If not provided, it defaults to `5`.
+        If not provided, it defaults to `5.0`.
     
     tank_charge_controller : bool, optional
         If this parameter is set to `True`, a controller will be implemented to manage
@@ -559,8 +642,8 @@ class HeatingSystem1( Simulation ):
             
             self, *,
             
-            solar_field,
             operating_conditions,
+            solar_field,
             storage_tank = None,
             conventional_heater = None,
             HX1 = None,
@@ -940,27 +1023,44 @@ class HeatingSystem1( Simulation ):
         
     @property
     def solar_field(self):
-        "Instance of sercpy.solar.SolarField that represents the solar field of the system."
+        """
+        Instance of sercpy.solar.SolarField
+        that represents the solar field of the system.
+        """
         return self.devices_list[ 3 ]
     
     @property
     def storage_tank(self):
-        "Instance of sercpy.solar.StorageTank that represents the energy storage tank of the system."
+        """
+        Instance of sercpy.solar.StorageTank
+        that represents the energy storage tank of the system.
+        """
         return self.devices_list[ 7 ]
     
     @property
     def conventional_heater(self):
-        "Instance of sercpy.solar.AutomaticBoiler that represents the auxiliary heater of the system."
+        """
+        Instance of sercpy.solar.AutomaticBoiler
+        that represents the auxiliary heater of the system.
+        """
         return self.devices_list[ 12 ]
     
     @property
     def HX1(self):
-        "Instance of sercpy.solar.HeatExchanger heat exchanger where energy gets passed from the solar field to the storage tank."
+        """
+        Instance of sercpy.solar.HeatExchanger that represents the 
+        heat exchanger where energy gets
+        passed from the solar field to the storage tank.
+        """
         return self.devices_list[ 5 ]
     
     @property
     def HX2(self):
-        "Instance of sercpy.solar.HeatExchanger heat exchanger where energy gets passed from the storage tank to the thermal load."
+        """
+        Instance of sercpy.solar.HeatExchanger that represents the
+        heat exchanger where energy gets passed from
+        the storage tank to the thermal load.
+        """
         return self.devices_list[ 9 ]
     
     def run( self, pre_heating_days = 0, datetime_init = None, datetime_end = None ):
