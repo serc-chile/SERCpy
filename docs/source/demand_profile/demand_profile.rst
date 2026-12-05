@@ -9,10 +9,21 @@ Another factor that can greatly impact the performance of a solar thermal system
 
 Follow the :doc:`tutorial on the class <DemandProfile_tutorial>` to get familiarized with the its construction modes and some of the most relevant construction parameters, and then see the :doc:`documentation of the class and its methods <demand_profile_class>` to delve deeper into the available functionalities and the parameters they work with.
 
-.. toctree::
-  :maxdepth: 3
 
-  demand_profile_class
-  Tamb_dependence
-  DemandProfile_tutorial
+.. currentmodule:: sercpy.demand_profile
+
+.. autoclass:: DemandProfile
+
+Methods
+-------
+
+.. autosummary::
+   :toctree: generated/
+
+   DemandProfile.get_demand_conditions
+   DemandProfile.open_profile_app
+   DemandProfile.define_temp_to_factor_func
+   DemandProfile.compute_Tamb_dependence
+
+
 
