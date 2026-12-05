@@ -20,7 +20,7 @@ Methods
 .. _iam_argument:
 
 Providing the "Incidence Angle Modifier" curve
----------------------------------------------
+----------------------------------------------
 
 The IAM (Incidence Angle Modifier) curve is a feature of solar collectors that is published in most performance test reports. It indicates how the efficiency of the collector changes as a function of the angle with which the irradiance reaches the collector.
 
