@@ -137,9 +137,10 @@ class SolarController( Controller ):
         not provided, the same connection
         can be established manually by the user.
     
-    security_shutdown : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`
+    security_shutdown : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`, optional
         Controller that shuts down the solar energy supply when the system
-        reaches excessive temperatures.
+        reaches excessive temperatures. If not provided, the solar field is
+        never deactivated because of this.
     
     """
     
