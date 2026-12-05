@@ -54,6 +54,10 @@ class Controller( Device ):
         
     @property
     def control_signal(self):
+        """
+        Floating point value in the range 0 - 1 that represents the control
+        signal produced by the controller.
+        """
         if not hasattr( self, "_control_signal" ):
             class_name = self.__class__.__name__
             raise AttributeError(f"{class_name}: Control signal value has not been defined.")
@@ -61,6 +65,10 @@ class Controller( Device ):
     
     @control_signal.setter
     def control_signal(self, value):
+        """
+        Floating point value in the range 0 - 1 that represents the control
+        signal produced by the controller.
+        """
         try:
             value = float( value )
         except:
@@ -72,6 +80,7 @@ class Controller( Device ):
     @property
     def signal_value(self):
         """
+        Alias for 'control_signal'.
         Floating point value in the range 0 - 1 that represents the control
         signal produced by the controller.
         """
@@ -80,6 +89,7 @@ class Controller( Device ):
     @signal_value.setter
     def signal_value( self, value ):
         """
+        Alias for 'control_signal'.
         Floating point value in the range 0 - 1 that represents the control
         signal produced by the controller.
         """
@@ -88,7 +98,7 @@ class Controller( Device ):
     @property
     def signal(self):
         """
-        Alias for 'signal_value'.
+        Alias for 'control_signal'.
         Floating point value in the range 0 - 1 that represents the control
         signal produced by the controller.
         """
@@ -97,7 +107,7 @@ class Controller( Device ):
     @signal.setter
     def signal(self, value):
         """
-        Alias for 'signal_value'.
+        Alias for 'control_signal'.
         Floating point value in the range 0 - 1 that represents the control
         signal produced by the controller.
         """
