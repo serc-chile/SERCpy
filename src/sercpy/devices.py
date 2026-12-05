@@ -195,6 +195,11 @@ class Device:
     
     @property
     def convergence(self):
+        """
+        Boolean value stating whether the device is in the right conditions to
+        terminate the iterations of the current time step, in the context of a
+        simulation.
+        """
         if not hasattr( self, "_convergence" ):
             class_name = self.__class__.__name__
             raise AttributeError(f"{ class_name }: Attribute 'convergence' has not been defined.")
@@ -202,6 +207,11 @@ class Device:
     
     @convergence.setter
     def convergence(self, value):
+        """
+        Boolean value stating whether the device is in the right conditions to
+        terminate the iterations of the current time step, in the context of a
+        simulation.
+        """
         if not ( type( value ) is bool or value in [ 0, 1 ] ):
             class_name = self.__class__.__name__
             raise TypeError(f"{class_name}: Attribute 'convergence' must be a boolean value (True or False).")
@@ -214,7 +224,8 @@ class Device:
                                   temp_normalization_range = None,
                                   h_normalization_range = None ):
         """
-        Establish the convergence criteria of the `Device` instance inside a simulation.
+        Establish the convergence criteria of the
+        `Device` instance inside a simulation.
         
         When used in the context of a simulation, a `Device`
         instance determines that "input convergence"

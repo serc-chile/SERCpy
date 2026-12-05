@@ -71,7 +71,7 @@ class MeteoProfile:
         Latitude of the location where the simulation will be carried out (degree).
         Only needed when: **(1)** the user provides a standard csv file
         (see the `tutorial on the class <https://sercpy.readthedocs.io/en/latest/demand_profile/DemandProfile_tutorial.html>`_
-         for more details),
+        for more details),
         or **(2)** the meteorological data set is downloaded internally by the class
         instance from `Ministry of Energy's
         "Renewable Energies API" <https://api.minenergia.cl/>`__.

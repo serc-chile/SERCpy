@@ -16,15 +16,19 @@ class Controller( Device ):
     As a base class, this class is not meant to be used directly,
     but to implement inherited classes.
     
-    Its default initializing takes no arguments and assigns two attributes:
+    Its default initializing function
+    takes no arguments and
+    assigns two attributes:
         
-        - The attribute `control_signal` is assigned the value 1.
-        - The attribute `convergence` (inherited from the class `Device`)
+        - The attribute `control_signal` is assigned the value `1`.
+        - The attribute `convergence`
+          (inherited from the class `Device`)
           is assigned the value `True`.
           
     As with all device-type classes, the method that defines the
-    actions performed by the controller is the method `compute_outputs`
-    to implement a derived Controller class, this method should be
+    actions performed by the controller is the method `compute_outputs`.
+    In order to implement a derived
+    Controller class, this method should be
     overriden within the new controller's code.
     
     Attributes

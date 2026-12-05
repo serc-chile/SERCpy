@@ -18,26 +18,46 @@ class NonValidMinute(Exception):
 
 class OperatingConditions:
     """
-    Class that provides the operating conditions of a solar thermal system throughout an entire operation year.
+    Class that provides the operating conditions
+    of a solar thermal system
+    throughout an entire operation year.
     
-    It takes a :doc:`MeteoProfile </meteo_profile/meteo_profile_class>` instance, a :doc:`DemandProfile </demand_profile/demand_profile_class>` instance, and a time step length to generate the data that will be provided to the system simulation.
+    It takes a :doc:`MeteoProfile </meteo_profile/meteo_profile_class>`
+    instance, a :doc:`DemandProfile </demand_profile/demand_profile_class>`
+    instance, and a time step length to generate
+    the data that will be provided to the system simulation.
     
     Parameters
     ----------
     meteo_profile : :doc:`MeteoProfile </meteo_profile/meteo_profile_class>`
-        Object from which the meteorological data (ambient temperature, irradiance, mains water temperature, etc) is extracted.
+        Object from which the meteorological data
+        (ambient temperature, irradiance, mains water temperature, etc)
+        is extracted.
     
     demand_profile : :doc:`DemandProfile </demand_profile/demand_profile_class>`
-        Object from which the demand data (i.e. demanded flowrate, temperature setpoint and inlet temperature of the heat transfer flow) is extracted.
+        Object from which the demand data
+        (i.e. demanded flowrate, temperature setpoint and inlet
+        temperature of the heat transfer flow) is extracted.
     
     time_step_min : int, optional
-        Simulation time step in minutes. Accepted values are: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, and 60. If not provided, it can be specified or modified later as an attribute with the same name.
+        Simulation time step in minutes. Accepted values are: 1, 2, 3, 4,
+        5, 6, 10, 12, 15, 20, 30, and 60. If not provided,
+        it can be specified or modified later as an
+        attribute with the same name.
     
     time_step : int, optional
-        Simulation time step in seconds. Its value must be equivalent to one of the allowed time step lengths mentioned for `time_step_min`. If not provided, it can be specified or modified later as an attribute with the same name.
+        Simulation time step in seconds. Its value must
+        be equivalent to one of the allowed time step
+        lengths mentioned for `time_step_min`.
+        If not provided, it can be specified o
+        modified later as an attribute with the same name.
     
     include_solar_position : bool, optional
-        Whether to include the solar position data in the yearly profiles (`"zenith"`, `"apparent_zenith"`, and `"azimuth"`). This is not necessary for standard simulations carried out by **SERCpy**, and it may extend initialization time of the object. Therefore, it defaults to False.
+        Whether to include the solar position data in the yearly profiles
+        (`"zenith"`, `"apparent_zenith"`, and `"azimuth"`).
+        This is not necessary for standard simulations carried
+        out by **SERCpy**, and it may extend initialization
+        time of the object. Therefore, it defaults to False.
     
     Attributes
     ----------
@@ -342,7 +362,12 @@ class OperatingConditions:
     
     @property
     def valid_minutes(self):
-        "List of the valid minutes of a clock time where a timestamp can be found. This depends on the time step length set by the user. E.g. with a time step length of 6 minutes, this list will be: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54]."
+        """
+        List of the valid minutes of a clock time where a timestamp
+        can be found. This depends on the time step length set
+        by the user. E.g. with a time step length of 6 minutes,
+        this list will be: [0, 6, 12, 18, 24, 30, 36, 42, 48, 54].
+        """
         if not self._ready:
             raise AttributeError("OperatingConditions: Time step length has not been set yet. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         return self._valid_minutes
@@ -357,33 +382,44 @@ class OperatingConditions:
     
     def to_df(self):
         """
-        Get the entire dataset stored by the `OperatingConditions` instance as a `pandas.DataFrame`.
+        Get the entire dataset stored by the
+        `OperatingConditions` instance as a `pandas.DataFrame`.
 
         Returns
         -------
         `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-            DataFrame containing the data for all time steps of an entire year. The columns of the DataFrame have the same names as the keys of the dictionaries returned by the method `OperatingConditions.get_conditions`.
+            DataFrame containing the data for all time steps of
+            an entire year. The columns of the DataFrame have
+            the same names as the keys of the dictionaries
+            returned by the method `OperatingConditions.get_conditions`.
 
         """
         if not self._ready:
-            raise AttributeError("OperatingConditions.to_df: Time step length must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
+            raise AttributeError("OperatingConditions.to_df: Time steplength must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         
         return pd.DataFrame.from_dict( self._effective_profiles )
     
     @staticmethod
     def _average_azimuth( azimuth_values ):
         """
-        Private static method used to correct the error induced by averaging azimuthal solar position values during a time step in which the sun passes from azimuth = 360° to azimuth = 0°, or viceversa. This corresponds to solar midday in the Southern hemisphere.
+        Private static method used to correct the error induced
+        by averaging azimuthal solar position values during a
+        time step in which the sun passes from azimuth = 360°
+        to azimuth = 0°, or viceversa. This corresponds to
+        solar midday in the Southern hemisphere.
         
         Parameters
         ----------
         azimuth_values : array-like
-            List of solar azimuthal values with minutal resolution, during one simulation time step. Units: Degree (°).
+            List of solar azimuthal values with minutal
+            resolution, during one simulation time step.
+            Units: Degree (°).
         
         Returns
         -------
         float
-            Correct average azimuthal value, in degrees (0° to 360°).
+            Correct average azimuthal value,
+            in degrees (0° to 360°).
         
         """
         
@@ -432,12 +468,18 @@ class OperatingConditions:
         """
         Set the time step of an `OperatingConditions` instance.
         
-        This method re-uses the dataset with minutal resolution constructed when initializing the `OperatingConditions` instance to create a new dataset with a different time resolution.
+        This method re-uses the dataset with minutal resolution
+        constructed when initializing the `OperatingConditions`
+        instance to create a new dataset with a different time resolution.
         
         This can be done for:
             
-            - `OperatingConditions` instances for which the time step has not been defined previously.
-            - `OperatingConditions` instances for which the time step was already defined, in order to re-define the time step, thus reconstructing the profiles that are provided to the simulations.
+            - `OperatingConditions` instances for which
+              the time step has not been defined previously.
+            - `OperatingConditions` instances for which the
+              time step was already defined, in order to re-define
+              the time step, thus reconstructing the profiles
+              that are provided to the simulations.
         
         **Only one of the parameters must be provided.**
         
@@ -446,14 +488,19 @@ class OperatingConditions:
         time_step_min : int
             Time step in minutes. Valid values are: 1, 2, 3, 4, 5, 6, 10, 12, 15, 20, 30, and 60.
         time_step : int
-            Time step in seconds. Its value must be equivalent to one of the possible time step lengths specified for `time_step_min`.
+            Time step in seconds. Its value must be
+            equivalent to one of the possible time step
+            lengths specified for `time_step_min`.
 
         Raises
         ------
         TypeError
-            If the time step introduced cannot be interpreted as an integer.
+            If the time step introduced
+            cannot be interpreted as an integer.
+        
         ValueError
-            If the time step introduced is not within the allowed values.
+            If the time step introduced
+            is not within the allowed values.
 
         Returns
         -------
@@ -564,19 +611,34 @@ class OperatingConditions:
         
     def get_conditions( self, time_step_number ):
         """
-        Method to retrieve the operating conditions for a specific moment. The instant in time is specified as an index within the yearly profile.
+        Method to retrieve the operating conditions
+        for a specific moment. The instant in time
+        is specified as an index within the yearly profile.
         
         Parameters
         ----------
         time_step_number : int
-            Time step number for which the conditions will be returned. The number is interpreted as an index within the entire yearly profile; thus the standard numbering goes from 0 to the number of time steps per year minus one. Nevertheless, numbers out of this range are valid as well; in this case, the conditions returned become cyclic.
+            Time step number for which the conditions will be
+            returned. The number is interpreted as an index
+            within the entire yearly profile; thus the standard
+            numbering goes from 0 to the number of time steps
+            per year minus one. Nevertheless, numbers out of
+            this range are valid as well; in this case,
+            the conditions returned become cyclic.
         
         Returns
         -------
         dict
-            Dictionary containing the values of the system's operating conditions.
-            The keys within the dictionary have the same names as the data returned by the MeteoProfile and the DemandProfile instances.
-            **Warning:** The solar position data (zenith and azimuth) is by default ***not*** extracted from the `MeteoProfile` instance, and can therefore not be accessed by sungi this method. To change this, see `inlcude_solar_position` in the initialization arguments of the class.
+            Dictionary containing the values of
+            the system's operating conditions.
+            The keys within the dictionary have the
+            same names as the data returned by the
+            MeteoProfile and the DemandProfile instances.
+            **Warning:** The solar position data (zenith and azimuth)
+            is by default ***not*** extracted from the `MeteoProfile`
+            instance, and can therefore not be accessed by sungi this
+            method. To change this, see `inlcude_solar_position`
+            in the initialization arguments of the class.
         
         """
         
