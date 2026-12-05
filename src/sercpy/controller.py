@@ -123,7 +123,7 @@ class SolarController( Controller ):
         (W/m2) with which the pump will
         start operating.
     
-    controlled_pump : :doc:`Pump </pump/pump>`, optional
+    controlled_pump : :doc:`Pump </devices/pump/pump>`, optional
         Pump controlled by the controller.
         The only purpose of providing this
         argument is that the controller
@@ -137,8 +137,9 @@ class SolarController( Controller ):
         not provided, the same connection
         can be established manually by the user.
     
-    security_shutdown : `ExcessTempShutDown <>`_
-        
+    security_shutdown : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`
+        Controller that shuts down the solar energy supply when the system
+        reaches excessive temperatures.
     
     """
     
