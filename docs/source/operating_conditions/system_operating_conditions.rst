@@ -10,3 +10,9 @@ These conditions are split into two major categories:
 
 The information of these two classes is the processes and provided to the simulation with the class :doc:`Operating Conditions <operating_conditions>`.
 
+.. toctree::
+  :hidden:
+
+  meteo_profile
+  demand_profile
+  operating_conditions
