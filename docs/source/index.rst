@@ -15,9 +15,7 @@ Contents
    :titlesonly:
 
    usage/usage
-   meteo_profile/meteo_profile
-   demand_profile/demand_profile
-   operating_conditions/operating_conditions
+   operating_conditions/system_operating_conditions
    devices/devices
    simulation/simulation_class
    fluids/fluids
