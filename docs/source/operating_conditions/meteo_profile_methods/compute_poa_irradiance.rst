@@ -1,6 +1,6 @@
 MeteoProfile.compute_poa_irradiance
 ===================================
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.meteo_profile
 
-.. automethod:: DemandProfile.compute_poa_irradiance
+.. automethod:: MeteoProfile.compute_poa_irradiance
