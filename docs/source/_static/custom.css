@@ -7,11 +7,6 @@ code, .rst-content code.literal, .rst-content tt.literal {
     font-size: 85% !important;
 }
 
-/* Method names that are links in a "Methods" list: bold, like plain names */
-dl.field-list > dd li > p > a.reference:first-child {
-    font-weight: bold;
-}
-
 /* ...but keep two back-to-back code cells tight, like a real notebook */
 div.nblast.container + div.nbinput.container {
     margin-top: -20px;
@@ -38,6 +33,11 @@ dl.field-list > dd {
 
 dl.field-list > dd > ul.simple > li {
     margin-bottom: 0.6em;
+}
+
+/* Method names that are links in a "Methods" list: bold, like plain names */
+dl.field-list > dd li > p > a.reference:first-child {
+    font-weight: bold;
 }
 
 /* Manage sidebar */
