@@ -25,7 +25,7 @@ Class MeteoProfile
   meteo_profile_methods/altitude_to_pressure
 
 Methods
--------
+^^^^^^^
 
 :doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
     	Get the meteorological conditions for a certain instant or time period.
