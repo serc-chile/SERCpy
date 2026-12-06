@@ -182,7 +182,7 @@ class DemandProfile:
     
     daily_demand_profiles : list of list of float, optional
         List of seven daily demand profiles; one for
-        each day of the week, starting on monday see
+        each day of the week, starting on monday. See
         `daily_demand_profile`. It must be specified
         along with `weekly_demand_factors`.
     

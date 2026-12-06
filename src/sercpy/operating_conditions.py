@@ -129,18 +129,16 @@ class OperatingConditions:
     
     Methods
     -------
-    get_conditions( time_step_number )
+    :doc:`get_conditions </operating_conditions/operating_conditions_methods/get_conditions>`
         Get a dictionary with the operating conditions
-        of the system at the instant defined by `time_step_number`.
-        This includes both meteorological- and demand conditions.
-        The number introduced represents an "index"
-        within the yearly profile. Returns: dict.
+        of the system at a certain instant of the year.
         
-    to_df()
-        Get a `pandas.DataFrame` containing the
-        conditions dataset of the whole
-        simulation year.
-        Returns: `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_.
+    :doc:`to_df </operating_conditions/operating_conditions_methods/to_df>`
+        Get a `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+        the whole dataset store by the object, encompassing an entire year.
+        
+    :doc:`find_time_step </operating_conditions/operating_conditions_methods/find_time_step>`
+        Get the time step number from date and time.
         
     
     """
