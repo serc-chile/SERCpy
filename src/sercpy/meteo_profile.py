@@ -1687,11 +1687,27 @@ class MeteoProfile:
         Compute the conditions
         relative to a specific solar field.
         
-        The results computed by this method are:
+        When this method is called, the following data is
+        added to the yearly meteorological profiles stored by the
+        `MeteoProfile` instance:
             
             - Plane-of-array irradiance
             - Incidence angle modifier (IAM) factors
-            - Self-shading effects
+        
+        Something worth remarking is that both results mentioned above
+        are computed and stored separately for the non-shadeable collectors
+        (i.e. the collectors of the first row, which are not subject to self-shading)
+        and for the shadeable collectors as well.
+        
+        Hence, the following columns are added to the yearly meteorological dataset:
+            
+            - `"irradiance_first_row"`
+            - `"irradiance_shadeable_rows"`
+            - `"IAM_first_row"`
+            - `"IAM_shadeable_rows"`
+            
+        In both irradiance columns the data is expressed in W/m2.
+        The data in the IAM columns is non-dimensional.
         
         This is not a static method and
         should be called for an already-defined MeteoProfile instance.

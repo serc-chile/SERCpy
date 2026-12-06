@@ -375,8 +375,8 @@ class DemandProfile:
         Define a Temperature-to-Demand-Factor function.
     
     :doc:`DemandProfile.compute_Tamb_dependence </operating_conditions/demand_profile_methods/compute_Tamb_dependence>`
-        	Determine the level of dependence
-            of the heat demand on the ambient temperature.
+        Determine the level of dependence
+        of the heat demand on the ambient temperature.
     
     """
     
