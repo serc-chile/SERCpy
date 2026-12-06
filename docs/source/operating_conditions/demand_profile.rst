@@ -5,9 +5,9 @@ Solar energy is intermittent by nature. For this reason, being able to estimate 
 
 Another factor that can greatly impact the performance of a solar thermal system is the fact that thermal loads tend to demand more energy during time periods in which solar energy availability is lower, such as winter, and on days with lower temperature in general.
 
-:doc:`DemandProfile <demand_profile_class>` is a class provided by **SERCpy** that seeks to address both of these issues. It has several construction modes so that the users can choose the one that best matches their case and the data they have access to.
+`DemandProfile` is a class provided by **SERCpy** that seeks to address both of these issues. It has several construction modes so that the users can choose the one that best matches their case and the data they have access to.
 
-Follow the :doc:`tutorial on the class <DemandProfile_tutorial>` to get familiarized with the its construction modes and some of the most relevant construction parameters, and then see the :doc:`documentation of the class and its methods <demand_profile_class>` to delve deeper into the available functionalities and the parameters they work with.
+Follow the :doc:`tutorial on the class <DemandProfile_tutorial>` to get familiarized with the its construction modes and some of the most relevant construction parameters, and then see the documentation of the class and its methods (below) to delve deeper into the available functionalities and the parameters they work with.
 
 Class DemandProfile
 -------------------
@@ -50,7 +50,7 @@ The thermal demand is determined on a daily basis using the average temperature 
 
    T_{i, \, \mathrm{corr}} = \frac{ T_i + 0.5 \, T_{i-1} + 0.25 \, T_{i-2} + 0.125 \, T_{i-3}  }{1+0.5+0.25+0.125}
 
-This temperature correction method is applied by default by `DemandProfile` instances when they are defined. It can be manually deactivated by setting the parameter `smooth_Tamb_profile` to `False` (see :doc:`Class DemandProfile <demand_profile_class>`).
+This temperature correction method is applied by default by `DemandProfile` instances when they are defined. It can be manually deactivated by setting the parameter `smooth_Tamb_profile` to `False` (see the documentation of `DemandProfile` above).
 
 Two limitations of the method just discussed are the following:
 
@@ -62,7 +62,7 @@ Two limitations of the method just discussed are the following:
    
     The numbers associated with each dependence level (integers 0 to 3) have little mathematical meaning, other than "the larger the value, the steeper the increase in demand when temperature drops". Thus, this classification method has little applicability without a method to determine the level of dependence of each user.
 
-To address the limitations just discussed, **SERCpy** expanded the discrete dependence levels to a continuum from 0 to 3; this means that intermediate dependence levels are now available. Moreover, an algorithm to determine the dependence level was introduced. In order for this algorithm to work, the user has to provide a yearly ambient temperature profile when initializing the `DemandProfile` instance. This can be done either with the argument `Tamb_profile` or with the argument `meteo_profile`  (see :doc:`Class DemandProfile <demand_profile_class>`).
+To address the limitations just discussed, **SERCpy** expanded the discrete dependence levels to a continuum from 0 to 3; this means that intermediate dependence levels are now available. Moreover, an algorithm to determine the dependence level was introduced. In order for this algorithm to work, the user has to provide a yearly ambient temperature profile when initializing the `DemandProfile` instance. This can be done either with the argument `Tamb_profile` or with the argument `meteo_profile`  (see the documentation of `DemandProfile` above).
 
 .. currentmodule:: sercpy.demand_profile
 
