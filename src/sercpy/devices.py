@@ -9,6 +9,8 @@ from .fluids import FluidState
 
 class Outlet:
     """
+    Model for a flow outlet of a device.
+    
     This very simple class has two concrete goals:
         
         1. To store the conditions of the flow that is leaving a device.
@@ -88,24 +90,38 @@ class Outlet:
     
     @property
     def state(self):
+        """
+        Instance of sercpy.fluids.Fluid that stores the thermodynamic
+        properties of the fluid passing through the outlet.
+        """
         if not hasattr( self, "_state" ):
             raise AttributeError("Outlet: Attribute 'state' has not been defined.")
         return self._state
     
     @state.setter
     def state( self, state ):
+        """
+        Instance of sercpy.fluids.Fluid that stores the thermodynamic
+        properties of the fluid passing through the outlet.
+        """
         if not isinstance(state, FluidState):
             raise TypeError("Outlet: state must be an instance of sercpy.fluids.FluidState.")
         self._state = state
     
     @property
     def flowrate(self):
+        """
+        Flowrate passing through the outlet (kg/s).
+        """
         if not hasattr( self, "_flowrate" ):
             raise AttributeError("Outlet: Attribute 'flowrate' has not been defined.")
         return self._flowrate
     
     @flowrate.setter
     def flowrate(self, flowrate):
+        """
+        Flowrate passing through the outlet (kg/s).
+        """
         if flowrate is None:
             self._flowrate = None
             return
@@ -119,21 +135,28 @@ class Outlet:
         
     @property
     def T(self):
+        """
+        Temperature of the fluid passing through the outlet (°C).
+        """
         if not hasattr( self, "_state" ):
             raise AttributeError("Outlet: Attribute 'state' has not been defined.")
         return self._state.T
     
     @property
     def temp(self):
+        """
+        Temperature of the fluid passing through the outlet (°C).
+        """
         return self.T
     
     @property
     def h(self):
+        """
+        Specific enthalpy of the fluid passing through the outlet (J/kg).
+        """
         if not hasattr( self, "_state" ):
             raise AttributeError("Outlet: Attribute 'state' has not been defined.")
         return self._state.h
-    
-
 
 class Device:
     """
@@ -544,17 +567,17 @@ class Device:
         which the `Device` instance receives its inputs during a simulation.
         
         The arguments passed to this function should be either
-        :ref:`Outlet <class_outlet>` or :doc:`Controller </controller/controller>`
+        :ref:`Outlet <class_outlet>` or :doc:`Controller </devices/controller/controller>`
         instances.
         
         Parameters
         ----------
-        **kwargs : :ref:`Outlet <class_outlet>` or :doc:`Controller </controller/controller>`
+        **kwargs : :ref:`Outlet <class_outlet>` or :doc:`Controller </devices/controller/controller>`
             Objects from which the device will extract the inputs that it uses
             to compute its outputs during a simulation. :ref:`Outlet <class_outlet>`
             instances store flowrates and fluid states, and are meant to store the
             features of a flow that is leaving another device. A
-            :doc:`Controller </controller/controller>` instance is meant to send
+            :doc:`Controller <devices/controller/controller>` instance is meant to send
             a control signal to the device in order to manage its operation.
             A few general rules on the arguments' names are the following:
                 
@@ -566,7 +589,7 @@ class Device:
                   for instance, heat exchangers only expect the keyword arguments
                   `"inlet_source"` and `"inlet_load"`.
                   
-                - :doc:`Controller </controller/controller>` instances should always
+                - :doc:`Controller </devices/controller/controller>` instances should always
                   be named `"controller"` without any suffix. Only one controller is
                   allowed for each device.
 
@@ -646,14 +669,14 @@ class SystemInlet( Device ):
     devices of the thermal system can process.
     
     As other device-type classes, SystemInlet instances have
-    an attribute of the class :ref:`Outlet <outlet_class>`,
+    an attribute of the class :ref:`Outlet <class_outlet>`,
     which can be used to establish connections with the other devices of the
     system. The flow conditions attributed to this `Outlet` represent the
     flow that is entering the thermal system.
     
     Attributes
     ----------
-    outlet : :ref:`Outlet <outlet_class>`
+    outlet : :ref:`Outlet <class_outlet>`
         Object that is used to establish
         connections between the devices of the system. In the case of
         SystemInlet instances, it stores the conditions of the flow

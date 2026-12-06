@@ -62,7 +62,7 @@ class Pump( Device ):
     
     Attributes
     ----------
-    outlet : :ref:`Outlet <outlet_class>`
+    outlet : :ref:`Outlet <class_outlet>`
         Instance of the class sercpy.devices.Outlet representing the outlet of the pump.
     
     inlet : :ref:`Outlet <class_outlet>`
@@ -70,6 +70,10 @@ class Pump( Device ):
         representing an outlet of another device from which the
         `Pump` instance takes its inputs. It must be set with the
         method `Pump.set_connections`.
+    
+    controller : :doc:`Controller </devices/controller/controller>`
+        Object that represents the controller of the pump. It must be set with
+        the method `Pump.set_connections`.
     
     fluid : :doc:`Fluid </fluids/fluid_class>`
         Fluid impelled by the pump.
@@ -82,11 +86,6 @@ class Pump( Device ):
     minimum_flowrate : float
         Minimum flowrate of the pump. It is the same as the value introduced
         by the user at initialization, expressed in SI units.
-    
-    control_signal : :ref:`ControlSignal <control_signal_class>`
-        Instance of the class :ref:`ControlSignal <control_signal_class>`
-        representing the control signal of the Controller that controls the pump.
-        It must be set with the method `Pump.set_connections`.
     
     convergence : bool
         Boolean value stating whether convergence was achieved the last time the

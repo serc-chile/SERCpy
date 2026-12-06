@@ -59,7 +59,7 @@ class MeteoProfile:
     time changes due to daylight saving time.
     
     It is strongly recommended to follow the :doc:`tutorial on the use
-    of this class </meteo_profile/MeteoProfile_tutorial>` for some examples
+    of this class </operating_conditions/MeteoProfile_tutorial>` for some examples
     on how to construct the instances and get results from them. 
     
     **The two first parameters can be passed as positional parameters, all the
@@ -70,7 +70,7 @@ class MeteoProfile:
     latitude : float, optional
         Latitude of the location where the simulation will be carried out (degree).
         Only needed when: **(1)** the user provides a standard csv file
-        (see the `tutorial on the class <https://sercpy.readthedocs.io/en/latest/demand_profile/DemandProfile_tutorial.html>`_
+        (see the :doc:`tutorial on the class </operating_conditions/DemandProfile_tutorial>`
         for more details),
         or **(2)** the meteorological data set is downloaded internally by the class
         instance from `Ministry of Energy's
@@ -102,7 +102,7 @@ class MeteoProfile:
         `SAM <https://sam.nlr.gov/>`_ standard, this information is contained within the file,
         and those parameters can therefore be skipped. See more information on the
         accepted file formats in the
-        `tutorial on this class <https://sercpy.readthedocs.io/en/latest/meteo_profile/MeteoProfile_tutorial.html>`_.
+        :doc:`tutorial on this class </operating_conditions/MeteoProfile_tutorial>`.
     
     tmy_utc_offset : str, optional
         UTC offset of the data in the csv file provided by the user.
@@ -1820,7 +1820,7 @@ class MeteoProfile:
             - `"DHI"`: Diffuse horizontal irradiance.
             - `"azimuth"`: Azimuthal angle of the solar position
               (degrees east of north). See the
-              :doc:`documentation on azimuthal angles </solar/azimuthal_angle>`
+              :doc:`documentation on azimuthal angles </devices/solar/azimuthal_angle>`
               for more information on the format of this value.
             - `"zenith"`: Zenithal angle of the solar position.
             - `"apparent_zenith"`: Apparent zenithal angle of the solar position.

@@ -278,7 +278,7 @@ class LoadTempController( Controller ):
         is most likely a solar field that represent the heat source at the other
         side of the heat exchanger therefore, this argument will most likely be
         an instance of
-        :doc:`Controller </devices/controller/solar_controller>`.
+        :doc:`Controller </devices/controller/solarcontroller>`.
     
     controlled_pump : :doc:`Pump </devices/pump/pump>`, optional
         Pump controlled by the controller.
@@ -669,7 +669,7 @@ class TankChargeController( Controller ):
         is most likely a solar field that represent the heat source at the other
         side of the heat exchanger therefore, this argument will most likely be
         an instance of
-        :doc:`Controller </devices/controller/solar_controller>`.
+        :doc:`Controller </devices/controller/solarcontroller>`.
     
     controlled_pump : :doc:`Pump </devices/pump/pump>`, optional
         Pump controlled by the controller.

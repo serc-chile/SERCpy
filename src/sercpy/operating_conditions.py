@@ -22,19 +22,19 @@ class OperatingConditions:
     of a solar thermal system
     throughout an entire operation year.
     
-    It takes a :doc:`MeteoProfile </meteo_profile/meteo_profile_class>`
-    instance, a :doc:`DemandProfile </demand_profile/demand_profile_class>`
+    It takes a :doc:`MeteoProfile </operating_conditions/meteo_profile>`
+    instance, a :doc:`DemandProfile </operating_conditions/demand_profile>`
     instance, and a time step length to generate
     the data that will be provided to the system simulation.
     
     Parameters
     ----------
-    meteo_profile : :doc:`MeteoProfile </meteo_profile/meteo_profile_class>`
+    meteo_profile : :doc:`MeteoProfile </operating_conditions/meteo_profile>`
         Object from which the meteorological data
         (ambient temperature, irradiance, mains water temperature, etc)
         is extracted.
     
-    demand_profile : :doc:`DemandProfile </demand_profile/demand_profile_class>`
+    demand_profile : :doc:`DemandProfile </operating_conditions/demand_profile>`
         Object from which the demand data
         (i.e. demanded flowrate, temperature setpoint and inlet
         temperature of the heat transfer flow) is extracted.

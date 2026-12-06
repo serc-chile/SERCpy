@@ -51,7 +51,7 @@ class DemandProfile:
     
     Moreover, this class is capable of modeling the dependence of the demanded power on the ambient temperature. Its default behavior is to automatically determine the level of dependence based on the monthly heat demand and ambient temperature provided by the user.
     
-    It is strongly recommended to follow the :doc:`tutorial on the use of this class </demand_profile/DemandProfile_tutorial>` for some examples on how to construct the instances and get results from them. 
+    It is strongly recommended to follow the :doc:`tutorial on the use of this class </operating_conditions/DemandProfile_tutorial>` for some examples on how to construct the instances and get results from them. 
 
     Parameters
     ----------
@@ -262,16 +262,16 @@ class DemandProfile:
         load on the ambient temperature. Using this parameter is
         generally discouraged since the class
         is meant to automatically determine it.
-        If the parameter type is float, it is interpreted as the
-        level of dependence of thermal demand on ambient temperature
-        as discussed in :doc:`/demand_profile/Tamb_dependence`.
+        If the parameter type is a `float`, it is interpreted as the
+        level of dependence of thermal demand on ambient temperature,
+        as discussed :ref:`here <Tamb_dependence>`.
         If it is a callable object, it is interpreted as a custom
         function that translates daily demand values to demand factors.
     
     smooth_Tamb_profile : bool, optional
         Boolean value defining whether to correct the daily ambient
         temperature using the temperatures of the three preceding
-        days, as discussed in :doc:`/demand_profile/Tamb_dependence`.
+        days, as discussed :ref:`here <Tamb_dependence>`.
         If not provided, it defaults to `True`.
     
     Attributes
@@ -300,7 +300,7 @@ class DemandProfile:
     Tamb_dependence : float
         Number between 0 and 3 defining the level of
         dependence of thermal demand on the daily ambient temperature.
-        See :doc:`Dependence on ambient temperature </demand_profile/Tamb_dependence>`.
+        See :ref:`Dependence on ambient temperature <Tamb_dependence>`.
     
     monthly_T_set : list of float
         List of 12 values containing the setpoint

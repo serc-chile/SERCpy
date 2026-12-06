@@ -1289,7 +1289,7 @@ class StorageTank( Device ):
         inlet_flowrates : list of float
             List of flowrates entering the tank (kg/s) (one per inlet).
         
-        inlet_states : list of :doc:`FluidState </fluids/fluidstate_class`
+        inlet_states : list of :doc:`FluidState </fluids/fluidstate_class>`
             List of :doc:`FluidState </fluids/fluidstate_class>` instances defining the state of the fluid entering the tank (one per inlet)
         
         Tamb : float
