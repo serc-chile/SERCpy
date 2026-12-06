@@ -649,7 +649,7 @@ class SolarField( Device ):
     
     Parameters
     ----------
-    collector : :doc:`SolarCollector <solar_collector_class>`
+    collector : :doc:`SolarCollector </devices/solar/solar_collector_class>`
         Object that models each indidual collector of the solar field.
         
     total_colls : int
@@ -757,7 +757,7 @@ class SolarField( Device ):
     
     coll_azimuth : float
         Azimuthal angle of the collectors. Degrees east of north. See the
-        :doc:`documentation on azimuthal angles <azimuthal_angle>`
+        :doc:`documentation on azimuthal angles </devices/solar/azimuthal_angle>`
         for more information on how the value is defined.
     
     coll_disposition : str
@@ -1085,7 +1085,7 @@ class SolarField( Device ):
         
         coll_azimuth : float
             Collector azimuth. Degrees east of north. See the
-            :doc:`documentation on azimuthal angles <azimuthal_angle>`
+            :doc:`documentation on azimuthal angles </devices/solar/azimuthal_angle>`
             for more information on how the value is defined.
         
         ground_albedo : float

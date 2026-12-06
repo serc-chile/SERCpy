@@ -188,7 +188,7 @@ class Device:
         values used to compute the outputs were
         similar enough in consecutive iterations.
         Some devices, however, such as :doc:`pumps <pump/pump>`
-        and :doc:`controllers <controller/controller>`,
+        and :doc:`controllers </devices/controller/controller>`,
         require additional conditions to be satisfied.
         
     outlet : :ref:`class_outlet`
@@ -202,8 +202,8 @@ class Device:
         extracts its inputs. These attributes must be assigned through the
         method `Device.set_connections`.
         
-    controller : :doc:`Controller <controller/controller>`
-        :doc:`Controller <controller/controller>` instance
+    controller : :doc:`Controller </devices/controller/controller>`
+        :doc:`Controller </devices/controller/controller>` instance
         that controls the device's operation.
         Not all devices must have a controller.
         This attribute must be assigned through the

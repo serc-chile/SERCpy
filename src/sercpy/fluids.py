@@ -31,7 +31,7 @@ class FluidState:
     
     Parameters
     ----------
-    fluid : :doc:`Fluid <fluid_class>`
+    fluid : :doc:`Fluid </fluids/fluid_class>`
         Instance that computes the properties of the fluid.
         
     **kwargs: float
@@ -44,7 +44,7 @@ class FluidState:
     
     Attributes
     ----------
-    fluid : :doc:`Fluid <fluid_class>`
+    fluid : :doc:`Fluid </fluids/fluid_class>`
         Object from which the fluid properties
         are computed. It
         is the same object provided at initialization.
@@ -417,7 +417,7 @@ class Fluid:
         Get density (kg/m3) from specific enthalpy (J/kg). Accepts both single numeric values and array-like objects as arguments. Returns either float or np.array.
     
     state( **kwargs )
-        This method returns a :doc:`FluidState <fluidstate_class>` instance, defined from the `Fluid` instance and `**kwargs`.
+        This method returns a :doc:`FluidState </fluids/fluidstate_class>` instance, defined from the `Fluid` instance and `**kwargs`.
     
     """
     
