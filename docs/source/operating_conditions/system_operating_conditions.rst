@@ -8,7 +8,7 @@ These conditions are split into two major categories:
     - Meteorological conditions are aqcuired and processed by the class :doc:`MeteoProfile <meteo_profile>`.
     - Demand conditions, which encompass all features of the flow that must be heated by the thermal system hour-by-hour during the year, are constructed by the class :doc:`DemandProfile <demand_profile>`.
 
-The information of these two classes is then processed and provided to the simulation with the class :doc:`Operating Conditions <operating_conditions>`.
+The information of these two classes is then processed and provided to the simulation with the class :doc:`OperatingConditions <operating_conditions>`.
 
 .. toctree::
   :hidden:
