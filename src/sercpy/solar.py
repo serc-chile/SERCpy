@@ -1068,7 +1068,8 @@ class SolarField( Device ):
     
     def set_auto_attributes( self, *, coll_tilt, coll_azimuth, ground_albedo ):
         """
-        Method used by :doc:`MeteoProfile </operating_conditions/meteo_profile>` to set the attributes
+        Method used by :doc:`MeteoProfile </operating_conditions/meteo_profile>`
+        to set the attributes
         'coll_tilt' and 'coll_azimuth' based on the geographical location
         to which the `MeteoProfile` instance corresponds.
         
