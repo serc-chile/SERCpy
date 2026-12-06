@@ -359,22 +359,22 @@ class DemandProfile:
     Methods
     -------
     
-    :doc:`DemandProfile.get_demand_conditions<demand_profile_methods/get_demand_conditions>`
+    :doc:`DemandProfile.get_demand_conditions </operating_conditions/demand_profile_methods/get_demand_conditions>`
         Retrieve the demand conditions
         for a certain instant or time period.
     
-    :doc:`DemandProfile.open_profile_app <demand_profile_methods/open_profile_app>`
+    :doc:`DemandProfile.open_profile_app </operating_conditions/demand_profile_methods/open_profile_app>`
         Method to open the Profile App of the
         class, developed on Python's GUI tool Tkinter.
     
-    :doc:`DemandProfile.from_loadcast <demand_profile_methods/from_loadcast>`
+    :doc:`DemandProfile.from_loadcast </operating_conditions/demand_profile_methods/from_loadcast>`
         Download a TMY profile
         within the Chilean territory.
     
-    :doc:`DemandProfile.define_temp_to_factor_func <demand_profile_methods/define_temp_to_factor_func>`
+    :doc:`DemandProfile.define_temp_to_factor_func </operating_conditions/demand_profile_methods/define_temp_to_factor_func>`
         Define a Temperature-to-Demand-Factor function.
     
-    :doc:`DemandProfile.compute_Tamb_dependence <demand_profile_methods/compute_Tamb_dependence>`
+    :doc:`DemandProfile.compute_Tamb_dependence </operating_conditions/demand_profile_methods/compute_Tamb_dependence>`
         	Determine the level of dependence
             of the heat demand on the ambient temperature.
     

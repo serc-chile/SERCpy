@@ -571,6 +571,35 @@ class OperatingConditions:
         self._ready = True
         
     def find_time_step( self, month, day, hour, minute ):
+        """
+        Determine get the time step number
+        corresponding to a certain date and time.
+
+        Parameters
+        ----------
+        month : int
+            Number of the month. Valid range: `1` to `12`.
+        
+        day : int
+            Number of the day within the 
+            specified month. The valid range
+            goes from `1` to the
+            number of days of the month.
+        
+        hour : int
+            Hour of the day. Valid range: `0` to `23`.
+        
+        minute : int
+            Minute of the hour. Valid range: `0` to `59`.
+        
+        Returns
+        -------
+        int
+            Integer number between `0` and `time_steps_per_year - 1`,
+            defining the time step number to which the date and time provided
+            corresponds.
+        
+        """
         
         if not self._ready:
             raise AttributeError("OperatingConditions.find_time_step: Time step length must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
