@@ -713,10 +713,10 @@ class DemandProfile:
         fluid : str or :doc:`Fluid </fluids/fluid_class>`
             Instance of :doc:`sercpy.fluids.Fluid </fluids/fluid_class>`,
             or a valid name to initialize it (str).
-        meteo_profile : :doc:`MeteoProfile </meteo_profile/meteo_profile_class>`
+        meteo_profile : :doc:`MeteoProfile </operating_conditions/meteo_profile>`
             Only needed when the parameter `T_in` is the string `"mains"`
             (see the argument with the same name in
-            :doc:`the main documentation of the class </meteo_profile/meteo_profile_class>`).
+            :doc:`the main documentation of the class </operating_conditions/meteo_profile>`).
         heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
             Heater currently used to provide heat to the system. This parameter
             is not mandatory in any circumstance to initialize the `DemandProfile`
