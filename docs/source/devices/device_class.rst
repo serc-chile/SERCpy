@@ -13,7 +13,7 @@ In order for a class to be used as a device in a **SERCpy** simulation, it has t
   - Method `compute_outputs`
       This is the method that gets called in every iteration of the simulation. No values are expected to be returned by this method; it is just expected to change the object's attributes. Two arguments (positional or keyword) are expected:
 
-          - `operating_conditions`: Dictionary returned by :doc:`OperatingConditions <operating_conditions/operating_conditions>`' method `get_conditions`.
+          - `operating_conditions`: Dictionary returned by :doc:`OperatingConditions </operating_conditions/operating_conditions>`' method `get_conditions`.
           - `iteration_number`: Number of the iteration within the time step. The first iteration should have the value `0`. This argument should **NOT** be confused with the time step number, which defines the moment in time that is being simulated. The time step number is not directly passed to the `compute_outputs` method; instead of that, it is used to determine the argument `operating_conditions`.
 
   - Attribute `convergence`
