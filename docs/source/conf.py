@@ -34,8 +34,32 @@ autodoc_typehints = "description"
 autodoc_default_options = {
     'exclude-members': '__init__, __new__',
 }
-napoleon_custom_sections = [('Attributes', 'params_style'),
-                            'Methods' ] # Old: ('Methods', 'params_style')
+napoleon_custom_sections = [('Attributes', 'params_style') ] # Old: ('Methods', 'params_style')
+
+# -- Custom "Methods" section
+# Looks like napoleon's "params_style", but a method name written as a link
+# (e.g. :doc:`...` or :meth:`...`) is not wrapped in bold, because bold text
+# would turn the link into plain text. custom.css makes those links bold.
+import re
+from sphinx.ext.napoleon.docstring import GoogleDocstring
+
+_BOLD_LINK = re.compile(r'\*\*(:[\w:.+-]+:`[^`]*`)\*\*')
+
+def _parse_methods_section(self, section):
+    lines = self._format_fields(section, self._consume_fields())
+    return [_BOLD_LINK.sub(r'\1', line) for line in lines]
+
+_original_load_custom_sections = GoogleDocstring._load_custom_sections
+
+def _load_custom_sections(self):
+    _original_load_custom_sections(self)
+    self._sections['methods'] = self._parse_methods_section
+
+GoogleDocstring._parse_methods_section = _parse_methods_section
+GoogleDocstring._load_custom_sections = _load_custom_sections
+
+# END: -- Custom "Methods" section
+
 
 napoleon_use_param = False
 
