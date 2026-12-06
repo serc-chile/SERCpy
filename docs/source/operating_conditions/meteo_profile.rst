@@ -14,15 +14,33 @@ Class MeteoProfile
 
 .. autoclass:: MeteoProfile
 
+.. toctree::
+  :hidden:
+
+  meteo_profile_methods/get_conditions
+  meteo_profile_methods/compute_poa_irradiance
+  meteo_profile_methods/download_tmy
+  meteo_profile_methods/get_timezone
+  meteo_profile_methods/is_Chile
+  meteo_profile_methods/altitude_to_pressure
+
 Methods
 -------
 
-.. autosummary::
-   :toctree: generated/
+:doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
+    	Get the meteorological conditions for a certain instant or time period.
 
-   MeteoProfile.get_conditions
-   MeteoProfile.compute_poa_irradiance
-   MeteoProfile.download_tmy
-   MeteoProfile.get_timezone
-   MeteoProfile.is_Chile
-   MeteoProfile.altitude_to_pressure
+:doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
+    Compute the conditions relative to a specific solar field.
+
+:doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
+    Download a TMY profile within the Chilean territory.
+
+:doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
+    Determine the time zone to which a location corresponds.
+
+:doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
+    	Determine whether a certain location lies within the Chilean territory.
+
+:doc:`MeteoProfile.get_conditions <meteo_profile_methods/get_conditions>`
+    Compute the atmoshperic pressure from the altitude.
