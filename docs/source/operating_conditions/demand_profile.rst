@@ -27,6 +27,8 @@ Methods
    DemandProfile.define_temp_to_factor_func
    DemandProfile.compute_Tamb_dependence
 
+.. _Tamb_dependence:
+
 Dependence on ambient temperature
 ---------------------------------
 
