@@ -683,7 +683,11 @@ class DemandProfile:
     @classmethod
     def from_loadcast( cls, T_set, T_in, fluid, meteo_profile = None, heater = None, **loadcast_params ):
         """
-        Alternative initialization of the `DemandProfile` instance that uses
+        Alternative initialization that uses the library "loadcast" to
+        generate the profile.
+        
+        
+        This initialization method of the `DemandProfile` class uses
         the result returned by the function `generate`
         from the library `loadcast <https://loadcast.readthedocs.io/en/latest/>`_
         to establish the yearly heat demand profile.
@@ -1203,7 +1207,7 @@ class DemandProfile:
     @staticmethod
     def _validate_argument(argument_name, value):
         """
-        Static mathod that takes an argument received by the initializing method (`__init__`) and checks whether its type and value match the expected format.
+        Static method that takes an argument received by the initializing method (`__init__`) and checks whether its type and value match the expected format.
         
         If necessary, this method modifies the value received to adjust it to the expected format, and returns the modified value.
         
@@ -1213,20 +1217,20 @@ class DemandProfile:
             Name of the argument that is being processed.
         value : Any
             Value of the variable that is being processed.
-
+        
         Raises
         ------
         TypeError
             If the argument `argument_name` is not a string.
         ValueError
             Any discrepancy between the expected type or value of the argument and the value received.
-
+        
         Returns
         -------
         value : Any
             If any adjustment to the value received is necessary, the function returns the modified value.
             Otherwise, the input value is returned as received.
-
+        
         """
         
         if type(argument_name) is not str:
@@ -1437,7 +1441,9 @@ class DemandProfile:
     @staticmethod
     def open_profile_app():
         """
-        Static method to open the Profile App of the class, developed on Python's GUI tool Tkinter.
+        Method to open the Profile App of the class, developed on Python's GUI tool Tkinter.
+        
+        Static method.
         
         The method takes no arguments.
 
@@ -1617,7 +1623,9 @@ class DemandProfile:
             epsilon_fraction = None ):
         
         """
-        Static method to determine the level of dependence of the heat demand on the ambient temperature.
+        Determine the level of dependence of the heat demand on the ambient temperature.
+        
+        Static method.
         
         The function takes monthly heat demand data and a yearly ambient temperature profile.
         
@@ -2008,7 +2016,7 @@ class DemandProfile:
     
     def get_demand_conditions(self, *args, **kwargs ):
         """
-        Method to obtain the demand conditions for a certain instant or time period.
+        Retrieve the demand conditions for a certain instant or time period.
         
         The standard way of obtaining the demand conditions for a single instant in time is by providing a `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime-objects>`_ instance as the only positional argument. See ****kwargs** for an alternative way.
         

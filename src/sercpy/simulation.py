@@ -244,6 +244,25 @@ class Simulation:
     
     def __init__( self, operating_conditions, devices_list, time_step_recording_function, max_iterations ):
         
+        if not isinstance(operating_conditions, OperatingConditions):
+            raise TypeError("Simulation: Argument 'operating_conditions' must be an instance of sercpy.operating_conditions.OperatingConditions.")
+            
+        if type( devices_list ) is not list:
+            raise TypeError("Simulation: Argument 'devices_list' must be a list.")
+        
+        if not all( [ isinstance( element, Device ) for element in devices_list ] ):
+            raise TypeError("Simulation: All elements of 'devices_list' must be instances of sercpy.devices.Device.")
+            
+        if not callable( time_step_recording_function ):
+            raise TypeError("Simulation: Argument 'time_step_recording_function' must be a callable object.")
+        
+        try:
+            assert max_iterations.is_integer()
+        except:
+            raise TypeError("Simulation: Argument 'max_iterations' must be an integer value.")
+            
+        max_iterations = int( max_iterations )
+        
         self.operating_conditions = operating_conditions
         self.devices_list = devices_list
         self.time_step_recording_function = time_step_recording_function
@@ -347,6 +366,33 @@ class Simulation:
         self._max_iterations = value
     
     def compute_time_step( self , time_step_number, simulation_result, record_results ):
+        """
+        Method to compute the results for a single time step.
+        
+        This method calls the method `compute_outputs` of all devices of the
+        thermal system, until all of them achieve convergence or the maximum
+        number of iterations allowed is reached.
+
+        Parameters
+        ----------
+        time_step_number : int
+            Time step number of the year.
+        
+        simulation_result : SimulationResult
+            Instance of sercpy.simulation.SimulationResult where the results
+            will be stored once the iterations are finished. This is only done
+            if the parameter `record_results` is `True`.
+        
+        record_results : bool
+            Boolean value stating whether the results of the time step will be
+            recorded in the instance of SimulationResult provided through the
+            parameter `simulation_result`.
+
+        Returns
+        -------
+        None.
+
+        """
         
         conditions = self._operating_conditions.get_conditions( time_step_number )
         
@@ -373,6 +419,32 @@ class Simulation:
             self.record_time_step( simulation_result )
     
     def _validate_datetime( self, datetime, argument_name ):
+        """
+        Method that takes an argument received by the initializing method (`__init__`) and checks whether its type and value match the expected format.
+        
+        If necessary, this method modifies the value received to adjust it to the expected format, and returns the modified value.
+        
+        Parameters
+        ----------
+        argument_name : str
+            Name of the argument that is being processed.
+        value : Any
+            Value of the variable that is being processed.
+        
+        Raises
+        ------
+        TypeError
+            If the argument `argument_name` is not a string.
+        ValueError
+            Any discrepancy between the expected type or value of the argument and the value received.
+        
+        Returns
+        -------
+        value : Any
+            If any adjustment to the value received is necessary, the function returns the modified value.
+            Otherwise, the input value is returned as received.
+        
+        """
         class_name = self.__class__.__name__
         try:
             month = datetime.month
@@ -419,6 +491,40 @@ class Simulation:
         return month, day, hour, minute
                 
     def run( self, pre_heating_days = None, datetime_init = None, datetime_end = None, include_right = None ):
+        """
+        
+        
+        Parameters
+        ----------
+        pre_heating_days : int, optional
+            DESCRIPTION. The default is None.
+        
+        datetime_init : TYPE, optional
+            DESCRIPTION. The default is None.
+        
+        datetime_end : TYPE, optional
+            DESCRIPTION. The default is None.
+        
+        include_right : TYPE, optional
+            DESCRIPTION. The default is None.
+        
+        Raises
+        ------
+        TypeError
+            DESCRIPTION.
+        ValueError
+            DESCRIPTION.
+        Exception
+            DESCRIPTION.
+        AttributeError
+            DESCRIPTION.
+        
+        Returns
+        -------
+        simulation_result : TYPE
+            DESCRIPTION.
+        
+        """
         
         class_name = self.__class__.__name__
         
