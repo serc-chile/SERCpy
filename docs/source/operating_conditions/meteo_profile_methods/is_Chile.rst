@@ -1,6 +1,6 @@
 MeteoProfile.is_Chile
 =====================
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.meteo_profile
 
-.. automethod:: DemandProfile.is_Chile
+.. automethod:: MeteoProfile.is_Chile
