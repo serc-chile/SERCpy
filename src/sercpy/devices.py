@@ -187,7 +187,7 @@ class Device:
         For most devices, this implies that the input
         values used to compute the outputs were
         similar enough in consecutive iterations.
-        Some devices, however, such as :doc:`pumps <pump/pump>`
+        Some devices, however, such as :doc:`pumps </devices/pump/pump>`
         and :doc:`controllers </devices/controller/controller>`,
         require additional conditions to be satisfied.
         
