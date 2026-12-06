@@ -1,0 +1,6 @@
+MeteoProfile.get_conditions
+===========================
+
+.. currentmodule:: sercpy.demand_profile
+
+.. automethod:: DemandProfile.get_conditions
