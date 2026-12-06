@@ -577,7 +577,7 @@ class Device:
             to compute its outputs during a simulation. :ref:`Outlet <class_outlet>`
             instances store flowrates and fluid states, and are meant to store the
             features of a flow that is leaving another device. A
-            :doc:`Controller <devices/controller/controller>` instance is meant to send
+            :doc:`Controller </devices/controller/controller>` instance is meant to send
             a control signal to the device in order to manage its operation.
             A few general rules on the arguments' names are the following:
                 

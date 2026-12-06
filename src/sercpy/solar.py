@@ -657,12 +657,12 @@ class SolarField( Device ):
     
     coll_tilt : float, optional
         Tilt angle of each collector with respect to the ground. If not provided,
-        it will be set automatically by a :doc:`MeteoProfile </meteo_profile/meteo_profile_class>` instance when the
+        it will be set automatically by a :doc:`MeteoProfile </operating_conditions/meteo_profile>` instance when the
         method `MeteoProfile.compute_poa_irradiance` gets called using the `SolarField` instance as argument.
     
     coll_azimuth : float, optional
         Azimuthal angle of the collectors. If not provided, it will be set
-        automatically by a :doc:`MeteoProfile </meteo_profile/meteo_profile_class>` instance when the method
+        automatically by a :doc:`MeteoProfile </operating_conditions/meteo_profile>` instance when the method
         `MeteoProfile.compute_poa_irradiance` gets called using the `SolarField` instance as argument.
         
     ground_albedo : float, optional
@@ -1068,7 +1068,7 @@ class SolarField( Device ):
     
     def set_auto_attributes( self, *, coll_tilt, coll_azimuth, ground_albedo ):
         """
-        Method used by :doc:`MeteoProfile </meteo_profile/meteo_profile_class>` to set the attributes
+        Method used by :doc:`MeteoProfile </operating_conditions/meteo_profile>` to set the attributes
         'coll_tilt' and 'coll_azimuth' based on the geographical location
         to which the `MeteoProfile` instance corresponds.
         
