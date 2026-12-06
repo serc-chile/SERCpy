@@ -35,7 +35,7 @@ autodoc_default_options = {
     'exclude-members': '__init__, __new__',
 }
 napoleon_custom_sections = [('Attributes', 'params_style'),
-                            ('Methods', 'params_style')]
+                            'Methods' ]
 napoleon_use_param = False
 
 # Prevent Notebooks from being executed
