@@ -1,5 +1,5 @@
 MeteoProfile.get_timezone
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.meteo_profile
 
-.. automethod:: DemandProfile.get_timezone
+.. automethod:: MeteoProfile.get_timezone
