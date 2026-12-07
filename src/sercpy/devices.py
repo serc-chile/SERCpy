@@ -392,50 +392,67 @@ class Device:
 
     def compute_input_convergence( self, *, relative_inputs = None, state_inputs = None, prior = True ):
         """
-        Method that compares the current inputs with the last inputs received,
-        and determines whether the convergence criteria are met.
+        Method that compares the inputs received by the `Device` instance
+        in subsequent iterations of the simulation that it is part of.
         
-        If convergence is not achieved, this method also
-        updates the last inputs received
-        by the device to the current input values,
-        assuming that, in this situation, the outputs of the device
-        will be re-computed based on the current inputs.
+        The tasks carried out by this method are:
+            
+            - Comparing the current inputs of the device with the inputs
+              received in the previous iteration.
+              
+            - Determining whether the variation of the inputs from one
+              iteration to the next one is small enough to meet the convergence
+              criteria of the device. These **convergence criteria** should have
+              been set previously with the method
+              :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+              
+            - If convergence is **not** achieved (i.e., the inputs have varied
+              more than the allowed margin), then the "last inputs", which will
+              be compared with the inputs received in the coming iterations,
+              are updated.
         
-        In order for this method to be used, the convergence criteria of the
-        device should have been set previously with the method
-        `Device.set_convergence_criteria`.
+        The parameter `prior` is an a-priori value for convergence. If convergence
+        has not been achieved for reasons external to the calculations done by
+        this method (for instance, a pump is receiving a flowrate different
+        from the one it is producing), then this parameter should be set to
+        `False`. In this case, the computation of convergence is skipped since
+        it has already been stated that convergence was not achieved.
+        **What is the purpose of calling this method in this situation, then?**
+        The purpose is to update the "last inputs" of the device, as discussed
+        above.
         
-        This method should be called from within the method `compute_outputs`
-        of the device. The regular workflow of the method `compute_outputs`,
-        regarding the convergence of the simulation, should look roughly like this:
-            
-        .. code-block:: python
-            
-            from sercpy.devices import Device
-            
-            class CustomDevice( Device ):
-                
-                def __init__(self):
-                    
-                    ## initializing function body
-                    
-                    self.outlet = Outlet()
-                
-                # Method compute_outputs: the main part of this example
-                def compute_outputs( operating_conditions, time_step_number ):
-                    
-                    if time_step_number == 0:
-                        self._convergence = False
-                        
-            
-            
+        By default, this method compares the inputs recevied from the objects
+        explicitly defined as "connections" with the method
+        :doc:`Device.set_connections </devices/device_methods/set_connections>`.
+        This includes flowrates and thermodynamic states stored by
+        :ref:`Outlet <class_outlet>` instances,
+        and control signals produced by a :doc:`Controller </devices/controller/controller>`.
+        
+        If additional "inputs", besides the ones that are obtained from the
+        "connections" just mentioned, have to be considered by this method when
+        computing the convergence of the inputs that the device is receiving,
+        the can be specified through the parameters `relative_inputs` and
+        `state_inputs` (see below).
         
         Parameters
         ----------
-        flowrate_list : list of float
-            List of flowrate values received by the storage tank (one per inlet) (kg/s).
-        state_in_list : sercpy.fluids.FluidState
-            List of fluid states received by the storage tank (one per inlet).
+        relative_inputs : list of float, optional
+            List of **extra** relative inputs, i.e., the ones that are not
+            obtained automatically from the "connections" of the device (see
+            the description above). The term "relative" implies that
+            inputs that correspond to **temperature-** and **specific enthalpy**
+            values should **not** be included in this list. Instead, they should
+            be provided through the parameter `state_inputs`.
+        
+        state_inputs : list of :doc:`FluidState </fluids/fluidstate_class`, optional
+            List of **extra** fluid-state inputs, i.e., the ones that are not
+            obtained automatically from the "connections" of the device (see
+            the description above).
+        
+        prior : bool, optional
+            When this parameter is `False`, convergence is assumed as `False`
+            a-priori. Therefore, it is not computed. If not provided,
+            it defaults to `True`.
         
         Returns
         -------
@@ -450,9 +467,21 @@ class Device:
         
         if relative_inputs is None:
             relative_inputs = []
+        else:
+            if type( relative_inputs ) is not list:
+                try:
+                    relative_inputs = float( relative_inputs )
+                    relative_inputs = [ relative_inputs ]
+                except:
+                    raise TypeError(f"{class_name}.compute_input_convergence: Argument 'relative_inputs' must be a list of numbers or a single number.")
         
         if state_inputs is None:
             state_inputs = []
+        else:
+            if type( state_inputs ) is not list:
+                if not isinstance( state_inputs, FluidState ):
+                    raise TypeError(f"{class_name}.compute_input_convergence: Argument 'state_inputs' must be a list of FluidState instances or a single FluidState instance.")
+                state_inputs = [ state_inputs ]
         
         if hasattr( self, "_connections_dict" ):
             try:
@@ -689,7 +718,7 @@ class Device:
                 def compute_outputs( self, operating_conditions, iteration_number ):
                     
                     # attribute 'inlet' must have been set previously with 'self.set_connections'
-                    if not hasattr( self, inlet ):
+                    if not hasattr( self, "inlet" ):
                         raise AttributeError("MyCustomDevice: Attribute 'inlet' has not been defined yet.")
                     
                     # if the inputs of the device have not been defined yet,
@@ -701,7 +730,7 @@ class Device:
                         self.convergence = False
                         return
                     
-                    # Only if iteration number > 0 convergence is computed
+                    # Only if iteration_number > 0 convergence is computed
                     # see device.compute_input_convergence
                     if iteration_number == 0:
                         self.compute_input_convergence( prior = False )
