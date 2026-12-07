@@ -6,14 +6,3 @@ The class `sercpy.solar.SolarField` models how the thermal collectors that make 
 .. currentmodule:: sercpy.solar
 
 .. autoclass:: SolarField
-
-Methods
--------
-
-.. autosummary::
-   :toctree: generated/
-
-   SolarField.compute_outputs
-   SolarField.set_connections
-   SolarField.compute_poa_irradiance
-   SolarField.compute_incidence_angles
