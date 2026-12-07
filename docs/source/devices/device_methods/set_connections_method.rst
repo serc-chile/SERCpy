@@ -62,7 +62,7 @@ The following code shows how the system layout shown in the image above should b
     pump_2.set_connections( inlet = TES.outlet_1 )
 
     # Connect the tank to the outlet of the heat exchanger
-    TES.set_connections( inlet_1 = HX1.outlet_load 
+    TES.set_connections( inlet_1 = HX1.outlet_load )
 
 .. currentmodule:: sercpy.devices
 
