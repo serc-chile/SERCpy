@@ -8,6 +8,13 @@ After having established a :doc:`Meteorological Profile </operating_conditions/m
 
 See the :doc:`tutorial on the class <OperatingConditions_tutorial>` to get familiarized with its main functionalities.
 
+.. toctree::
+  :hidden:
+  
+  operating_conditions_methods/get_conditions
+  operating_conditions_methods/to_df
+  operating_conditions_methods/find_time_step
+
 .. currentmodule:: sercpy.operating_conditions
 
 .. autoclass:: OperatingConditions
