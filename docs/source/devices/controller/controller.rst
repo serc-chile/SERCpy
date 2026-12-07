@@ -11,6 +11,4 @@ Controller
   loadtempcontroller
   tankchargecontroller
 
-Controllers are...
-
 .. autoclass:: Controller
