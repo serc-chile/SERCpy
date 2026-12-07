@@ -52,7 +52,7 @@ The following code shows how the system layout shown in the image above should b
     # Connect the solar field to pump_1
     solar_field.set_connections( inlet = pump_1.outlet )
 
-    # Connect the pump_1 to the heat exchanger
+    # Connect pump_1 to the heat exchanger
     pump_1.set_connections( inlet = HX1.outlet_source )
 
     # Connect both inlets of the heat exchanger
