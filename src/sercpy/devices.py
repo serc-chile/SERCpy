@@ -209,6 +209,11 @@ class Device:
         This attribute must be assigned through the
         method `Device.set_connections`.
     
+    Methods
+    -------
+    compute_outputs
+        
+    
     """
     
     def __init__(self):
@@ -566,8 +571,10 @@ class Device:
         This method allows the user to specify other device-type objects from
         which the `Device` instance receives its inputs during a simulation.
         
-        The arguments passed to this function should be either
-        :ref:`Outlet <class_outlet>` or :doc:`Controller </devices/controller/controller>`
+        The arguments passed to
+        this function should be either
+        :ref:`Outlet <class_outlet>`
+        or :doc:`Controller </devices/controller/controller>`
         instances.
         
         Parameters
@@ -632,28 +639,86 @@ class Device:
     
     def compute_outputs( self, operating_conditions, iteration_number ):
         """
-        This empty method should be overriden in any functional inherited class.
+        Empty method that should be overriden in any functional derived class.
         
         It is the method that is called during a
         simulation to compute the outputs that are passed
         to other devices in order to
         simulate the device operating as part of a
         thermal system.
+        
+        **The two parameters described below should be valid as
+        positional arguments in other (overriding) versions of this method in
+        derived classes.**
 
         Parameters
         ----------
         operating_conditions : dict
-            Dictionary returned by an :doc:`OperatingConditions </operating_conditions/operating_conditions>`
-            instance when its method `get_conditions` is called. This parameter
-            defines the external conditions under which the system is operating such
-            as the environmental temperature, solar irradiance, and demanded flowrate.
+            Dictionary returned by an
+            :doc:`OperatingConditions </operating_conditions/operating_conditions>`
+            instance when the method
+            :doc:`OperatingConditions.get_conditions </operating_conditions/operating_consitions_methods/get_conditions>`
+            is called. This parameter
+            defines the external conditions
+            under which the system is operating, such
+            as the environmental temperature,
+            solar irradiance, and demanded flowrate.
+        
         iteration_number : int
             Integer that represents the number of the iteration within the current time step.
-            The first iteration should have the number `0`.
+            The first iteration must have the number `0`.
         
         Returns
         -------
         None.
+        
+        Example
+        -------
+        The following code (or pseudo-code, as it is not completely functional
+        on its own) shows the structure of the method `coumpute_outputs` in an
+        inherited device-type class.
+        
+        .. code-block:: python
+        
+        class MyCustomDevice( Device ):
+            
+            ## Default __init__ method of the class 'Device'
+            ## defines the attributes 'outlet' and 'convergence'
+            
+            # Method 'compute_outputs'
+            def compute_outputs( self, operating_conditions, iteration_number ):
+                
+                # attribute 'inlet' must have been set previously with 'self.set_connections'
+                if not hasattr( self, inlet ):
+                    raise AttributeError("MyCustomDevice: Attribute 'inlet' has not been defined yet.")
+                
+                # if the inputs of the device have not been defined yet,
+                # convergence is set to false and outputs are not computed
+                try:
+                    inlet_flowrate = self.inlet.flowrate
+                    inlet_state = self.inlet.state
+                except AttributeError:
+                    self.convergence = False
+                    return
+                
+                # Only if iteration number > 0 convergence is computed
+                # see device.compute_input_convergence
+                if iteration_number == 0:
+                    self.compute_input_convergence( prior = False )
+                else:
+                    self.compute_input_convergence()
+                    # If convergence has been achieved, OUTPUTS ARE NOT COMPUTED
+                    if self.convergence:
+                        return
+                
+                # output results are computed
+                # _compute_outlet_state is not an actual method of the device class
+                outlet_state, power = self._compute_outlet_state( inlet_flowrate, inlet_state )
+                
+                # outputs are set
+                self.outlet.state = outlet_state
+                self.outlet.flowrate = inlet_flowrate
+                self.power = power
 
         """
         return
