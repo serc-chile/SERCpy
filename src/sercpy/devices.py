@@ -211,8 +211,18 @@ class Device:
     
     Methods
     -------
-    compute_outputs
-        
+    :doc:`compute_outputs </devices/device_methods/compute_outputs>`
+        Empty method that should be overriden in any functional derived class.
+    
+    :doc:`set_connections </devices/device_methods/set_connections>`
+        Set the connections with other devices of the thermal system.
+    
+    :doc:`set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        Establish the convergence criteria of the `Device` instance inside a simulation.
+    
+    :doc:`compute_input_convergence </devices/device_methods/compute_input_convergence>`
+        Determine whether the inputs received by the `Device` instance
+        in subsequent iterations of a simulation time step have converged.
     
     """
     
@@ -392,8 +402,8 @@ class Device:
 
     def compute_input_convergence( self, *, relative_inputs = None, state_inputs = None, prior = True ):
         """
-        Method that compares the inputs received by the `Device` instance
-        in subsequent iterations of the simulation that it is part of.
+        Determine whether the inputs received by the `Device` instance
+        in subsequent iterations of a simulation time step have converged.
         
         This method is meant to be called by the method
         :doc:`compute_outputs </devices/device_methods/compute_outputs>`,

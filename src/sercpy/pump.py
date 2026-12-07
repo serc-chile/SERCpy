@@ -117,6 +117,8 @@ class Pump( Device ):
         for more details.
     
     set_connections
+        Establish the devices to which the pump is connected.
+        
         Expected keyword arguments:
             
             - `inlet`
