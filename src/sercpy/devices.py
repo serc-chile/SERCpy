@@ -722,7 +722,7 @@ class Device:
                         raise AttributeError("MyCustomDevice: Attribute 'inlet' has not been defined yet.")
                     
                     # if the inputs of the device have not been defined yet,
-                    # convergence is set to false and outputs are not computed
+                    # convergence is set to False and outputs are not computed
                     try:
                         inlet_flowrate = self.inlet.flowrate
                         inlet_state = self.inlet.state
@@ -731,7 +731,7 @@ class Device:
                         return
                     
                     # Only if iteration_number > 0 convergence is computed
-                    # see device.compute_input_convergence
+                    # See Device.compute_input_convergence
                     if iteration_number == 0:
                         self.compute_input_convergence( prior = False )
                     else:
