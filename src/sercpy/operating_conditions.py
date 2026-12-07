@@ -385,7 +385,7 @@ class OperatingConditions:
 
         Returns
         -------
-        `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+        df : `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
             DataFrame containing the data for all time steps of
             an entire year. The columns of the DataFrame have
             the same names as the keys of the dictionaries
@@ -570,7 +570,7 @@ class OperatingConditions:
         
     def find_time_step( self, month, day, hour, minute ):
         """
-        Determine get the time step number
+        Get the time step number
         corresponding to a certain date and time.
 
         Parameters
@@ -647,7 +647,7 @@ class OperatingConditions:
         time_step_number : int
             Time step number for which the conditions will be
             returned. The number is interpreted as an index
-            within the entire yearly profile; thus the standard
+            within the entire yearly profile. Thus, the standard
             numbering goes from 0 to the number of time steps
             per year minus one. Nevertheless, numbers out of
             this range are valid as well; in this case,
