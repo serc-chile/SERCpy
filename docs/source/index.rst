@@ -15,6 +15,7 @@ Contents
    :titlesonly:
 
    usage/usage
+   devices/solar/solar
    operating_conditions/system_operating_conditions
    devices/devices
    simulation/simulation_class
