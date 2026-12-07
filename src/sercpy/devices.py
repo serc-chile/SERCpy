@@ -190,18 +190,18 @@ class Device:
         Some devices, however, such as :doc:`pumps </devices/pump/pump>`
         and :doc:`controllers </devices/controller/controller>`,
         require additional conditions to be satisfied.
-        
+    
     outlet : :ref:`class_outlet`
         The base `Device` class has an outlet by default, which can be used to
         store the device's outputs and pass them to other devices. More outlets
         can be assigned in inherited classes,
         and all of them must have names that begin with 'outlet'.
-        
+    
     inlet_1, inlet_2, ... : :ref:`class_outlet`
         Outlets of other devices from which the `Device` instance
         extracts its inputs. These attributes must be assigned through the
         method `Device.set_connections`.
-        
+    
     controller : :doc:`Controller </devices/controller/controller>`
         :doc:`Controller </devices/controller/controller>` instance
         that controls the device's operation.

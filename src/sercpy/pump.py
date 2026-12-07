@@ -104,15 +104,12 @@ class Pump( Device ):
     Methods
     -------
     compute_outputs
-        Method to compute the outputs of the pump.
-        
+        Method to compute the outputs of the pump.  
         The following attributes of the `Pump` instance are updated when this method
-        is called (unless convergence is achieved; in that case only that attribute is updated):
-            
+        is called (unless convergence is achieved; in that case only that attribute is updated):  
             - convergence
             - outlet (state and flowrate)
-            - power
-            
+            - power  
         See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
         for more details.
     
