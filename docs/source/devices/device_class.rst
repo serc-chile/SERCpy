@@ -29,7 +29,7 @@ Device methods
 .. toctree::
   :hidden:
   
-  device_methods/compute_outputs_method
-  device_methods/set_connections_method
-  device_methods/set_convergence_criteria_method
-  device_methods/compute_input_convergence_method
+  device_methods/compute_outputs
+  device_methods/set_connections
+  device_methods/set_convergence_criteria
+  device_methods/compute_input_convergence
