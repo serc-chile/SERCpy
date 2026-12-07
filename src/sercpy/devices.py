@@ -449,7 +449,7 @@ class Device:
             values should **not** be included in this list. Instead, they should
             be provided through the parameter `state_inputs`.
         
-        state_inputs : list of :doc:`FluidState </fluids/fluidstate_class`, optional
+        state_inputs : list of :doc:`FluidState </fluids/fluidstate_class>`, optional
             List of **extra** fluid-state inputs, i.e., the ones that are not
             obtained automatically from the "connections" of the device (see
             the description above).
