@@ -593,8 +593,10 @@ class OperatingConditions:
         Returns
         -------
         int
-            Integer number between `0` and `time_steps_per_year - 1`,
-            defining the time step number to which the date and time provided
+            Integer number between `0`
+            and `time_steps_per_year - 1`,
+            defining the time step number
+            to which the date and time provided
             corresponds.
         
         """
@@ -662,9 +664,8 @@ class OperatingConditions:
             same names as the data returned by the
             MeteoProfile and the DemandProfile instances.
             **Warning:** The solar position data (zenith and azimuth)
-            is by default ***not*** extracted from the `MeteoProfile`
-            instance, and can therefore not be accessed by sungi this
-            method. To change this, see `inlcude_solar_position`
+            is by default **not** accessible with this method.
+            To change this, see `inlcude_solar_position`
             in the initialization arguments of the class.
         
         """

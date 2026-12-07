@@ -100,6 +100,31 @@ class Pump( Device ):
         Power used by the pump (W).
         This attribute gets updated every time the
         method 'Pump.compute_outputs' is called.
+        
+    Methods
+    -------
+    compute_outputs
+        Method to compute the outputs of the pump.
+        
+        The following attributes of the `Pump` instance are updated when this method
+        is called (unless convergence is achieved; in that case only that attribute is updated):
+            
+            - convergence
+            - outlet (state and flowrate)
+            - power
+            
+        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_connections
+        Expected keyword arguments:
+            
+            - `inlet`
+            - `controller`
+        
+        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        for more details.
+    
     
     """
     
@@ -160,6 +185,10 @@ class Pump( Device ):
         
     @property
     def fluid(self):
+        """
+        Instance of sercpy.fluids.Fluid that represents the fluid
+        propelled by the pump
+        """
         return self._fluid
         
     @property
@@ -268,10 +297,49 @@ class Pump( Device ):
         return value
         
     def set_connections( self, *, inlet = None, controller = None ):
+        """
+        Expected keyword arguments:
+            
+            - `inlet`
+            - `controller`
+        
+        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        for more details.
+
+        Returns
+        -------
+        None.
+
+        """
         
         super().set_connections( inlet = inlet, controller = controller )
         
     def _flow_convergence(self, flowrate_in, flowrate_out):
+        """
+        Method that returns the boolean value `True` if
+        the flowrate that the pump is receiving is close enough
+        to the flowrate it is producing.
+        
+        The criteria for convergence is based on the value
+        `relative_convergence` specified with the method
+        :doc:`Pump.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`.
+
+        Parameters
+        ----------
+        flowrate_in : float
+            Flowrate received by the pump.
+        
+        flowrate_out : float
+            Flowrate produces by the pump.
+
+        Returns
+        -------
+        bool
+            Value stating whether convergence between the flowrate
+            received by the pump and the flowrate produced with it have
+            achieved convergence.
+
+        """
         
         if flowrate_in == 0 or flowrate_out == 0:
             return flowrate_in == flowrate_out
@@ -289,6 +357,9 @@ class Pump( Device ):
             - convergence
             - outlet (state and flowrate)
             - power
+            
+        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        for more details.
         
         Parameters
         ----------
