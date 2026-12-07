@@ -3,7 +3,7 @@ Device.set_connections
 
 The method `set_connections` of the class :doc:`Device </devices/device_class>` is essential for users that need to implement their own system layouts. It allows the users to establish how the thermal system's components are connected to each other.
 
-See the following image and the code below to learn how the connections show in the image should be established.
+See the following image and the code below to learn how the connections shown in the image should be established.
 
 .. figure:: /images/connections_example.png
    :alt: Example system layout
