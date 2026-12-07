@@ -216,7 +216,7 @@ class Simulation:
     operating_conditions : :doc:`OperatingConditions </operating_conditions/operating_conditions>`
         Object that provides the operating conditions of the system (weather and thermal demand).
     
-    devices_list : list of :ref:`Device <class_device>` or inherited classes
+    devices_list : list of :ref:`Device <class_device>`-derived objects
         List of components of the thermal system. The components should be ready to be used
         in a simulation; this implies:
             
@@ -239,6 +239,9 @@ class Simulation:
     
     time_step_recording_function : func
         Same as the argument provided at initialization.
+    
+    max_iterations : int
+        Maximum number of allowed iterations within a single time step.
     
     """
     

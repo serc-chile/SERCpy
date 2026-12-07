@@ -638,11 +638,12 @@ class TankChargeController( Controller ):
     propels the flow that is taken from the tank and
     re-introduced after being heated.
     
-    The effect of this controller is as follows:
+    The logic of this controller is as follows:
     when the solar field is not producing enough power
-    for the heated flow to achieve a minimum temperature shift,
+    for the heated flow's temperature to
+    rise more than a certain minimum value,
     the controller reduces the flowrate produced by the pump,
-    thus increasing the temperature change experimented by the flow.
+    thus increasing the temperature shift undergone by the flow.
     When this is done, the flowrate is adjusted
     so that the temperature shift is approximately equal to the
     minimum value set by the user. This prevents stratification

@@ -395,6 +395,11 @@ class Device:
         Method that compares the inputs received by the `Device` instance
         in subsequent iterations of the simulation that it is part of.
         
+        This method is meant to be called by the method
+        :doc:`compute_outputs </devices/device_methods/compute_outputs>`,
+        which, as stated in the method's documentation, should be
+        implemented in any `Device`-derived class.
+        
         The tasks carried out by this method are:
             
             - Comparing the current inputs of the device with the inputs
@@ -404,18 +409,18 @@ class Device:
               iteration to the next one is small enough to meet the convergence
               criteria of the device. These **convergence criteria** should have
               been set previously with the method
-              :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+              :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`.
               
             - If convergence is **not** achieved (i.e., the inputs have varied
               more than the allowed margin), then the "last inputs", which will
-              be compared with the inputs received in the coming iterations,
-              are updated.
+              be compared with the inputs received in the next iterations,
+              are updated to the current input values.
         
         The parameter `prior` is an a-priori value for convergence. If convergence
-        has not been achieved for reasons external to the calculations done by
-        this method (for instance, a pump is receiving a flowrate different
+        has not been achieved for reasons external to the calculations carried
+        out by this method (for instance, a pump is receiving a flowrate different
         from the one it is producing), then this parameter should be set to
-        `False`. In this case, the computation of convergence is skipped since
+        `False`. In that case, the computation of convergence is skipped since
         it has already been stated that convergence was not achieved.
         **What is the purpose of calling this method in this situation, then?**
         The purpose is to update the "last inputs" of the device, as discussed
@@ -430,8 +435,8 @@ class Device:
         
         If additional "inputs", besides the ones that are obtained from the
         "connections" just mentioned, have to be considered by this method when
-        computing the convergence of the inputs that the device is receiving,
-        the can be specified through the parameters `relative_inputs` and
+        computing the input convergence,
+        they can be specified through the parameters `relative_inputs` and
         `state_inputs` (see below).
         
         Parameters
