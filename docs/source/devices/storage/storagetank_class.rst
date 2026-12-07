@@ -7,17 +7,6 @@ Storage tanks are an essential component for most solar thermal systems. They al
 
 .. autoclass:: StorageTank
 
-Methods
--------
-
-.. autosummary::
-   :toctree: generated/
-
-   StorageTank.compute_outputs
-   StorageTank.update_state
-   StorageTank.set_connections
-   StorageTank.change_geometry
-
 .. _inlet_outlet_ports_definition:
 
 Setting the positions of the inlet/outlet ports
