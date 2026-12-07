@@ -10,7 +10,7 @@ See the following image and the code below to learn how the connections show in 
    :width: 600px
    :align: center
 
-The following code shows how the system layout shown in the image above should be constructed. The code is **not** completely functional as-is; the parameters to initialize the devices (solar_field, HX1, TES, pump_1, and pump_2) must be defined first.
+The following code shows how the system layout shown in the image above should be constructed. The code is **not** completely functional as-is; the parameters to initialize the devices (`solar_field`, `HX1`, `TES`, `pump_1`, and `pump_2`) must be defined first.
 
 .. code-block:: python
     
