@@ -691,7 +691,7 @@ class Device:
             Dictionary returned by an
             :doc:`OperatingConditions </operating_conditions/operating_conditions>`
             instance when the method
-            :doc:`OperatingConditions.get_conditions </operating_conditions/operating_consitions_methods/get_conditions>`
+            :doc:`OperatingConditions.get_conditions </operating_conditions/operating_conditions_methods/get_conditions>`
             is called. This parameter
             defines the external conditions
             under which the system is operating, such
