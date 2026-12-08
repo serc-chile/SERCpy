@@ -92,6 +92,10 @@ html_theme_options = {
 # "100%" = normal size, "115%", "1.2em", "18px", ...
 docstring_section_title_size = "150%"
 
+# Space between each of those titles and the first item below it
+# (e.g. "0.4em", "0.8em", "10px", "0" for no space at all).
+docstring_section_title_gap = "0.4em"
+
 def _write_docstring_section_css(app, exception):
     # Writes _static/docstring-sections.css into the built site; custom.css
     # reads the size from the --docstring-section-title-size variable.
