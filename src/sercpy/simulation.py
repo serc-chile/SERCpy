@@ -220,8 +220,8 @@ class Simulation:
         List of components of the thermal system. The components should be ready to be used
         in a simulation; this implies:
             
-            - The connections between them must already be established.
-            - The convergence criteria of all components must already be set.
+            - The connections between them must already be established (see :doc:`Device.set_connections </devices/device_methods/set_connections>`).
+            - The convergence criteria of all components must already be set (see :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`).
     
     time_step_recording_function : func
         Function that takes an instance of SimulationResult, carries out the
