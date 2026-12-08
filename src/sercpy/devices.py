@@ -186,7 +186,11 @@ class Device:
         the iterations for the current time step.
         For most devices, this implies that the input
         values used to compute the outputs were
-        similar enough in consecutive iterations.
+        similar enough in consecutive iterations
+        (see the methods
+        :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        and
+        :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`).
         Some devices, however, such as :doc:`pumps </devices/pump/pump>`
         and :doc:`controllers </devices/controller/controller>`,
         require additional conditions to be satisfied.
@@ -200,14 +204,14 @@ class Device:
     inlet_1, inlet_2, ... : :ref:`class_outlet`
         Outlets of other devices from which the `Device` instance
         extracts its inputs. These attributes must be assigned through the
-        method `Device.set_connections`.
+        method :doc:`Device.set_connections </devices/device_methods/set_connections>`.
     
     controller : :doc:`Controller </devices/controller/controller>`
         :doc:`Controller </devices/controller/controller>` instance
         that controls the device's operation.
         Not all devices must have a controller.
         This attribute must be assigned through the
-        method `Device.set_connections`.
+        method :doc:`Device.set_connections </devices/device_methods/set_connections>`.
     
     Methods
     -------
@@ -801,10 +805,10 @@ class SystemInlet( Device ):
     and the temperature of the entering fluid) to a format that the other
     devices of the thermal system can process.
     
-    As other device-type classes, SystemInlet instances have
+    Like other device-type classes, `SystemInlet` instances have
     an attribute of the class :ref:`Outlet <class_outlet>`,
-    which can be used to establish connections with the other devices of the
-    system. The flow conditions attributed to this `Outlet` represent the
+    which can be used to establish connections with other devices of the
+    system. The flow conditions assgined to this `Outlet` represent the
     flow that is entering the thermal system.
     
     Attributes
