@@ -683,7 +683,8 @@ class Device:
     
     def compute_outputs( self, operating_conditions, iteration_number ):
         """
-        Empty method that should be overriden in any functional derived class.
+        Empty method that should be
+        overriden in any functional derived class.
         
         It is the method that is called during a
         simulation to compute the outputs that are passed
@@ -692,8 +693,8 @@ class Device:
         thermal system.
         
         **The two parameters described below should be valid as
-        positional arguments in other (overriding) versions of this method in
-        derived classes.**
+        positional arguments in other (overriding) version of
+        this method in derived classes.**
 
         Parameters
         ----------

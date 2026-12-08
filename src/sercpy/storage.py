@@ -205,6 +205,9 @@ class StorageTank( Device ):
         The value of this attribute gets updated when the method
         `StorageTank.update_temperatures` is called,
         **NOT** with `StorageTank.compute_outputs`.
+        
+    Attributes updated by compute_outputs
+    -------------------------------------
     
     convergence : bool
         Boolean value stating whether convergence was achieved the last time the
