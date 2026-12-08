@@ -1,0 +1,4 @@
+SystemInlet
+===========
+
+.. autoclass:: SystemInlet
