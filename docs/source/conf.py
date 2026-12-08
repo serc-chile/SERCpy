@@ -103,8 +103,11 @@ def _write_docstring_section_css(app, exception):
         import os
         path = os.path.join(app.outdir, '_static', 'docstring-sections.css')
         with open(path, 'w') as f:
-            f.write(':root { --docstring-section-title-size: %s; }\n'
-                    % docstring_section_title_size)
+            f.write(':root {\n'
+                    '    --docstring-section-title-size: %s;\n'
+                    '    --docstring-section-title-gap: %s;\n'
+                    '}\n' % (docstring_section_title_size,
+                             docstring_section_title_gap))
 
 def setup(app):
     app.add_css_file('docstring-sections.css')
