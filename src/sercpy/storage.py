@@ -191,30 +191,13 @@ class StorageTank( Device ):
     io_positions_defined : bool
         Boolean value stating whether the positions of the inlet- and
         outlet ports have already been established.
-    
-    top_temp : float
-        Temperature of tank's top node (°C) at the beginning of the time step.
-        It is equal to the maximum temperature inside the tank.
-        The value of this attribute gets updated when the method
-        `StorageTank.update_temperatures` is called,
-        **NOT** with `StorageTank.compute_outputs`.
-    
-    bottom_temp : float
-        Temperature of tank's bottom node (°C) at the beginning of the time step.
-        It is equal to the minimum temperature inside the tank.
-        The value of this attribute gets updated when the method
-        `StorageTank.update_temperatures` is called,
-        **NOT** with `StorageTank.compute_outputs`.
         
-    Attributes updated by compute_outputs
-    -------------------------------------
-    
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
     convergence : bool
-        Boolean value stating whether convergence was achieved the last time the
-        method `StorageTank.compute_outputs` was called.
-        The concept of "convergence" refers to whether the inputs of the
-        StorageTank instance are similar enough in consecutive iterations
-        of a simulation time step, so that no further computation is needed.
+        Boolean value stating whether convergence was achieved
+        when computing the tank's outputs. See the attribute `convergence`
+        in the :doc:`documentation of the `
     
     dE : float
         Energy change of the fluid stored inside the tank during the last time
@@ -234,8 +217,19 @@ class StorageTank( Device ):
     
     iterations : int
         Number of internal iterations performed
-        the last time the method `StorageTank.compute_outputs` was called.
-        
+        the last time the method
+        `StorageTank.compute_outputs` was called.
+    
+    Attributes updated by the method update_state
+    ---------------------------------------------
+    top_temp : float
+        Temperature of tank's top node (°C) at the beginning of the time step.
+        It is equal to the maximum temperature inside the tank.
+    
+    bottom_temp : float
+        Temperature of tank's bottom node (°C) at the beginning of the time step.
+        It is equal to the minimum temperature inside the tank.
+    
     Methods
     -------
     compute_outputs

@@ -223,6 +223,10 @@ class Device:
     :doc:`compute_input_convergence </devices/device_methods/compute_input_convergence>`
         Determine whether the inputs received by the `Device` instance
         in subsequent iterations of a simulation time step have converged.
+        
+    :doc:`update_state </devices/device_methods/update_state>`
+        Method to update the internal state of a
+        device when the time step computations are over.
     
     """
     
@@ -769,6 +773,25 @@ class Device:
         return
     
     def update_state(self):
+        """
+        Method to update the internal state
+        of a device when the time step
+        computations are over.
+        
+        This method, which is empty in the `Device` base class,
+        should only be overriden if the device being developed
+        has an internal state that should **not** be updated in every
+        iteration of a time step, but only one time when the
+        computations for the current time step have converged.
+        
+        A good example for a device's internal state that must be updated
+        with this method is the temperature of a storage tank.
+
+        Returns
+        -------
+        None.
+
+        """
         return
     
 class SystemInlet( Device ):
