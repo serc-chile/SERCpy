@@ -68,7 +68,7 @@ Controller C3 controls the flowrate produced by the pump that extracts water fro
    :width: 420px
    :align: center
    
-   Figure 2: Controller 3 operation
+   Figure 3: Controller 3 operation
 
 .. currentmodule:: sercpy.simulation
 
