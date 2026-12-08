@@ -90,7 +90,7 @@ html_theme_options = {
 # Font size of ALL section titles inside docstrings ("Parameters", "Returns",
 # "Attributes", "Methods", "Examples", "Notes", ...). Any CSS size works:
 # "100%" = normal size, "115%", "1.2em", "18px", ...
-docstring_section_title_size = "115%"
+docstring_section_title_size = "150%"
 
 def _write_docstring_section_css(app, exception):
     # Writes _static/docstring-sections.css into the built site; custom.css
