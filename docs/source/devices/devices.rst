@@ -12,6 +12,8 @@ The concept of "device", in the context of **SERCpy**, encompasses the classes t
 - :doc:`Pumps <pump/pump>`
 - :doc:`Boilers <boiler/automatic_boiler_class>`
 
+The base class for all devices is the class :doc:`Device </devices/device_class>`. Only objects derived from this class can be used as part of a :doc:`Simulation </simulation/simulation>`.
+
 .. toctree::
   :hidden:
   
@@ -23,6 +25,18 @@ The concept of "device", in the context of **SERCpy**, encompasses the classes t
   pump/pump
   boiler/automatic_boiler_class
   system_inlet/system_inlet
+
+The fundamental features of a device-type object are:
+
+Method `compute_outputs`
+------------------------
+
+This is the method that defines what the device does. Although it is defined in the :doc:`base Device class </devices/device_class>` so that 
+
+Attribute `convergence`
+-----------------------
+
+This attribute...
 
 .. _class_outlet:
 
