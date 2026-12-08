@@ -86,5 +86,25 @@ html_theme_options = {
     "titles_only": False,
 }
 
+# -- Docstring section titles
+# Font size of ALL section titles inside docstrings ("Parameters", "Returns",
+# "Attributes", "Methods", "Examples", "Notes", ...). Any CSS size works:
+# "100%" = normal size, "115%", "1.2em", "18px", ...
+docstring_section_title_size = "115%"
+
+def _write_docstring_section_css(app, exception):
+    # Writes _static/docstring-sections.css into the built site; custom.css
+    # reads the size from the --docstring-section-title-size variable.
+    if exception is None and app.builder.format == 'html':
+        import os
+        path = os.path.join(app.outdir, '_static', 'docstring-sections.css')
+        with open(path, 'w') as f:
+            f.write(':root { --docstring-section-title-size: %s; }\n'
+                    % docstring_section_title_size)
+
+def setup(app):
+    app.add_css_file('docstring-sections.css')
+    app.connect('build-finished', _write_docstring_section_css)
+
 # -- Options for EPUB output
 epub_show_urls = 'footnote'
