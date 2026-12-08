@@ -22,6 +22,7 @@ The concept of "device", in the context of **SERCpy**, encompasses the classes t
   controller/controller
   pump/pump
   boiler/automatic_boiler_class
+  system_inlet/system_inlet
 
 .. _class_outlet:
 
