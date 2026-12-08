@@ -232,6 +232,48 @@ class StorageTank( Device ):
     iterations : int
         Number of internal iterations performed
         the last time the method `StorageTank.compute_outputs` was called.
+        
+    Methods
+    -------
+    compute_outputs
+        Method to compute the outputs of the `StorageTank` instance.
+        
+        The following attributes of the `StorageTank` instance are updated when this method
+        is called (unless convergence is achieved; in that case only that attribute is updated):
+            
+            - convergence
+            - outlet_1, outlet_2, outlet_3, etc. (state and flowrate of each outlet)
+            - dE
+            - Q_loss
+            - internal_convergence
+            - iterations
+        
+        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_connections
+        Establish the devices to which the tank is connected.
+        
+        Expected keyword argument are `inlet_1`, `inlet_2`, ... up
+        to the number of inlet/outlet pairs of the tank.
+        
+        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria of the
+        `StorageTank` instance inside a simulation.
+        
+        See :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
+    compute_input_convergence
+        Determine whether the inputs received by the `StorageTank`
+        instance in subsequent iterations
+        of a simulation time step have converged.
+        
+        See :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`
+        for more details.
     
     """
     def __init__( self, *,
@@ -344,7 +386,10 @@ class StorageTank( Device ):
         
     @property
     def stored_fluid(self):
-        "Instance of the class sercpy.fluids.Fluid, which models the fluid stored by the tank."
+        """
+        Instance of the class sercpy.fluids.Fluid,
+        which models the fluid stored by the tank.
+        """
         return self._stored_fluid
     
     @property
@@ -359,7 +404,10 @@ class StorageTank( Device ):
     
     @property
     def aspect_ratio(self):
-        "Aspect ratio of the tank; i.e., the ratio between the height and the diameter."
+        """
+        Aspect ratio of the tank; i.e.,
+        the ratio between the height and the diameter.
+        """
         return self._aspect_ratio
     
     @property
@@ -374,50 +422,88 @@ class StorageTank( Device ):
     
     @property
     def top_temp(self):
-        "Temperature of tank's top node (°C) at the beginning of the time step. It is equal to the maximum temperature inside the tank. The value of this attribute gets updated when the method StorageTank.update_temperatures is called (NOT with StorageTank.compute_outputs)."
+        """
+        Temperature of tank's top node (°C) at the beginning
+        of the time step. It is equal to the maximum temperature
+        inside the tank. The value of this attribute gets updated
+        when the method StorageTank.update_temperatures
+        is called (NOT with StorageTank.compute_outputs).
+        """
         return self._node_temperatures[ 0 ]
     
     @property
     def bottom_temp(self):
-        "Temperature of tank's bottom node (°C) at the beginning of the time step. It is equal to the minimum temperature inside the tank. The value of this attribute gets updated when the method StorageTank.update_temperatures is called (NOT with StorageTank.compute_outputs)."
+        """
+        Temperature of tank's bottom node (°C) at the
+        beginning of the time step. It is equal to the
+        minimum temperature inside the tank. The value
+        of this attribute gets updated when the method
+        StorageTank.update_temperatures is called
+        (NOT with StorageTank.compute_outputs).
+        """
         return self._node_temperatures[ self._n_nodes - 1 ]
     
     @property
     def dE(self):
-        "Energy change of the fluid stored inside the tank during the last time step computed (J). This attribute gets updated every time the method 'StorageTank.compute_outputs' is called."
+        """
+        Energy change of the fluid stored inside
+        the tank during the last time step computed (J).
+        This attribute gets updated every time the method
+        'StorageTank.compute_outputs' is called.
+        """
         if not hasattr( self, "_dE" ):
             raise AttributeError("StorageTank: Attribute 'dE' has not been computed yet. This attribute is computed when the method 'StorageTank.compute_outputs' is called.")
         return self._dE
     
     @property
     def Q_loss(self):
-        "Heat loss rate to the environment during the last time step computed (W). This attribute gets updated every time the method 'StorageTank.compute_outputs' is called."
+        """
+        Heat loss rate to the vironment during the
+        last time step computed (W). This attribute
+        gets updated every time the method
+        'StorageTank.compute_outputs' is called.
+        """
         if not hasattr( self, "_Q_loss" ):
             raise AttributeError("StorageTank: Attribute 'Q_loss' has not been computed yet. This attribute is computed when the method 'StorageTank.compute_outputs' is called.")
         return self._Q_loss
     
     @property
     def internal_convergence(self):
-        "Boolean value stating whether convergence was achieved for the internal energy balance of the storage tank. This attribute gets updated every time the method 'StorageTank.compute_outputs' is called."
+        """
+        Boolean value stating whether convergence
+        was achieved for the internal energy balance
+        of the storage tank. This attribute gets
+        updated every time the method
+        'StorageTank.compute_outputs' is called.
+        """
         if not hasattr( self, "_internal_convergence" ):
             raise AttributeError("StorageTank: Attribute 'internal_convergence' has not been computed yet. This attribute is computed when the method 'StorageTank.compute_outputs' is called.")
         return self._internal_convergence
     
     @property
     def iterations(self):
-        "Number of internal iterations performed the last time the method StorageTank.compute_outputs was called."
+        """
+        Number of internal iterations
+        performed the last time the method
+        StorageTank.compute_outputs was called.
+        """
         if not hasattr( self, "_iterations" ):
             raise AttributeError("StorageTank: Attribute 'iterations' has not been computed yet. This attribute is computed when the method 'StorageTank.compute_outputs' is called.")
         return self._iterations
     
     @property
     def io_positions_defined(self):
-        "Boolean value stating whether the positions of the inlet- and outlet ports have already been established."
+        """
+        Boolean value stating whether
+        the positions of the inlet- and
+        outlet ports have
+        already been established.
+        """
         return hasattr( self, "_n_io_pairs" )
     
     @n_nodes.setter
     def n_nodes(self, value):
-        "Change the number of nodes, i.e. the number of volumes into which the tank is descretized."
+        "Number of nodes into which the tank is discretized."
         if value == self._n_nodes:
             return
         if not value.is_integer():
@@ -449,7 +535,14 @@ class StorageTank( Device ):
     
     @io_relative_heights.setter
     def io_relative_heights(self, value):
-        
+        """
+        List of pairs with values in the range 0 - 1
+        defining the heights, with respect to the tank,
+        where the inlet and outlet ports are located.
+        See :ref:`inlet_outlet_ports_definition`.
+        This attribute can be specified at initialization
+        (parameter with the same name) and also thereafter.
+        """
         if value is None:
             raise TypeError("StorageTank: io_relative_heights cannot be None.")
         
@@ -491,6 +584,20 @@ class StorageTank( Device ):
     
     @io_nodes.setter
     def io_nodes(self, value):
+        """
+        List of pairs with integer values
+        defining the node numbers where the inlet and
+        outlet ports are located. It has a format
+        similar to that of `io_relative_heights`,
+        but the numbers specify the node numbers,
+        where `1` corresponds to the top node of the tank,
+        and `n_nodes` corresponds to the bottom
+        node. This attribute cannot be defined directly.
+        It gets computed internally from
+        `io_relative_heights`, and
+        gets modified when that attribute,
+        or `n_nodes` is modified.
+        """
         raise AttributeError( "StorageTank: Attribute 'io_nodes' cannot be set directly. This must be done through the attribute 'io_relative_heights'." )
         
     
@@ -587,14 +694,21 @@ class StorageTank( Device ):
         ----------
         volume : float, optional
             New volume of the tank, in m3.
+        
         aspect_ratio : float, optional
-            New aspect ratio of the tank, i.e., the ratio between its height and its diameter.
+            New aspect ratio of the tank, i.e.,
+            the ratio between its height and its diameter.
+        
         diameter : float, optional
             New diameter of the tank, in m.
+        
         height : float, optional
             New height of the tank, in m.
+        
         keep_constant : str, optional
-            String specifying which feature of the storage tank will be kept constant. Allowed values: `"volume"`, `"aspect_ratio"`, `"diameter"`, `"height"`.
+            String specifying which feature of the storage tank
+            will be kept constant. Allowed values: `"volume"`,
+            `"aspect_ratio"`, `"diameter"`, `"height"`.
         
         Returns
         -------
@@ -678,10 +792,13 @@ class StorageTank( Device ):
     @staticmethod
     def _compute_geometry( volume, aspect_ratio, diameter, height ):
         """
-        Private, static method that computes all geometric features of the
-        tank (volume, aspect_ratio, diameter, height) from two of them
+        Private, static method that
+        computes all geometric features of the
+        tank (volume, aspect_ratio,
+        diameter, height) from two of them.
         
-        Two and only two of the parameters of this method must be provided.
+        Two and only two of the parameters
+        of this method must be provided.
 
         Parameters
         ----------
@@ -697,18 +814,24 @@ class StorageTank( Device ):
         Raises
         ------
         ValueError
-            If the aspect ratio is not within the allowed range: 0.2 - 5. This error
-            is raised both when the aspect ratio is directly specified by the user and
+            If the aspect ratio is not within
+            the allowed range: 0.2 - 5. This error
+            is raised both when the aspect
+            ratio is directly specified by the user and
             when it must be determined from two other parameters.
 
         Returns
         -------
         volume : float, optional
             Volume of the tank, in m3.
+        
         aspect_ratio : float, optional
-            Ratio between the height of the tank and its diameter.
+            Ratio between the height
+            of the tank and its diameter.
+        
         diameter : float, optional
             Diameter of the tank, in m.
+        
         height : float, optional
             Height of the tank, in m.
 
@@ -751,15 +874,21 @@ class StorageTank( Device ):
     
     def _validate_argument( self, parameter_name, value ):
         """
-        Private method to confirm that a certain argument provided by
-        the user matches the expected type and other restrictions such as range, in the case of numeric values.
+        Private method to confirm
+        that a certain argument provided by
+        the user matches the expected type
+        and other restrictions such as
+        range, in the case of numeric values.
         
-        In some cases, this method modifies the argument so that it matches the expected format.
+        In some cases, this method modifies
+        the argument so that it
+        matches the expected format.
         
         Parameters
         ----------
         parameter_name : str
             Name to identify the parameter.
+        
         value : any
             Parameter value.
         
@@ -889,9 +1018,13 @@ class StorageTank( Device ):
         
     def _set_inlet_flows(self, inlet_flowrates, inlet_temps):
         """
-        Private method to compute the flow that enters each node of the tank from each inlet port.
+        Private method to compute the
+        flow that enters each node
+        of the tank from each inlet port.
         
-        This method returns a list of lists of flowrates, with the format:
+        This method returns a list
+        of lists of flowrates,
+        with the format:
             
             [ [ inlet_1_node_1, inlet_1_node_2, inlet_1_node_3, ... inlet_1_node_n ],
               [ inlet_2_node_1, inlet_2_node_2, inlet_2_node_3, ... inlet_2_node_n ],
@@ -900,20 +1033,32 @@ class StorageTank( Device ):
               
               [ inlet_m_node_1, inlet_m_node_2, inlet_m_node_3, ... inlet_m_node_n ] ]
             
-        where n is the number of nodes of the tank and m is the number of inlet ports.
+        where n is the number of nodes
+        of the tank and m is the
+        number of inlet ports.
         
-        Regarding the nodes, 1 corresponds to the top node of the tank, whereas n corresponds to the bottom node.
+        Regarding the nodes, 1 corresponds to
+        the top node of the tank, whereas
+        n corresponds to the bottom node.
         
-        The values inside the lists correspond to the flowrates (in kg/s) that enter each node from each inlet.
+        The values inside the lists correspond
+        to the flowrates (in kg/s) that
+        enter each node from each inlet.
 
         Parameters
         ----------
         inlet_flowrates : list of float
-            Flowrate entering the tank through each inlet port (kg/s).
-            The length of this list is equal to the number of inlet ports of the tank.
+            Flowrate entering the tank
+            through each inlet port (kg/s).
+            The length of this list is equal
+            to the number of inlet ports of the tank.
+        
         inlet_temps : list of float
-            Temperatures of the flows entering the tank through each inlet
-            port (kg/s). The length of this list is equal to the number of inlet ports of the tank.
+            Temperatures of the flows
+            entering the tank through each inlet
+            port (kg/s). The length of this
+            list is equal to the number
+            of inlet ports of the tank.
 
         Returns
         -------
@@ -1030,21 +1175,27 @@ class StorageTank( Device ):
     def _mix_nodes(self, temps_list):
         """
         Private method to correct temperature inversions,
-        i.e., the condition by which a node is hotter than the node above it.
+        i.e., the condition by which
+        a node is hotter than the node above it.
         
         This is done by mixing the nodes involved in
-        temperature inversions until all temperature inversions are corrected.
+        temperature inversions until
+        all temperature inversions are corrected.
         
         Parameters
         ----------
         temps_list : list of float
-            List of node temperatures, in °C. The first value corresponds
-            to the top node; the last value corresponds to the bottom node.
+            List of node temperatures, in
+            °C. The first value corresponds
+            to the top node; the last
+            value corresponds to
+            the bottom node.
             
         Returns
         -------
         list of float
-            Same format as the input, with corrrected temperature values.
+            Same format as the input,
+            with corrrected temperature values.
         
         """
         
@@ -1085,38 +1236,66 @@ class StorageTank( Device ):
     def _iteration( self, inlet_flowrates_distribution, inlet_temps,
                     Tamb, time_step, T_avg_list_previous ):
         """
-        Private method that carries out the main algorithm
-        to model the evolution of the nodes' temperatures during a time step.
+        Private method that
+        carries out the main algorithm
+        to model the evolution
+        of the nodes' temperatures
+        during a time step.
         
         The method returns two lists:
             
-            - One list contains the average temperatures of the tank's nodes during the time step.
-            - The other list contains the temperatures of the tank's nodes at the end of the time step.
+            - One list contains the average
+              temperatures of the tank's
+              nodes during the time step.
+            - The other list contains the
+              temperatures of the tank's
+              nodes at the end of the time step.
         
         Parameters
         ----------
         inlet_flowrates_distribution : list of list of float
-            Object returned by the method StorageTank._set_inlet_flows.
-            It defines how the flows entering the tank get distributed along the tank's nodes.
-            See the aforementioned method for more information on the format of this parameter.
+            Object returned by the
+            method StorageTank._set_inlet_flows.
+            It defines how the flows
+            entering the tank get
+            distributed along the tank's nodes.
+            See the aforementioned method for
+            more information on
+            the format of this parameter.
+        
         inlet_temps : list of float
-            Temperatures of the flows entering the tank (°C). Each value
-            in the list corresponds to one of the inlet ports of the tank.
+            Temperatures of the flows
+            entering the tank (°C). Each value
+            in the list corresponds to
+            one of the inlet ports of the tank.
+        
         Tamb : float
             Ambient temperature in °C.
+        
         time_step : float
             Time step length in seconds.
+        
         T_avg_list_previous : list of float
-            T_avg_list returned by this method in the previous iteration.
+            T_avg_list returned by this
+            method in the previous iteration.
         
         Returns
         -------
         T_avg_list : list of float
-            Average temperatures of the tank's nodes during the time step (°C).
-            The first value corresponds to the top node; the last value corresponds to the bottom node.
+            Average temperatures of the
+            tank's nodes during
+            the time step (°C).
+            The first value corresponds
+            to the top node; the last
+            value corresponds
+            to the bottom node.
+        
         T_final_list : list of float
-            Temperatures of the tank's nodes at the end of the time step (°C).
-            The first value corresponds to the top node; the last value corresponds to the bottom node.
+            Temperatures of the tank's
+            nodes at the end of the time step (°C).
+            The first value corresponds to
+            the top node; the last value
+            corresponds to the bottom node.
         
         """
         # Case 1: The tank has only 1 node
@@ -1199,9 +1378,13 @@ class StorageTank( Device ):
     
     def __setattr__(self, name, value):
         """
-        Method to extend the attribute setting of the class.
+        Method to extend the
+        attribute setting of the class.
         
-        It prevents the user from setting attributes whose names begin with "inlet" and "outlet."
+        It prevents the user from
+        setting attributes whose
+        names begin with "inlet"
+        and "outlet."
         """
         
         if type(name) is not str:
@@ -1217,24 +1400,37 @@ class StorageTank( Device ):
     
     def set_connections(self, **kwargs):
         """
-        Specify the devices to which the storage tank's inlet ports are connected.
+        Specify the devices to which
+        the storage tank's inlet
+        ports are connected.
         
-        All arguments provided must be instances of :ref:`sercpy.devices.Outlet <class_outlet>`.
+        All arguments provided must
+        be instances of :ref:`sercpy.devices.Outlet <class_outlet>`.
         
-        Inlets can be re-defined as many times as needed by using this method.
+        Inlets can be re-defined as
+        many times as needed by
+        using this method.
         
-        The total number of inlets expected to be specified by this method is
-        equal to the number of inlets, which can be specified at initialization
+        The total number of inlets
+        expected to be specified by this method is
+        equal to the number of inlets,
+        which can be specified at initialization
         or through the attribute `io_relative_heights`.
         
-        The method does not expect all inlets to be defined at the same time. However, all inlets must be defined before
-        carrying out a simulation using the `StorageTank` instance.
+        The method does not expect all
+        inlets to be defined at the
+        same time. However, all
+        inlets must be defined before
+        carrying out a simulation
+        using the `StorageTank` instance.
         
         Parameters
         ----------
         inlet_1, inlet_2, ... : :ref:`Outlet <class_outlet>`
-            Keyword arguments named `inlet_<i>`, where `<i>` is an
-            integer between 1 and the number of inlet ports of the tank.
+            Keyword arguments named
+            `inlet_<i>`, where `<i>` is an
+            integer between 1 and the
+            number of inlet ports of the tank.
         
         """
         
@@ -1264,24 +1460,38 @@ class StorageTank( Device ):
                         inlet_flowrates = None, inlet_states = None,
                         Tamb = None, time_step = None):
         """
-        Method to compute the outputs of the storage tank.
+        Method to compute the
+        outputs of the storage tank.
         
-        The following attributes of the `StorageTank` instance are updated when this method is called (unless convergence is achieved; in that case only that attribute is updated):
+        The following attributes of the `StorageTank` instance
+        are updated when this method is called
+        (unless convergence is achieved; in
+        that case only that attribute is updated):
             
             - convergence
-            - outlet_1, outlet_2, outlet_3, etc. (state and flowrate of each outlet)
+            - outlet_1, outlet_2, outlet_3, etc.
+              (state and flowrate of each outlet)
             - dE
             - Q_loss
             - internal_convergence
             - iterations
         
-        **The first two parameters are meant to be used in the context of a simulation.
-        All the other parameters are keyword-only and are meant for users to obtain results outside of simulations.**
+        **The first two parameters are
+        meant to be used in the
+        context of a simulation.
+        All the other parameters are
+        keyword-only and are meant for
+        users to obtain results
+        outside of simulations.**
         
         Parameters
         ----------
         operating_conditions : dict
-            Dictionary returned by an :doc:`OperatingConditions </operating_conditions/operating_conditions>` instance when its method `get_conditions` is called.
+            Dictionary returned by an
+            :doc:`OperatingConditions </operating_conditions/operating_conditions>`
+            instance when the method
+            :doc:`OperatingConditions.get_conditions </operating_conditions/operating_conditions_methods/get_conditions>`
+            is called. 
         
         iteration_number : int
             Number of the iteration.
@@ -1408,10 +1618,15 @@ class StorageTank( Device ):
         """
         Update the nodes' temperatures.
         
-        This method set the nodes' temperatures to the values computed at the end of the time step,
-        the last time the method `Tank.compute_outputs was used`.
+        This method set the nodes'
+        temperatures to the values
+        computed at the end of the time step,
+        the last time the method
+        `Tank.compute_outputs was used`.
         
-        This method also updates the following attributes of the `StorageTank` instance:
+        This method also updates the
+        following attributes
+        of the `StorageTank` instance:
             
             - top_temp
             - bottom_temp

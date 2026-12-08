@@ -813,6 +813,51 @@ class SolarField( Device ):
         Boolean value stating whether convergence for the vapor release modeling
         was achieved the last time the method `SolarField.compute_outputs` was called.
         If no vapor is released, this value is set to True.
+        
+    Methods
+    -------
+    compute_outputs
+        Method to compute the outputs of the `SolarField` instance.
+        
+        The following attributes of the `SolarField` instance are updated when this method
+        is called (unless convergence is achieved; in that case only that attribute is updated):
+            
+            - convergence
+            - outlet (state and flowrate)
+            - useful_power
+            - wasted_power
+            - vapor_flowrate
+            - efficiency
+            - iterations
+            - vapor_release_convergence
+        
+        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_connections
+        Establish the device to which the solar field is connected.
+        
+        Expected keyword argument:
+            
+            - `inlet`
+        
+        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria of the
+        `SolarField` instance inside a simulation.
+        
+        See :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
+    compute_input_convergence
+        Determine whether the inputs received by the `SolarField`
+        instance in subsequent iterations
+        of a simulation time step have converged.
+        
+        See :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`
+        for more details.
     
     """
     
