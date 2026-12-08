@@ -94,7 +94,7 @@ docstring_section_title_size = "130%"
 
 # Space between each of those titles and the first item below it
 # (e.g. "0.4em", "0.8em", "10px", "0" for no space at all).
-docstring_section_title_gap = "0.6em"
+docstring_section_title_gap = "1.0em"
 
 def _write_docstring_section_css(app, exception):
     # Writes _static/docstring-sections.css into the built site; custom.css
