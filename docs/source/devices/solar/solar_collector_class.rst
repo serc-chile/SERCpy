@@ -7,6 +7,14 @@ Instances of the class `SolarCollector` model the performance of the individual 
 
 .. autoclass:: SolarCollector
 
+.. toctree::
+  :hidden:
+
+  collector_methods/compute_outlet_state
+  collector_methods/compute_IAM
+  collector_methods/compute_flowrate_correction_factor
+
+
 .. _iam_argument:
 
 Providing the "Incidence Angle Modifier" curve
