@@ -62,25 +62,29 @@ class MeteoProfile:
     of this class </operating_conditions/MeteoProfile_tutorial>` for some examples
     on how to construct the instances and get results from them. 
     
-    **The two first parameters can be passed as positional parameters, all the
+    **The first two parameters can be passed as positional parameters, all the
     others are keyword-only.**
     
     Parameters
     ----------
     latitude : float, optional
         Latitude of the location where the simulation will be carried out (degree).
+        Positive values correspond to the Northern Hemisphere.
+        Valid range: `-90 <= latitude <= 90`.
         
         Only needed when: 
             
             1. The user provides a "standard" csv file. See more information on the
                accepted file formats in the
                :doc:`tutorial on this class </operating_conditions/MeteoProfile_tutorial>`.
-            2. The meteorological data set is downloaded internally by the class
+            2. The meteorological dataset is downloaded internally by the class
                instance from `Ministry of Energy's
                "Renewable Energies API" <https://api.minenergia.cl/>`_.
     
     longitude : float, optional
         Latitude of the location where the simulation will be carried out (degree).
+        Positive values correspond to the Eastern Hemisphere.
+        Valid range: `-180 <= longitude <= 180`.
         The conditions for this parameter being required are the same as for `latitude`.
     
     ground_albedo : float, optional
