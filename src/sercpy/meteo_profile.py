@@ -82,10 +82,12 @@ class MeteoProfile:
                "Renewable Energies API" <https://api.minenergia.cl/>`_.
     
     longitude : float, optional
-        Latitude of the location where the simulation will be carried out (degree).
+        Longitude of the location where
+        the simulation will be carried out (degree).
         Positive values correspond to the Eastern Hemisphere.
         Valid range: `-180 <= longitude <= 180`.
-        The conditions for this parameter being required are the same as for `latitude`.
+        The conditions for this parameter being required
+        are the same as for `latitude`.
     
     ground_albedo : float, optional
         Irradiance fraction reflected by

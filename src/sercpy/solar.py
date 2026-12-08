@@ -176,6 +176,18 @@ class SolarCollector:
     
     test_fluid : :doc:`Fluid </fluids/fluid_class>`
         :doc:`Fluid </fluids/fluid_class>` instance that models the fluid used to test the collector.
+        
+    Methods
+    -------
+    :doc:`compute_outlet_state </devices/solar/collector_methods/compute_outlet_state>`
+        Compute the state of the fluid leaving the collector.
+    
+    :doc:`compute_IAM </devices/solar/collector_methods/compute_IAM>`
+        Compute the IAM (Incidence Angle Modifier) correction factor.
+    
+    :doc:`compute_flowrate_correction_factor </devices/solar/collector_methods/compute_flowrate_correction_factor>`
+        Method to compute the flowrate correction factor.
+    
     """
     
     def __init__(self, *,
