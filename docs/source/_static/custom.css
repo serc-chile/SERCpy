@@ -57,6 +57,26 @@ dl.field-list > dd > ul.simple > li {
     margin-top: 0 !important;
 }
 
+/* Space ABOVE those titles.
+   The size is set in conf.py: docstring_section_title_space_above */
+.rst-content dl.py > dd dl.field-list > dt,
+.rst-content dl.py > dd p.rubric {
+    margin-top: var(--docstring-section-title-space-above, 1em) !important;
+}
+/* ...and remove the margins of whatever sits just above a title, so the
+   space above is exactly the value set in conf.py */
+.rst-content dl.py > dd dl.field-list {
+    margin-top: 0 !important;
+}
+.rst-content dl.py > dd :is(dl.field-list > dd:has(+ dt),
+                            :has(+ dl.field-list),
+                            :has(+ p.rubric)),
+.rst-content dl.py > dd :is(dl.field-list > dd:has(+ dt),
+                            :has(+ dl.field-list),
+                            :has(+ p.rubric)) :last-child {
+    margin-bottom: 0 !important;
+}
+
 /* Method names that are links in a "Methods" list: bold, like plain names */
 dl.field-list > dd li > p > a.reference:first-child {
     font-weight: bold;
