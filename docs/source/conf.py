@@ -90,11 +90,11 @@ html_theme_options = {
 # Font size of ALL section titles inside docstrings ("Parameters", "Returns",
 # "Attributes", "Methods", "Examples", "Notes", ...). Any CSS size works:
 # "100%" = normal size, "115%", "1.2em", "18px", ...
-docstring_section_title_size = "150%"
+docstring_section_title_size = "130%"
 
 # Space between each of those titles and the first item below it
 # (e.g. "0.4em", "0.8em", "10px", "0" for no space at all).
-docstring_section_title_gap = "0.4em"
+docstring_section_title_gap = "0.6em"
 
 def _write_docstring_section_css(app, exception):
     # Writes _static/docstring-sections.css into the built site; custom.css
