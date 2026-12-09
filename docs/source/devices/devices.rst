@@ -30,15 +30,11 @@ In addition to the :doc:`Device </devices/device_class>`-derived classes listed 
 
 The two most fundamental features that any :doc:`Device </devices/device_class>` instance must have are:
 
-1. Method `compute_outputs`
-------------------------
+  1. Method `compute_outputs`
+    This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>` it does nothing, since it is meant to de overriden in any derived class. See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`.
 
-This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>` it does nothing, since it is meant to de overriden in any derived class. See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`.
-
-2. Attribute `convergence`
------------------------
-
-This attribute...
+  2. Attribute `convergence`
+    This attribute...
 
 .. _class_outlet:
 
