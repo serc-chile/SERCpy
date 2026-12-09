@@ -363,7 +363,7 @@ class Device:
                     assert h_normalization_range[0] != h_normalization_range[ 1 ]
                     h_normalization_range = float( max( h_normalization_range ) - min( h_normalization_range ) )
                 except:
-                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number of a pair of two numbers. In the latter case, the second number must be larger than the first one.")
+                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number or a pair of two different numbers.")
             self._h_tolerance = relative_tolerance*h_normalization_range
         
         else:
@@ -823,26 +823,19 @@ class Device:
     
     def update_state(self):
         """
-        Method to update the internal state
-        of a device when the time step
+        Method to update the internal state of a device when the time step
         computations are over.
         
-        This method, which is
-        empty in the `Device` base class,
-        should only be overriden
-        if the device being developed
-        has an internal state
-        that should **not** be updated in every
-        iteration of a time step,
-        but only one time when the
-        computations for the
+        This method, which is empty in the base class :doc:`Device
+        </devices/device_class>`, should only be overriden
+        if the device being developed has an internal state
+        that should **not** be updated in every iteration of a time step,
+        but only one time when the computations for the
         current time step have converged.
         
-        A good example for a device's
-        internal state that must be updated
-        with this method is the
-        temperature of a storage tank.
-
+        An example for a device's internal state that must be updated
+        with this method is the temperature of a storage tank.
+        
         Returns
         -------
         None.
