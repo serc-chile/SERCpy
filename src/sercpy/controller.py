@@ -116,6 +116,20 @@ class Controller( Device ):
         signal produced by the controller.
         """
         self.control_signal = value
+        
+    def __setattr__(self, name, value):
+        
+        object.__setattr__(self, name, value)
+    
+    def __getattr__(self, name):
+        
+        object.__getattribute__(self, name)
+    
+    def set_connections(self, **kwargs):
+        
+        raise AttributeError("SERCpy: Method 'set_connections' is not available for Controllers.")
+    
+    
 
 class SolarController( Controller ):
     """
@@ -152,8 +166,10 @@ class SolarController( Controller ):
         can be established manually by the user.
     
     security_shutdown : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`, optional
-        Controller that shuts down the solar energy supply when the system
-        reaches excessive temperatures. If not provided, the solar field is
+        Controller that shuts down the
+        solar energy supply when the system
+        reaches excessive temperatures.
+        If not provided, the solar field is
         never deactivated because of this.
     
     """
