@@ -26,7 +26,9 @@ class Controller( Device ):
           is assigned the value `True`.
           
     As with all device-type classes, the method that defines the
-    actions performed by the controller is the method `compute_outputs`.
+    actions performed by the
+    controller is the method :doc:`compute_outputs
+    </devices/device_methods/compute_outputs>`.
     In order to implement a derived
     Controller class, this method should be
     overriden within the new controller's code.

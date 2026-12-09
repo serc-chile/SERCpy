@@ -12,22 +12,34 @@ class Outlet:
     Model for a flow outlet of a device.
     
     Instances of this class are meant to be attributes
-    of the devices that make up a thermal system; i.e., instances
+    of the devices that make up a thermal system, i.e., instances
     of the class :doc:`Device /devices/device_class`.
     
     This very simple class has two concrete goals:
         
         1. Storing the features of the flow that is leaving a device.
            These features are: its thermodynamic state and its flowrate.
-           This must be done within the method :doc`compute_outputs 
-           </devices/device_methods/compute_outputs>` of the device to which
+           This is done by assigning the attributes discussed below,
+           and should be done as part of the tasks carried out by
+           the :doc`method compute_outputs 
+           </devices/device_methods/compute_outputs>`
+           of the device to which
            the `Outlet` instance belongs.
         2. Passing the aforementioned information
            to the device that receives the flow.
            In order to achieve this behavior, a connection between the
            devices must be established with the method
            :doc:`Device.set_connections
-           </devices/device_methods/set_connections>`
+           </devices/device_methods/set_connections>`.
+    
+    Attributes
+    ----------
+    state : :doc:`FluidState </fluids/fluidstate_class>`
+        Object that defines the thermodynamic state of the fluid that is
+        passing through the outlet.
+    
+    flowrate : float
+        Flowrate passing through the outlet (kg/s).
     
     """
     
