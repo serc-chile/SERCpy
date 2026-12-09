@@ -12,7 +12,9 @@ The concept of "device", in the context of **SERCpy**, encompasses the classes t
 - :doc:`Pumps <pump/pump>`
 - :doc:`Boilers <boiler/automatic_boiler_class>`
 
-The base class for all devices is the class :doc:`Device </devices/device_class>`. Only objects derived from this class can be used as part of a :doc:`Simulation </simulation/simulation>`.
+The base class for all devices is the class :doc:`Device </devices/device_class>`. Only objects derived from this class can be used as part of a :doc:`Simulation </simulation/simulation_class>`.
+
+In addition to the :doc:`Device </devices/device_class>`-derived classes listed above, another important component of **SERCpy's** simulations is the class :doc:`SystemInlet <system_inlet/system_inlet>`, which does not model an actual device of the system, but is necessary to provide the conditions of the thermal demand to the rest of the system's devices.
 
 .. toctree::
   :hidden:
@@ -26,14 +28,14 @@ The base class for all devices is the class :doc:`Device </devices/device_class>
   boiler/automatic_boiler_class
   system_inlet/system_inlet
 
-The fundamental features of a device-type object are:
+The two most fundamental features that any :doc:`Device </devices/device_class>` instance must have are:
 
-Method `compute_outputs`
+1. Method `compute_outputs`
 ------------------------
 
-This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>` it does nothing
+This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>` it does nothing, since it is meant to de overriden in any derived class. See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`.
 
-Attribute `convergence`
+2. Attribute `convergence`
 -----------------------
 
 This attribute...
