@@ -11,7 +11,7 @@ class Controller( Device ):
     """
     Base class to implement a controller.
     
-    Class derived from the base class `Device`
+    Class derived from the base class :doc:`Device </devices/device_class>`.
     
     As a base class, this class is not meant to be used directly,
     but to implement inherited classes.
@@ -22,7 +22,8 @@ class Controller( Device ):
         
         - The attribute `control_signal` is assigned the value `1`.
         - The attribute `convergence`
-          (inherited from the class `Device`)
+          (inherited from the class
+          :doc:`Device </devices/device_class>`)
           is assigned the value `True`.
           
     As with all device-type classes, the method that defines the

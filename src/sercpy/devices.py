@@ -337,10 +337,10 @@ class Device:
                 try:
                     temp_normalization_range = list( temp_normalization_range )
                     assert len( temp_normalization_range ) == 2
-                    assert temp_normalization_range[ 1 ] > temp_normalization_range[0]
-                    temp_normalization_range = float( temp_normalization_range[ 1 ] - temp_normalization_range[ 0 ] )
+                    assert temp_normalization_range[0] != temp_normalization_range[ 1 ]
+                    temp_normalization_range = float( max( temp_normalization_range ) - min( temp_normalization_range ) )
                 except:
-                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be a number of a pair of two numbers. In the latter case, the second number must be larger than the first one.")
+                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be a number or a pair of two different numbers.")
             self._temp_tolerance = relative_tolerance*temp_normalization_range
         
         else:
@@ -359,8 +359,8 @@ class Device:
                 try:
                     h_normalization_range = list( h_normalization_range )
                     assert len( h_normalization_range ) == 2
-                    assert h_normalization_range[ 1 ] > h_normalization_range[0]
-                    h_normalization_range = float( h_normalization_range[ 1 ] - h_normalization_range[ 0 ] )
+                    assert h_normalization_range[0] != h_normalization_range[ 1 ]
+                    h_normalization_range = float( max( h_normalization_range ) - min( h_normalization_range ) )
                 except:
                     raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number of a pair of two numbers. In the latter case, the second number must be larger than the first one.")
             self._h_tolerance = relative_tolerance*h_normalization_range

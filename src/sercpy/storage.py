@@ -224,12 +224,16 @@ class StorageTank( Device ):
     Attributes updated by the method update_state
     ---------------------------------------------
     top_temp : float
-        Temperature of tank's top node (°C) at the beginning of the time step.
-        It is equal to the maximum temperature inside the tank.
+        Temperature of tank's top node (°C)
+        at the beginning of the time step.
+        It is equal to the maximum
+        temperature inside the tank.
     
     bottom_temp : float
-        Temperature of tank's bottom node (°C) at the beginning of the time step.
-        It is equal to the minimum temperature inside the tank.
+        Temperature of tank's bottom node (°C)
+        at the beginning of the time step.
+        It is equal to the minimum
+        temperature inside the tank.
     
     Methods
     -------

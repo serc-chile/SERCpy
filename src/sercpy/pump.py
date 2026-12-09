@@ -108,41 +108,30 @@ class Pump( Device ):
     -------
     compute_outputs
         Method to compute the outputs of the `Pump` instance.
-        
-        The following attributes of the `Pump` instance are updated when this method
-        is called (unless convergence is achieved; in that case only that attribute is updated):
-            
-            - convergence
-            - outlet (state and flowrate)
-            - power
-        
-        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
         for more details.
     
     set_connections
         Establish the devices to which the pump is connected.
-        
-        Expected keyword arguments:
-            
-            - `inlet`
-            - `controller`
-        
-        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        Expected keyword arguments are `inlet` and `controller`.
+        See :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`
         for more details.
     
     set_convergence_criteria
         Establish the convergence criteria of the
         `Pump` instance inside a simulation.
-        
-        See :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
         for more details.
     
     compute_input_convergence
         Determine whether the inputs received by the `Pump`
         instance in subsequent iterations
         of a simulation time step have converged.
-        
-        See :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`
+        See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
         for more details.
     
     """
