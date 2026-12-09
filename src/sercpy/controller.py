@@ -11,7 +11,7 @@ class Controller( Device ):
     """
     Base class to implement a controller.
     
-    Class derived from the base class :doc:`Device </devices/device_class>`.
+    Class derived from :doc:`Device </devices/device_class>`.
     
     As a base class, this class is not meant to be used directly,
     but to implement inherited classes.

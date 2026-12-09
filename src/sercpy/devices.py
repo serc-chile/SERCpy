@@ -640,8 +640,8 @@ class Device:
         This documentation is valid for all classes derived from
         :doc:`Device </devices/device_class>`,
         except for :doc:`Controller
-        </devices/controller/controller>`. For this class, see
-        :ref:`Controller.set_connections <controller_set_connections>`.
+        </devices/controller/controller>`. For this class, this method
+        is not available.
         
         In general, it can be assumed that the devices in a thermal system:
             
