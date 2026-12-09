@@ -16,7 +16,8 @@ from pvlib.irradiance import perez, get_extra_radiation
 from pvlib.atmosphere import get_relative_airmass
 
 def _dblquad(func, a, b, gfun, hfun, args=()):
-    """Modified version of dblquad by scipy (scipy.integrate.dblquad). URL: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.dblquad.html
+    """
+    Modified version of dblquad by scipy (scipy.integrate.dblquad). URL: https://docs.scipy.org/doc/scipy/reference/generated/scipy.integrate.dblquad.html
     
     LICENSE
     -------
@@ -48,7 +49,8 @@ class NonConvertibleToArray(Exception):
 
 def _to_array( array_like_or_number ):
     """
-    Function that converts scalar numbers and lists to 1-dimensional numpy arrays.
+    Function that converts scalar
+    numbers and lists to 1-dimensional numpy arrays.
 
     Parameters
     ----------
@@ -88,16 +90,26 @@ class SolarCollector:
     
     .. math::
         
-       \eta = \eta_0 \; K \left( \, \theta, \, \theta_l , \, \theta_t \, \right )-a_1 \frac{T_{in} - T_{amb}}{G} - a_2 \frac{ \left ( T_{in} - T_{amb} \right ) ^2 }{G}
+       \eta = \eta_0 \; K \left( \, \theta, \, \theta_l , \, \theta_t \,
+       \right )-a_1 \frac{T_{in} - T_{amb}}{G} -
+       a_2 \frac{ \left ( T_{in} - T_{amb} \right ) ^2 }{G}
        
     where:
     
-        - :math:`\eta_0` the nominal efficiency of the collector.
-        - :math:`K( \, \theta, \, \theta_l , \, \theta_t \, )` is the IAM (Incidence angle modifier) correction factor.
-        - :math:`\theta` is the incidence angle, and :math:`\theta_l` and :math:`\theta_t` are its longitudinal and transversal components, respectively.
-        - :math:`a_1` and :math:`a_2` are the linear and the quadratic heat loss coefficiencts of the collector, respectively.
-        - :math:`T_{in}` is the temperature with which the heat transfer fluid enters the solar collector.
-        - :math:`T_{amb}` is the temperature of the environment surroinding the collector.
+        - :math:`\eta_0` the nominal
+          efficiency of the collector.
+        - :math:`K( \, \theta, \, \theta_l , \, \theta_t \, )`
+          is the IAM (Incidence angle modifier) correction factor.
+        - :math:`\theta` is the incidence angle, and :math:`\theta_l`
+          and :math:`\theta_t` are its longitudinal
+          and transversal components, respectively.
+        - :math:`a_1` and :math:`a_2` are the linear and
+          the quadratic heat loss coefficiencts
+          of the collector, respectively.
+        - :math:`T_{in}` is the temperature with
+          which the heat transfer fluid enters the solar collector.
+        - :math:`T_{amb}` is the temperature
+          of the environment surroinding the collector.
         - :math:`G` is the irradiance on the collector's plane.
           
     On the other hand, the efficiency :math:`\eta` is defined as:
@@ -111,56 +123,97 @@ class SolarCollector:
         - :math:`\dot{Q}` is the thermal power produced by the collector.
         - :math:`A` is the area of the collector.
     
-    Moreover, the efficiency is corrected considering the flowrate that the collector is operating with. See :meth:`SolarCollector.compute_flowrate_correction_factor` for more information.
+    Moreover, the efficiency is corrected considering
+    the flowrate that the collector is operating with.
+    See :doc:`SolarCollector.compute_flowrate_correction_factor
+    </devices/solar/collector_methods/compute_flowrate_correction_factor>`
+    for more information.
     
     Parameters
     ----------
     model_name : str, optional
-        Name to identify the brand and model of the collector on which the model is based. Its only purpose is to be retrieved as an attribute in the future for convenience of the user.
+        Name to identify the brand and model of the collector
+        on which the model is based. Its only purpose is to
+        be retrieved as an attribute in the
+        future for convenience of the user.
     
     area : float, optional
-        Area of the collector (m2). It can be the gross area or the aperture area. It has to be the area for which the efficiency parameters `n0`, `a1`, and `a2` have been defined. If not provided, it can be computed from `length` and `width`.
+        Area of the collector (m2). It can be the gross area or
+        the aperture area. It has to be the area for which
+        the efficiency parameters `n0`, `a1`, and `a2` have
+        been defined. If not provided, it can be computed
+        from `length` and `width`.
     
     length : float, optional
-        Gross length of the collector (m). It is by definition the longest side of the collector. If not provided, `area` must be provided. If `area` and `width` are provided, it is computed from `area/width`.
+        Gross length of the collector (m). It is by definition the
+        longest side of the collector. If not provided, `area`
+        must be provided. If `area` and `width` are provided,
+        it is computed from `area/width`.
     
     width : float, optional
-        Gross width of the collector (m). It is by definition the shortest side of the collector. If not provided, `area` must be provided. If `area` and `length` are provided, it is computed from `area/length`.
+        Gross width of the collector (m). It is by definition
+        the shortest side of the collector. If not provided,
+        `area` must be provided. If `area` and `length` are
+        provided, it is computed from `area/length`.
     
     n0 : float
-        Intercept efficiency, sometimes referred to as 'optical efficiency'. Valid range: 0.1 - 0.99. It is the nominal efficiency with which the collector operates when (1) the angle of incidence of the irradiance is null, and (2) the heat transfer fluid enters the collector with the same temperature as the environment surroinding the collector.
+        Intercept efficiency, sometimes referred to as "optical efficiency".
+        Valid range: 0.1 - 0.99. It is the nominal
+        efficiency with which the collector operates
+        when **(1)** the angle of incidence of the irradiance is
+        null, and **(2)** the heat transfer fluid enters the
+        collector with the same temperature as
+        the environment surroinding the collector.
     
     a1 : float
-        First order (linear) loss coefficient (W/m2 K). Valid range: `1e-2` to `1e2`.
+        First order (linear) loss coefficient
+        (W/m2 K). Valid range: `1e-2` to `1e2`.
     
     a2 : float, optional
-        Second order (quadratic) loss coefficient (W/m2 K2). If not provided, it is assumed to be null. Valid range: `0.0` to `1.0`.
+        Second order (quadratic) loss coefficient
+        (W/m2 K2). If not provided, it is assumed
+        to be null. Valid range: `0.0` to `1.0`.
     
     IAM : float, list, or dict
-        Object defining the shape of the IAM (Incidence Angle Modifier) curve of the collector. See the section :ref:`iam_argument` for information on the possible formats of this argument.
+        Object defining the shape of the IAM (Incidence Angle Modifier)
+        curve of the collector. See the section :ref:`iam_argument`
+        for information on the possible formats of this argument.
     
     test_flowrate_per_m2 : float, optional
-        Flowrate per area unit with wich the collector has been tested (kg/m2 s). It is used to correct the efficiency of the collector considering the operation flowrate. If not provided, its value is assumed to be 0.02.
+        Flowrate per area unit with wich the collector has been
+        tested (kg/m2 s). It is used to correct the efficiency
+        of the collector considering the operation flowrate.
+        If not provided, its value is assumed to be 0.02.
     
     test_fluid : :doc:`Fluid </fluids/fluid_class>` or str, optional
-        Instance of :doc:`Fluid </fluids/fluid_class>`, or a valid name to initialize an instance of this class. If not provided, `"water"` is assumed.
+        Instance of :doc:`Fluid </fluids/fluid_class>`, or a valid name
+        to initialize an instance of this class.
+        If not provided, `"water"` is assumed.
     
     Attributes
     ----------
     model_name : str
-        String identifying the collector model. Only available if the user provides it when initializing the class instance.
+        String identifying the collector model. Only available if the
+        user provides it when initializing the class instance.
     
     area : float
-        Area of the collector. If not provided by the user as initialization argument, it is computed from `length` and `width`.
+        Area of the collector. If not provided by the user
+        as initialization argument, it is
+        computed from `length` and `width`.
     
     length : float
-        Long side of the collector (m). Only available if enough data is provided at initialization.
+        Long side of the collector (m). Only
+        available if enough data is
+        provided at initialization.
     
     width : float
-        Short side of the collector (m). Only available if enough data is provided at initialization.
+        Short side of the collector (m). Only
+        available if enough data is provided
+        at initialization.
     
     n0 : float
-        Intercept efficiency, sometimes referred to as 'optical efficiency'. 
+        Intercept efficiency, sometimes
+        referred to as 'optical efficiency'. 
     
     a1 : float
         First order (linear) loss coefficient (W/m2 K).
@@ -169,13 +222,17 @@ class SolarCollector:
         Second order (quadratic) loss coefficient (W/m2 K2).
     
     IAM : float, list, dict, or None
-        Object specifying the shape of the IAM (Incidence Angle Modifier) curve. It is the same object provided as `IAM` argument at initialization.
+        Object specifying the shape of the IAM (Incidence Angle Modifier)
+        curve. It is the same object provided as
+        `IAM` argument at initialization.
     
     test_flowrate_per_m2 : float
-        Flowrate per area unit with wich the collector has been tested (kg/m2 s).
+        Flowrate per area unit with wich
+        the collector has been tested (kg/m2 s).
     
     test_fluid : :doc:`Fluid </fluids/fluid_class>`
-        :doc:`Fluid </fluids/fluid_class>` instance that models the fluid used to test the collector.
+        :doc:`Fluid </fluids/fluid_class>` instance
+        that models the fluid used to test the collector.
         
     Methods
     -------
@@ -273,22 +330,37 @@ class SolarCollector:
             
     @property
     def model_name(self):
-        "String identifying the collector model. Only available if the user provides it when initializing the class instance."
+        """
+        String identifying the collector model.
+        Only available if the user provides
+        it when initializing the class instance.
+        """
         return self._model_name
             
     @property
     def area(self):
-        "Area of the collector. If not provided by the user as initialization argument, it is computed from `length` and `width`."
+        """
+        Area of the collector. If not provided by
+        the user as initialization argument,
+        it is computed from `length` and `width`.
+        """
         return self._area
     
     @property
     def length(self):
-        "Long side of the collector (m). Only available if enough data is provided at initialization."
+        """
+        Long side of the collector (m). Only
+        available if enough data
+        is provided at initialization.
+        """
         return self._length
     
     @property
     def width(self):
-        "Short side of the collector (m). Only available if enough data is provided at initialization."
+        """
+        Short side of the collector (m). Only
+        available if enough data is provided at initialization.
+        """
         return self._width
     
     @property
@@ -308,24 +380,40 @@ class SolarCollector:
     
     @property
     def IAM(self):
-        "Object specifying the shape of the IAM (Incidence Angle Modifier) curve. It is the same object provided as `IAM` argument at initialization."
+        """
+        Object specifying the shape of the IAM (Incidence Angle Modifier)
+        curve. It is the same object provided
+        as `IAM` argument at initialization.
+        """
         return self._IAM
     
     @property
     def test_flowrate_per_m2(self):
-        "Flowrate per area unit with wich the collector has been tested (kg/m2 s)."
+        """
+        Flowrate per area unit with
+        wich the collector has
+        been tested (kg/m2 s).
+        """
         return self._test_flowrate_per_m2
     
     @property
     def test_fluid(self):
-        "sercpy.fluids.Fluid` instance that models the fluid used to test the collector."
+        """
+        sercpy.fluids.Fluid` instance that
+        models the fluid used to test the collector.
+        """
         return self._test_fluid
     
     def _validate_argument( self, argument_name, value ):
         """
-        Private method to confirm that a certain argument provided by the user matches the expected type and other restrictions such as range, in the case of numeric values.
+        Private method to confirm that a
+        certain argument provided by the user
+        matches the expected type and other
+        restrictions such as range,
+        in the case of numeric values.
         
-        In some cases, this method modifies the argument so that it matches the expected format.
+        In some cases, this method modifies
+        the argument so that it matches the expected format.
         
         Parameters
         ----------
@@ -337,12 +425,14 @@ class SolarCollector:
         Raises
         ------
         ValueError
-            Any discrepancy between the expected value and the value provided.
+            Any discrepancy between the
+            expected value and the value provided.
 
         Returns
         -------
         value : any
-            Processed value. In most cases, the value returned is the same as the input.
+            Processed value. In most cases,
+            the value returned is the same as the input.
         
         """
         
@@ -464,19 +554,36 @@ class SolarCollector:
     
     def compute_flowrate_correction_factor( self, fluid, flowrate ):
         """
-        Method to compute the flowrate correction factor.
+        Method to compute the
+        flowrate correction factor.
         
         **What does this value do?**
         
-        The standard formula for the efficiency of the collector, based on the parameters `n0`, `a1`, and `a2`, does not take into account the flowrate that the collector is operating with.
+        The standard formula for the efficiency
+        of the collector, based on the parameters
+        `n0`, `a1`, and `a2`, does not take into
+        account the flowrate that the
+        collector is operating with.
         
-        The aforementioned parameters were determined under a certain "test flowrate".
+        The aforementioned parameters were
+        determined under a certain "test flowrate".
         
-        If the operation flowrate is larger than the test flowrate, the temperature change inside the collector decreases. Thus, the collector operates at a lower temperature. This increases its efficiency. The opposite happens when the operation flowrate is less than the test flowrate.
+        If the operation flowrate is larger than the
+        test flowrate, the temperature change inside
+        the collector decreases. Thus, the collector operates
+        at a lower temperature. This increases its efficiency.
+        The opposite happens when the operation
+        flowrate is less than the test flowrate.
         
-        To take this into account, the value returned by this method should be multiplied by the efficiency determined with the "standard formula" mentioned above.
+        To take this into account, the value returned by
+        this method should be multiplied by the efficiency
+        determined with the "standard formula" mentioned above.
         
-        The correction factor is obtained with the method discussed on page 307 (Section 6.20) of the book **Solar Engineering of Thermal Processes** by John A. Duffie and William A. Beckman, 3rd Edition. ISBN: `978-0-471-69867-8 <https://search.worldcat.org/title/427546132>`_.
+        The correction factor is obtained with the method
+        discussed on page 307 (Section 6.20) of the book
+        **Solar Engineering of Thermal Processes** by John A. Duffie
+        and William A. Beckman, 3rd Edition. ISBN:
+        `978-0-471-69867-8 <https://search.worldcat.org/title/427546132>`_.
         
         Parameters
         ----------
@@ -488,7 +595,8 @@ class SolarCollector:
         Returns
         -------
         float
-            Correction factor for the efficiency of the collector (dimensionless).
+            Correction factor for the efficiency
+            of the collector (dimensionless).
         
         """
         
@@ -512,11 +620,24 @@ class SolarCollector:
         Parameters
         ----------
         aoi : float, optional
-            Angle of indicence with respect to a vector that is normal to the collector's plane. Only needed for collectors with monoaxial IAM functions. If not provided, it can be derived from `longi` and `trans`. The default is `None`.
+            Angle of indicence with respect to a vector that is
+            normal to the collector's plane. Only needed for
+            collectors with monoaxial IAM functions. If not
+            provided, it can be derived from `longi` and
+            `trans`. The default is `None`.
+        
         longi : float, optional
-            Projection of `aoi` on a plane that is perpendicular to the collector's plane and parallel to the tubes' direction (assuming the collector is tubular). Only needed for collectors with biaxial IAM functions. The default is `None`.
+            Projection of `aoi` on a plane that is perpendicular
+            to the collector's plane and parallel to the tubes'
+            direction (assuming the collector is tubular). Only
+            needed for collectors with biaxial IAM functions.
+            The default is `None`.
+        
         trans : float, optional
-            Projection of `aoi` on a plane that is normal to the tubes' direction (assuming the collector is tubular). Only needed for collectors with biaxial IAM functions. The default is `None`.
+            Projection of `aoi` on a plane that is normal to
+            the tubes' direction (assuming the collector is tubular).
+            Only needed for collectors with biaxial
+            IAM functions. The default is `None`.
 
         Returns
         -------
@@ -620,7 +741,9 @@ class SolarCollector:
         """
         Compute the state of the fluid leaving the collector.
         
-        This method takes the operating conditions of the collector (irradiance, flowrate, inlet state, etc.) and computes the state of the fluid as it leaves the collector.
+        This method takes the operating conditions
+        of the collector (irradiance, flowrate, inlet state, etc.)
+        and computes the state of the fluid as it leaves the collector.
         
         Parameters
         ----------
@@ -634,13 +757,18 @@ class SolarCollector:
             Solar irradiance on the collector's plane (W/m2).
         
         IAM_factor : float
-            Dimensionless quantity defining the correction factor associated to IAM (Incidence Angle Modifier).
+            Dimensionless quantity defining the
+            correction factor associated to IAM
+            (Incidence Angle Modifier).
         
         Tamb : float
             Ambient temperature (°C).
         
         flowrate_correction_factor : float
-            Dimensionless quantity defining the correction factor associated to the flowrate. See :meth:`SolarCollector.compute_flowrate_correction_factor`.
+            Dimensionless quantity defining the correction
+            factor associated to the flowrate.
+            See :doc:`SolarCollector.compute_flowrate_correction_factor
+            </devices/solar/collector_methods/compute_flowrate_correction_factor>`.
         
         Returns
         -------
@@ -668,78 +796,129 @@ class SolarField( Device ):
         Number of collectors that make up the solar field.
     
     coll_tilt : float, optional
-        Tilt angle of each collector with respect to the ground. If not provided,
-        it will be set automatically by a :doc:`MeteoProfile </operating_conditions/meteo_profile>` instance when the
-        method `MeteoProfile.compute_poa_irradiance` gets called using the `SolarField` instance as argument.
+        Tilt angle of each collector with
+        respect to the ground. If not provided,
+        it will be set automatically by a
+        :doc:`MeteoProfile </operating_conditions/meteo_profile>`
+        instance when the method `MeteoProfile.compute_poa_irradiance`
+        gets called using the `SolarField` instance as argument.
     
     coll_azimuth : float, optional
-        Azimuthal angle of the collectors. If not provided, it will be set
-        automatically by a :doc:`MeteoProfile </operating_conditions/meteo_profile>` instance when the method
-        `MeteoProfile.compute_poa_irradiance` gets called using the `SolarField` instance as argument.
+        Azimuthal angle of the collectors.
+        If not provided, it will be set
+        automatically by a :doc:`MeteoProfile
+        </operating_conditions/meteo_profile>` instance when the method
+        `MeteoProfile.compute_poa_irradiance`
+        gets called using the `SolarField` instance as argument.
         
     ground_albedo : float, optional
-        Albedo of the ground, i.e., irradiance fraction reflected by it.
-        The fraction is expressed as a decimal value in the range 0 - 1.
-        If not provided, this parameter will be automatically set by a
-        `MeteoProfile` instance when the method `MeteoProfile.compute_poa_irradiance` is called.
+        Albedo of the ground, i.e.,
+        irradiance fraction reflected by it.
+        The fraction is expressed as
+        a decimal value in the range 0 - 1.
+        If not provided, this parameter
+        will be automatically set by a
+        `MeteoProfile` instance when the
+        method `MeteoProfile.compute_poa_irradiance` is called.
         
     colls_in_series : int
-        Number of collectors arranged in series. In a group of collectors arranged in series,
-        the heat transfer fluid passes from one collector to another one,
-        entering each one of them with the temperature it left the previous one with.
-        If provided, this value must be a divisor of `total_colls`.
-        If not provided, it defaults to `1` (i.e., collectors are not arranged in series).
+        Number of collectors arranged
+        in series. In a group of collectors arranged in series,
+        the heat transfer fluid passes
+        from one collector to another one,
+        entering each one of them with
+        the temperature it left the previous one with.
+        If provided, this value
+        must be a divisor of `total_colls`.
+        If not provided, it defaults to
+        `1` (i.e., collectors are not arranged in series).
     
     tube_direction : str, optional
-        This parameter only makes a difference for collectors that have biaxial IAM
-        (Incidence Angle Modifier) functions, which in most cases are evacuated tube collectors.
-        This parameter can have the values `"vertical"`, `"tilted"`, or `"horizontal"`.
-        In the two former cases (both are interpreted exactly the same way),
+        This parameter only makes a
+        difference for collectors that have biaxial IAM
+        (Incidence Angle Modifier) functions,
+        which in most cases are evacuated tube collectors.
+        This parameter can have the
+        values `"vertical"`, `"tilted"`, or `"horizontal"`.
+        In the two former cases
+        (both are interpreted exactly the same way),
         the tubes point towards the ground
-        (not perpendicularly; the angle depends on the tilt of the collector),
-        whereas in the latter case, the tubes are parallel to the ground.
+        (not perpendicularly;
+        the angle depends on the tilt of the collector),
+        whereas in the latter case,
+        the tubes are parallel to the ground.
     
     non_shadeable_colls : int, optional
-        Number of collectors that are not subject to self-shading.
-        It must be a multiple of `colls_in_series` (if that parameter is provided).
-        If not provided, it is assumed that roughly 1/3 of the collectors are on the
+        Number of collectors that
+        are not subject to self-shading.
+        It must be a multiple of
+        `colls_in_series` (if that parameter is provided).
+        If not provided, it is assumed
+        that roughly 1/3 of the collectors are on the
         first row (i.e., they are not subject to self-shading).
     
     ground_fraction_covered : float, optional
-        Ratio between the tilted side of the solar collectors and the spacing between collector rows.
-        This parameter is relevant for modeling of self-shading. This value can be computed internally if
-        the attributes `length` and `width` of the object `collector` have been correctly defined,
-        and if the parameters `coll_disposition` and `row_spacing` of this class are provided.
+        Ratio between the tilted side of
+        the solar collectors and the
+        spacing between collector rows.
+        This parameter is relevant for
+        modeling of self-shading. This
+        value can be computed internally if
+        the attributes `length` and `width`
+        of the object `collector` have
+        been correctly defined,
+        and if the parameters `coll_disposition`
+        and `row_spacing` of this class are provided.
     
     row_spacing : float, optional
-        Distance between collector rows (m). Ignored if `ground_fraction_covered` is provided.
+        Distance between collector rows
+        (m). Ignored if `ground_fraction_covered` is provided.
         
     coll_disposition : str, optional
-        String identifying whether the tilted side of the collector is the short
-        side or the long side. The former case can be identified with the strings
-        `"horizontal"` and `"landscape"`. The latter case can be identified
-        with the strings `"vertical"` and `"portrait"`. This parameter is ignored if 
+        String identifying whether
+        the tilted side of the collector is the short
+        side or the long side. The
+        former case can be identified with the strings
+        `"horizontal"` and `"landscape"`.
+        The latter case can be identified
+        with the strings `"vertical"`
+        and `"portrait"`. This parameter is ignored if 
         `ground_fraction_covered` is specified.
         
     clear_horizon : bool
-        Boolean value defining whether the collectors that are
-        not subject to self-shading receive diffuse irradiance from the horizon.
+        Boolean value defining
+        whether the collectors that are
+        not subject to self-shading
+        receive diffuse irradiance from the horizon.
     
     release_vapor : bool, optional
-        If this parameter is set to `True`, the vapor produced when the saturation
-        temperature of the heat transfer fluid is achieved will be released and
-        replaced with water from the distribution network. This mode is only available
-        when water is used as heat transfer fluid. This parameter defaults to `True`.
+        If this parameter is set to
+        `True`, the vapor produced
+        when the saturation
+        temperature of the heat transfer
+        fluid is achieved will be released and
+        replaced with water from the
+        distribution network. This
+        mode is only available
+        when water is used as heat
+        transfer fluid. This parameter defaults to `True`.
     
     vapor_tolerance : float, optional
-        Only relevant if `release_vapor` is set to `True`. This argument defines
-        the relative difference allowed between the vapor flowrate being released
-        and the water flowrate being introduced from the distribution network to
-        replace it. Allowed range: `1e-8` to `1e-1`. If not provided, it defaults to `1e-3`.
+        Only relevant if `release_vapor`
+        is set to `True`. This argument defines
+        the relative difference allowed
+        between the vapor flowrate being released
+        and the water flowrate being
+        introduced from the distribution network to
+        replace it. Allowed range:
+        `1e-8` to `1e-1`. If not
+        provided, it defaults to `1e-3`.
     
     max_iterations : int, optional
-        Maximum number of iterations allowed when computing the vapor
-        being released due to boiling of the heat transfer fluid.
+        Maximum number of iterations
+        allowed when computing the vapor
+        being released due to
+        boiling of the heat transfer fluid.
         If not provided, it defaults to `30`.
     
     Attributes
@@ -768,17 +947,21 @@ class SolarField( Device ):
         Tilt of the collectors with respect to the ground (degree, °).
     
     coll_azimuth : float
-        Azimuthal angle of the collectors. Degrees east of north. See the
-        :doc:`documentation on azimuthal angles </devices/solar/azimuthal_angle>`
+        Azimuthal angle of the collectors.
+        Degrees east of north. See the
+        :doc:`documentation on azimuthal
+        angles </devices/solar/azimuthal_angle>`
         for more information on how the value is defined.
     
     coll_disposition : str
         One of the following strings: 'HORIZONTAL', 'LANDSCAPE',
-        'VERTICAL', 'PORTRAIT'. See the argument with the same name in the class' documentation.
+        'VERTICAL', 'PORTRAIT'. See the argument
+        with the same name in the class' documentation.
     
     tube_direction : str
         One of the following strings: 'HORIZONTAL', 'VERTICAL',
-        'TILTED'. See the argument with the same name in the class' documentation.
+        'TILTED'. See the argument with
+        the same name in the class' documentation.
     
     ground_fraction_covered : float
         Ratio between the row spacing of the solar field and the
@@ -786,53 +969,81 @@ class SolarField( Device ):
         It is used by the self-shading modeling algorithm.
         
     rated_flowrate : float
-        Nominal flowrate of the solar field. It is computed from the flowrate used
-        to test the collectors, and the total number of collectors.
+        Nominal flowrate of the solar field.
+        It is computed from the flowrate used
+        to test the collectors, and
+        the total number of collectors.
     
     convergence : bool
-        Boolean value stating whether convergence was achieved the last time the method
-        `SolarField.compute_outputs` was called. The concept of "convergence"
-        refers to whether the inputs of the SolarField instance are similar enough
-        in consecutive iterations of a time step, so that no further computation is needed.
+        Boolean value stating whether
+        convergence was achieved the last time the method
+        `SolarField.compute_outputs` was
+        called. The concept of "convergence"
+        refers to whether the inputs of the
+        SolarField instance are similar enough
+        in consecutive iterations of a time
+        step, so that no further computation is needed.
     
     useful_power : float
-        Useful power transferred to the heat transfer fluid (W). The word
-        'useful' is used to differentiate this value from the power used to
-        generate undesired vapor that is then released. This attribute gets
-        updated every time the method `SolarField.compute_outputs` is called.
+        Useful power transferred to the
+        heat transfer fluid (W). The word
+        'useful' is used to differentiate
+        this value from the power used to
+        generate undesired vapor that
+        is then released. This attribute gets
+        updated every time the method
+        `SolarField.compute_outputs` is called.
     
     wasted_power : float
-        Thermal power used to generate undesired vapor that is then released (W).
-        This attribute gets updated every time the method `SolarField.compute_outputs` is called.
+        Thermal power used to generate
+        undesired vapor that is then released (W).
+        This attribute gets updated every
+        time the method `SolarField.compute_outputs` is called.
     
     vapor_flowrate : float
-        Undesired vapor being released from the solar field (kg/s). This attribute
-        gets updated every time the method `SolarField.compute_outputs` is called.
+        Undesired vapor being released
+        from the solar field (kg/s). This attribute
+        gets updated every time the
+        method `SolarField.compute_outputs` is called.
     
     efficiency : float
-        Ratio between the useful power and the total available energy,
-        which is computed as the irradiance on the collectors' plane,
-        multiplied by the solar field's total area. This attribute
-        gets updated every time the method `SolarField.compute_outputs` is called.
+        Ratio between the useful
+        power and the total available energy,
+        which is computed as the
+        irradiance on the collectors' plane,
+        multiplied by the solar
+        field's total area. This attribute
+        gets updated every time
+        the method `SolarField.compute_outputs` is called.
     
     iterations : int
-        Number of iterations carried out the last time the method
-        `SolarField.compute_outputs` was called. An iteration process is only
-        necessary when undesired vapor is being produced and
+        Number of iterations
+        carried out the last time the method
+        `SolarField.compute_outputs`
+        was called. An iteration process is only
+        necessary when undesired
+        vapor is being produced and
         released due to overheating of the collectors.
     
     vapor_release_convergence : bool
-        Boolean value stating whether convergence for the vapor release modeling
-        was achieved the last time the method `SolarField.compute_outputs` was called.
-        If no vapor is released, this value is set to True.
+        Boolean value stating whether
+        convergence for the vapor release modeling
+        was achieved the last time
+        the method `SolarField.compute_outputs` was called.
+        If no vapor is released,
+        this value is set to True.
         
     Methods
     -------
     compute_outputs
-        Method to compute the outputs of the `SolarField` instance.
+        Method to compute the
+        outputs of the `SolarField` instance.
         
-        The following attributes of the `SolarField` instance are updated when this method
-        is called (unless convergence is achieved; in that case only that attribute is updated):
+        The following attributes of the
+        `SolarField` instance are updated when this method
+        is called (unless convergence
+        is achieved; in that case
+        only that attribute is updated):
             
             - convergence
             - outlet (state and flowrate)
@@ -998,7 +1209,11 @@ class SolarField( Device ):
     
     @property
     def collector(self):
-        "Instance of the class sercpy.solar.Collector. It models the individual collectors used to build the solar field."
+        """
+        Instance of the class sercpy.solar.Collector.
+        It models the individual collectors
+        used to build the solar field.
+        """
         return self._collector
     
     @property
@@ -1008,49 +1223,83 @@ class SolarField( Device ):
     
     @property
     def collection_area(self):
-        "Area of each individual collector multiplied by the total number of collectors."
+        """
+        Area of each individual collector
+        multiplied by the total number of collectors.
+        """
         if not hasattr( self, "_collection_area" ):
             self._collection_area = self._total_colls*self._collector.area
         return self._collection_area
     
     @property
     def useful_power(self):
-        "Useful power transferred to the heat transfer fluid (W). The word 'useful' is used to differentiate this value from the power used to generate undesired vapor that is then released. This attribute gets updated every time the method 'SolarField.compute_outputs' is called."
+        """
+        Useful power transferred to the heat transfer
+        fluid (W). The word 'useful' is used to differentiate
+        this value from the power used to generate undesired
+        vapor that is then released. This attribute
+        gets updated every time the method
+        'SolarField.compute_outputs' is called.
+        """
         if not hasattr( self, "_useful_power" ):
             raise AttributeError("SolarField: Attribute 'useful_power' has not been computed yet. This attribute gets updated when the method 'SolarField.compute_outputs' is called.")
         return self._useful_power
     
     @property
     def wasted_power(self):
-        "Thermal power used to generate undesired vapor that is then released (W). This attribute gets updated every time the method 'SolarField.compute_outputs' is called."
+        """
+        Thermal power used to generate undesired vapor that
+        is then released (W). This attribute gets updated
+        every time the method 'SolarField.compute_outputs' is called.
+        """
         if not hasattr( self, "_wasted_power" ):
             raise AttributeError("SolarField: Attribute 'wasted_power' has not been computed yet. This attribute gets updated when the method 'SolarField.compute_outputs' is called.")
         return self._wasted_power
     
     @property
     def vapor_flowrate(self):
-        "Undesired vapor being released from the solar field (kg/s). This attribute gets updated every time the method 'SolarField.compute_outputs' is called."
+        """
+        Undesired vapor being released from the solar field (kg/s).
+        This attribute gets updated every time the
+        method 'SolarField.compute_outputs' is called.
+        """
         if not hasattr( self, "_vapor_flowrate" ):
             raise AttributeError("SolarField: Attribute 'vapor_flowrate' has not been computed yet. This attribute gets updated when the method 'SolarField.compute_outputs' is called.")
         return self._vapor_flowrate
     
     @property
     def efficiency(self):
-        "Ratio between the useful power and the total available energy, which is computed as the irradiance on the collectors' plane, multiplied by the solar field's total area."
+        """
+        Ratio between the useful power and the total
+        available energy, which is computed as the
+        irradiance on the collectors' plane,
+        multiplied by the solar field's total area.
+        """
         if not hasattr( self, "_efficiency" ):
             raise AttributeError("SolarField: Attribute 'efficiency' has not been computed yet. This attribute gets updated when the method 'SolarField.compute_outputs' is called.")
         return self._efficiency
     
     @property
     def iterations(self):
-        "Number of iterations carried out the last time the method SolarField.compute_outputs was called. An iteration process is only necessary when undesired vapor is being produced and released due to overheating of the collectors."
+        """
+        Number of iterations carried out the last time
+        the method SolarField.compute_outputs was called.
+        An iteration process is only necessary when
+        undesired vapor is being produced and released
+        due to overheating of the collectors.
+        """
         if not hasattr( self, "_iterations" ):
             raise AttributeError("SolarField: Attribute 'iterations' has not been computed yet. This attribute gets updated when the method 'SolarField.compute_outputs' is called.")
         return self._iterations
     
     @property
     def vapor_release_convergence(self):
-        "Boolean value stating whether convergence for the vapor release modeling was achieved the last time the method SolarField.compute_outputs was called. If no vapor is released, this value will be True."
+        """
+        Boolean value stating whether convergence for
+        the vapor release modeling was achieved
+        the last time the method SolarField.compute_outputs
+        was called. If no vapor is released, this value will be True.
+        """
         if not hasattr( self, "_vapor_release_convergence" ):
             raise AttributeError("SolarField: Attribute 'vapor_release_convergence' has not been computed yet. This attribute gets updated when the method 'SolarField.compute_outputs' is called.")
         return self._vapor_release_convergence
@@ -1077,26 +1326,40 @@ class SolarField( Device ):
     
     @property
     def ground_albedo(self):
-        "Irradiance fraction reflected by the ground in front of the solar field."
+        """
+        Irradiance fraction reflected by
+        the ground in front of the solar field.
+        """
         if self._ground_albedo is None:
             raise AttributeError("SolarField: Attribute 'ground_albedo' has not been defined yet. This attribute can be defined automatically with the method 'MeteoProfile.compute_poa_irradiance' using this SolarField instance as argument.")
         return self._ground_albedo
     
     @property
     def coll_disposition(self):
-        "One of the following strings: 'HORIZONTAL', 'LANDSCAPE', 'VERTICAL', 'PORTRAIT'. See the argument with the same name in the class' documentation."
+        """
+        One of the following strings: 'HORIZONTAL',
+        'LANDSCAPE', 'VERTICAL', 'PORTRAIT'. See the
+        argument with the same name in the class' documentation.
+        """
         if self._coll_disposition is None:
             raise AttributeError("SolarField: 'coll_disposition' has not been specified.")
         return self._coll_disposition
     
     @property
     def tube_direction(self):
-        "One of the following strings: 'HORIZONTAL', 'VERTICAL', 'TILTED'. See the argument with the same name in the class' documentation."
+        """
+        One of the following strings: 'HORIZONTAL', 'VERTICAL', 'TILTED'.
+        See the argument with the same name in the class' documentation.
+        """
         return self._tube_direction
     
     @property
     def ground_fraction_covered(self):
-        "Ratio between the row spacing of the solar field and the length of the collectors' tilted size. It is used by the self-shading modeling algorithm."
+        """
+        Ratio between the row spacing of the solar field and
+        the length of the collectors' tilted size.
+        It is used by the self-shading modeling algorithm.
+        """
         return self._ground_fraction_covered
     
     @property
@@ -1139,15 +1402,18 @@ class SolarField( Device ):
         Parameters
         ----------
         coll_tilt : float
-            Collector tilt with respect to the ground (degrees, °). Valid range: `0` - `90`
+            Collector tilt with respect to the
+            ground (degrees, °). Valid range: `0` - `90`
         
         coll_azimuth : float
             Collector azimuth. Degrees east of north. See the
-            :doc:`documentation on azimuthal angles </devices/solar/azimuthal_angle>`
+            :doc:`documentation on azimuthal
+            angles </devices/solar/azimuthal_angle>`
             for more information on how the value is defined.
         
         ground_albedo : float
-            Gorund albedo, i.e., the fraction of the irradiance received that is
+            Gorund albedo, i.e., the fraction
+            of the irradiance received that is
             reflected by the ground. Valid range: 0 - 1.
 
         Returns
@@ -1182,19 +1448,24 @@ class SolarField( Device ):
         
         This attribute converts vectors from one reference system to another.
         
-        In particular, it converts vectors from a cartesian system whose axes
+        In particular, it converts
+        vectors from a cartesian system whose axes
         are parallel to the north-south,
-        east-west, and vertical directions, to a cartesian system
-        whose axes are parallel to the collector sides
+        east-west, and vertical
+        directions, to a cartesian system
+        whose axes are parallel
+        to the collector sides
         and normal to the collector plane.
         
-        This matrix is then used to convert the solar position to a system based on the collector.
+        This matrix is then used to convert
+        the solar position to a system based on the collector.
         The result is then used to determine the incidence angles.
         
         Raises
         ------
         AttributeError
-            If not all attributes necessary to compute the matrix have been defined.
+            If not all attributes necessary
+            to compute the matrix have been defined.
         
         Returns
         -------
@@ -1215,9 +1486,11 @@ class SolarField( Device ):
     
     def compute_poa_irradiance( self, GHI, DNI, DHI, apparent_solar_zenith, solar_azimuth, ground_albedo = None, doy = None, dni_extra = None, diffuse_irradiance_model = None  ):
         """
-        Compute the irradiance on the plane of the collectors and the IAM correction factor.
+        Compute the irradiance on the
+        plane of the collectors and the IAM correction factor.
         
-        The method can compute the results for single numeric values and for data arrays.
+        The method can compute the results
+        for single numeric values and for data arrays.
         
         Both irradiance and IAM are computed for the collector
         rows that are subject to self-shading, and the ones that are not.
@@ -1225,8 +1498,10 @@ class SolarField( Device ):
         the self-shading algorithm to work, it is assumed
         that all collector rows are not subject to self-shading.
         
-        **The first four arguments (`GHI` to `solar_azimuth`) are not
-        optional and must have the same length, in the case that they are arrays of data.**
+        **The first four arguments
+        (`GHI` to `solar_azimuth`) are not
+        optional and must have the same
+        length, in the case that they are arrays of data.**
         
         Parameters
         ----------
@@ -1246,22 +1521,34 @@ class SolarField( Device ):
             Azimuthal angle of the solar position (degree, °).
         
         ground_albedo : float or array-like, optional
-            Albedo of the ground in front of the solar collector field.
-            Unlike the previous arguments, `ground_albedo` can be a single numeric
-            value despite the first four argument being data arrays. It can also
-            be an array with the same length as the other arrays.
-            If not provided, this argument defaults to the attrbiute
-            `ground_albedo` of the `SolarField` instance.
-            If this attribute has not been defined, it defaults to `0.2`.
+            Albedo of the ground in front
+            of the solar collector field.
+            Unlike the previous arguments,
+            `ground_albedo` can be a single numeric
+            value despite the first four
+            argument being data arrays. It can also
+            be an array with the same
+            length as the other arrays.
+            If not provided, this
+            argument defaults to the attrbiute
+            `ground_albedo` of the
+            `SolarField` instance.
+            If this attribute has not
+            been defined, it defaults to `0.2`.
         
         doy : int or array-like, optional
-            Integer value identifying the day of the year. If provided, it must
-            have the same length as the irradiance and solar position data. The default is None.
+            Integer value identifying
+            the day of the year. If provided, it must
+            have the same length as the
+            irradiance and solar position data. The default is None.
         
         dni_extra : float or array-like, optional
-            Extraterrestrial normal irradiance. It can be a single numeric
-            value or an array with the same length as the irradiance and
-            solar position data. If not provided, it defaults to 1366.1.
+            Extraterrestrial normal
+            irradiance. It can be a single numeric
+            value or an array with the
+            same length as the irradiance and
+            solar position data.
+            If not provided, it defaults to 1366.1.
         
         diffuse_irradiance_model : str, optional
             Model used for computing the diffuse irradiance. Valid
@@ -1270,13 +1557,20 @@ class SolarField( Device ):
         Returns
         -------
         irradiance_first_row : float or np.array
-            Irradiance on the collector rows that are not subject to self-shading.
+            Irradiance on the collector rows
+            that are not subject to self-shading.
+        
         IAM_first_row : float or np.array
-            IAM correction factor for the collector rows that are not subject to self-shading.
+            IAM correction factor for the
+            collector rows that are not subject to self-shading.
+        
         irradiance_shadeable_rows : float or np.array
-            Irradiance on the collector rows that are subject to self-shading.
+            Irradiance on the collector
+            rows that are subject to self-shading.
+        
         IAM_shadeable_rows : float or np.array
-            IAM correction factor for the collector rows that are subject to self-shading.
+            IAM correction factor for the
+            collector rows that are subject to self-shading.
 
         """
         if not hasattr(self, "_coll_tilt"):
@@ -1458,16 +1752,25 @@ class SolarField( Device ):
         
     def _compute_shadeable_rows_visible_sky_dome_fraction( self ):
         """
-        Private method that computes an attribute of the object called '_visible_sky_dome_fraction_shadeable_rows'.
+        Private method that computes an attribute
+        of the object called '_visible_sky_dome_fraction_shadeable_rows'.
         
-        This attribute corresponds to the fraction of a complete, half-spherical sky dome that is actually visible from a collector that has another collector in front of it, blocking a part of the sky.
+        This attribute corresponds to the fraction
+        of a complete, half-spherical sky dome
+        that is actually visible from a collector
+        that has another collector in front
+        of it, blocking a part of the sky.
         
-        Since the visible fraction of the sky dome varies along the tilted direction of the collector, the value returned by this function is an average value.
+        Since the visible fraction of the sky dome
+        varies along the tilted direction of the
+        collector, the value returned by this
+        function is an average value.
         
         Returns
         -------
         float
-            Visible sky dome fraction for a collector subject to self-shading.
+            Visible sky dome fraction for
+            a collector subject to self-shading.
         
         """
         
@@ -1484,7 +1787,10 @@ class SolarField( Device ):
             
         def visible_sky_fraction( x ):
             """
-            Local function that computes the portion of the sky dome that is visible from a certain position of the solar collector, considering that another row is covering part of the sky.
+            Local function that computes the portion of the
+            sky dome that is visible from a certain position
+            of the solar collector, considering
+            that another row is covering part of the sky.
             
             x = 0 corresponds to the upper part of the collector.
             
@@ -1498,7 +1804,8 @@ class SolarField( Device ):
             Returns
             -------
             float
-                Portion of the sky dome that is visible from the position of the collector defined by x.
+                Portion of the sky dome that is visible
+                from the position of the collector defined by x.
 
             """
             delta = np.arctan( x*self._ground_fraction_covered*np.sin( coll_tilt )/( 1 - x*self._ground_fraction_covered*np.cos( coll_tilt ) ) )
@@ -1512,28 +1819,49 @@ class SolarField( Device ):
         
     def compute_incidence_angles( self, solar_zenith, solar_azimuth ):
         """
-        Method to compute the angles of incidence of direct irradiance from the solar position.
+        Method to compute the angles of
+        incidence of direct irradiance from the solar position.
         
-        The orientation of the solar field (coll_tilt, coll_azimuth) must be already defined.
+        The orientation of the solar
+        field (coll_tilt, coll_azimuth)
+        must be already defined.
         
         The values returned by this method are:
             
-            - aoi: Angle of indicence with respect to a vector normal to the collector's plane.
-            - longi: Longitudinal angle. It corresponds to the projection of aoi onto a plane that is normal to the collector's horizontal (i.e. non-tilted) sides.
-            - trans: Transversal angle. It corresponds to the projection of aoi onto a plane that is normal to the collector's tilted sides.
+            - aoi: Angle of indicence with respect
+              to a vector normal to the collector's plane.
+            - longi: Longitudinal angle. It corresponds to
+              the projection of aoi onto a plane that is normal
+              to the collector's horizontal (i.e. non-tilted) sides.
+            - trans: Transversal angle. It corresponds to the
+              projection of aoi onto a plane that is
+              normal to the collector's tilted sides.
         
-        A subtlety needs to be clarified: The names 'longi' and 'trans' may suggest a relationship to the angles that are used to compute the IAM correction factor for tubular collectors.
-        This is true, and it is the origin of the names that were given to these results.
-        **Nevertheless, the names of the results returned by this method only match the transversal and longitudinal angles relative to a tubular collector when the tubes are tilted in the same direction as the collector.**
-        When the tubes of the collector are horizontal, the values returned by this method must be swapped when used to call the method `SolarCollector.compute_IAM` factor.
-        This is done internally by this class if the parameter `tube_direction` is set to `"horizontal"`.
+        A subtlety needs to be clarified: The names
+        'longi' and 'trans' may suggest a relationship
+        to the angles that are used to compute
+        the IAM correction factor for tubular collectors.
+        This is true, and it is the origin of the
+        names that were given to these results.
+        **Nevertheless, the names of the results returned
+        by this method only match the transversal and
+        longitudinal angles relative to a tubular collector
+        when the tubes are tilted in the same direction as the collector.**
+        When the tubes of the collector are horizontal,
+        the values returned by this method must be swapped
+        when used to call the method `SolarCollector.compute_IAM` factor.
+        This is done internally by this class if the
+        parameter `tube_direction` is set to `"horizontal"`.
         
         Parameters
         ----------
         solar_zenith : float or array-like
-            Zenithal angle of the solar position (degree, °). Valid range: `0 <= solar_zenith <= 180`.
+            Zenithal angle of the solar position
+            (degree, °). Valid range: `0 <= solar_zenith <= 180`.
+        
         solar_azimuth : float or array-like
-            Azimuthal angle of the solar position (degree, °). Valid range: `0 <= solar_azimuth < 360`.
+            Azimuthal angle of the solar position
+            (degree, °). Valid range: `0 <= solar_azimuth < 360`.
         
         Raises
         ------
@@ -1548,10 +1876,14 @@ class SolarField( Device ):
         -------
         aoi : float or np.array
             Angle of incidence (degree, °). See description of the method.
+        
         longi : float or np.array
-            Longitudinal angle of incidence (degree, °). See description of the method.
+            Longitudinal angle of incidence (degree, °).
+            See description of the method.
+        
         trans : floar or np.array
-            Transversal angle of incidence (degree, °). See description of the method.
+            Transversal angle of incidence (degree, °).
+            See description of the method.
         
         """
         
@@ -1632,9 +1964,13 @@ class SolarField( Device ):
     @staticmethod
     def _validate_argument( argument_name, value ):
         """
-        Private method to confirm that a certain argument provided by the user matches the expected type and other restrictions such as range, in the case of numeric values.
+        Private method to confirm that a certain
+        argument provided by the user matches the
+        expected type and other restrictions such
+        as range, in the case of numeric values.
         
-        In some cases, this method modifies the argument so that it matches the expected format.
+        In some cases, this method modifies the
+        argument so that it matches the expected format.
         
         Parameters
         ----------
@@ -1646,12 +1982,14 @@ class SolarField( Device ):
         Raises
         ------
         ValueError
-            Any discrepancy between the expected value and the value provided.
+            Any discrepancy between the expected
+            value and the value provided.
         
         Returns
         -------
         value : any
-            Processed value. In most cases, the value returned is the same as the input.
+            Processed value. In most cases, the
+            value returned is the same as the input.
         
         """
         
@@ -1782,16 +2120,30 @@ class SolarField( Device ):
     
     def _compute_diffuse_IAM( self ):
         """
-        Private method that computes an attribute of the object called '_diffuse_IAM'.
+        Private method that computes an
+        attribute of the object called '_diffuse_IAM'.
         
-        This attribute is a dictionary that stores the IAM correction value associated to each diffuse irradiance component.
+        This attribute is a dictionary that stores the
+        IAM correction value associated to each diffuse irradiance component.
         
         The dictionary has the following components:
             
-            - 'isotropic_first_row': Correction factor for the collectors that are not subject to self-shading, associated to isotropic diffuse irradiance.
-            - 'isotropic_shadeable_rows': Correction factor for the collectors that are subject to self-shading, associated to isotropic diffuse irradiance. This component is only computed is the attribute 'ground_fraction_covered' has been provided at initialization, either directly or through the arguments 'row_spacing' and 'coll_disposition'.
-            - 'ground': Correction factor associated to ground-reflected irradiance. It only applies to the non-shadeable collectors.
-            - 'horizon': Correction factor associated to horizon diffuse irradiance. It only applies to the non-shadeable collectors.
+            - 'isotropic_first_row': Correction factor for the
+              collectors that are not subject to self-shading,
+              associated to isotropic diffuse irradiance.
+            - 'isotropic_shadeable_rows': Correction factor for the
+              collectors that are subject to self-shading,
+              associated to isotropic diffuse irradiance.
+              This component is only computed is the attribute
+              'ground_fraction_covered' has been provided at
+              initialization, either directly or through
+              the arguments 'row_spacing' and 'coll_disposition'.
+            - 'ground': Correction factor associated to
+              ground-reflected irradiance. It only
+              applies to the non-shadeable collectors.
+            - 'horizon': Correction factor associated to
+              horizon diffuse irradiance. It only
+              applies to the non-shadeable collectors.
         
         Raises
         ------
@@ -1906,7 +2258,9 @@ class SolarField( Device ):
             
     def _compute_row( self, flowrate_in, state_in, Tmains, irradiance, IAM_factor, Tamb, flowrate_correction_factor ):
         """
-        Function that computes the power of a collector row and returns the state of the fluid leaving it.
+        Function that computes the power of a
+        collector row and returns the
+        state of the fluid leaving it.
         
         Parameters
         ----------
@@ -1917,19 +2271,25 @@ class SolarField( Device ):
             State of the fluid as it enters the collector row.
         
         Tmains : float
-            Mains water temperature (°C). This parameter is only used is water boiling and replacement from the distribution network is simulated by the solar field model.
+            Mains water temperature (°C). This parameter
+            is only used is water boiling and replacement
+            from the distribution network is simulated
+            by the solar field model.
         
         irradiance : float
             Solar irradiance on the collectors' plane (W/m2).
         
         IAM_factor : float
-            Dimensionless quantity defining the correction factor associated to IAM (Incidence Angle Modifier).
+            Dimensionless quantity defining the
+            correction factor associated to IAM
+            (Incidence Angle Modifier).
             
         Tamb : float
             Ambient temperature (°C).
             
         flowrate_correction_factor : float
-            Dimensionless quantity defining the correction factor associated to the flowrate.
+            Dimensionless quantity defining the
+            correction factor associated to the flowrate.
         
         Returns
         -------
@@ -1937,16 +2297,24 @@ class SolarField( Device ):
             State of the fluid leaving the collector row.
             
         Q_wasted : float
-            Power being used to evaporate the water that is entering the collector row from the distribution network (W). Only larger than zero if boiling occurs.
+            Power being used to evaporate the water that
+            is entering the collector row from the distribution
+            network (W). Only larger than zero if boiling occurs.
             
         vapor_flowrate : float
-            Mass flowrate of vapor being released due to overheating (kg/s). Except for tolerance-associated errors, it is the same as the flow that enters the collector row from the distribution network.
+            Mass flowrate of vapor being released due to
+            overheating (kg/s). Except for tolerance-associated
+            errors, it is the same as the flow that enters
+            the collector row from the distribution network.
         
         it : int
             Number of iterations carried out.
         
         convergence : bool
-            Whether convergence between the flowrate entering the collector row from the distribution network and the vapor flowrate being released due to overheating was achieved.
+            Whether convergence between the flowrate entering the
+            collector row from the distribution network and the
+            vapor flowrate being released due to
+            overheating was achieved.
         
         """
         fluid = state_in.fluid
@@ -2003,11 +2371,15 @@ class SolarField( Device ):
         
     def set_connections( self, *, inlet ):
         """
-        Method to specify the device to which the solar field's flow inlet is connected.
+        Method to specify the device to
+        which the solar field's flow inlet is connected.
         
-        The single argument of this method has to be an instance of :ref:`sercpy.devices.Outlet <class_outlet>`, which is expected to belong to another device of the thermal system.
+        The single argument of this method has to
+        be an instance of :ref:`sercpy.devices.Outlet <class_outlet>`,
+        which is expected to belong to another device of the thermal system.
         
-        The inlet can be re-defined as many times as needed by using this method.
+        The inlet can be re-defined as
+        many times as needed by using this method.
         
         Parameters
         ----------
@@ -2031,7 +2403,10 @@ class SolarField( Device ):
         """
         Method to compute the outputs of the solar field.
         
-        The following attributes of the `SolarField` instance are updated when this method is called (unless convergence is achieved; in that case only that attribute is updated):
+        The following attributes of the `SolarField`
+        instance are updated when this method is called
+        (unless convergence is achieved;
+         in that case only that attribute is updated):
             
             - convergence
             - outlet (state and flowrate)
@@ -2042,19 +2417,26 @@ class SolarField( Device ):
             - iterations
             - vapor_release_convergence
         
-        **The first two parameters are meant to be used in the context of a simulation.
-        All the other parameters are keyword-only and are meant for users to obtain results outside of simulations.**
+        **The first two parameters are meant
+        to be used in the context of a simulation.
+        All the other parameters are keyword-only
+        and are meant for users to obtain
+        results outside of simulations.**
         
         Parameters
         ----------
         operating_conditions : dict
-            Dictionary returned by an :doc:`OperatingConditions </operating_conditions/operating_conditions>` instance when its method `get_conditions` is called.
+            Dictionary returned by an :doc:`OperatingConditions
+            </operating_conditions/operating_conditions>`
+            instance when its method `get_conditions`
+            is called.
         
         iteration_number : int
             Number of the iteration.
         
         state_in : :doc:`FluidState </fluids/fluidstate_class>`
-            Object defining the thermodynamic state of the fluid as it enters the solar field.
+            Object defining the thermodynamic
+            state of the fluid as it enters the solar field.
         
         flowrate : float
             Mass flowrate entering the solar field (kg/s).
@@ -2078,8 +2460,11 @@ class SolarField( Device ):
             Temperature of the environment surrounding the collector (°C).
         
         Tmains : float
-            Mains water temperature. Not needed if: (1) the argument `release_vapor` has been set to `False` at initialization,
-            or (2) boiling is not supported for the fluid that is entering the collector.
+            Mains water temperature. Not needed if:
+            **(1)** the argument `release_vapor` has
+            been set to `False` at initialization,
+            or **(2)** boiling is not supported
+            for the fluid that is entering the collector.
         
         doy : int
             Integer defining the day of the year (1 to 365).
@@ -2216,14 +2601,18 @@ class SolarField( Device ):
     
 def example_solar_field( field_gross_area, latitude = None, ):
     """
-    Function that takes one of two arguments and returns a generic instance of the class `SolarField`.
+    Function that takes one of two
+    arguments and returns a generic
+    instance of the class `SolarField`.
     
     Parameters
     ----------
     field_gross_area : float
         Desired area for the solar field. Minimum value: 10.
     latitude : float, optional
-        If provided, the orientation of the solar collector (tilt and azimuth) is set based on this value. The default is None.
+        If provided, the orientation of the solar
+        collector (tilt and azimuth) is
+        set based on this value. The default is None.
 
     Returns
     -------

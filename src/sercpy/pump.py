@@ -87,20 +87,23 @@ class Pump( Device ):
         Minimum flowrate of the pump. It is the same as the value introduced
         by the user at initialization, expressed in SI units.
     
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
     convergence : bool
-        Boolean value stating whether convergence was achieved the last time the
-        method Pump.compute_outputs was called. For all devices, convergence depends on
-        whether the inputs of are similar
-        enough in consecutive iterations of a simulation time step,
-        so that no further computation is needed. In the case of the pump, it also
-        depends on whether the flowrate it is imposing coincides with the flowrate
+        Boolean value stating whether
+        convergence was achieved the last time the
+        method `Pump.compute_outputs` was
+        called. In addition to input convergence, for pumps
+        convergence also depends on
+        whether the flowrate it
+        is imposing coincides with the flowrate
         it is receiving.
     
     power : float
         Power used by the pump (W).
         This attribute gets updated every time the
         method 'Pump.compute_outputs' is called.
-        
+    
     Methods
     -------
     compute_outputs

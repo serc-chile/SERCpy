@@ -179,39 +179,50 @@ class Device:
     
     Attributes
     ----------
-    convergence : bool
-        This boolean value should become
-        `True` when the device-type object
-        is in the right conditions to stop
-        the iterations for the current time step.
-        For most devices, this implies that the input
-        values used to compute the outputs were
-        similar enough in consecutive iterations
-        (see the methods
-        :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
-        and
-        :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`).
-        Some devices, however, such as :doc:`pumps </devices/pump/pump>`
-        and :doc:`controllers </devices/controller/controller>`,
-        require additional conditions to be satisfied.
-    
     outlet : :ref:`class_outlet`
-        The base `Device` class has an outlet by default, which can be used to
-        store the device's outputs and pass them to other devices. More outlets
+        The base `Device` class has
+        an outlet by default, which can be used to
+        store the device's outputs
+        and pass them to other devices. More outlets
         can be assigned in inherited classes,
-        and all of them must have names that begin with 'outlet'.
+        and all of them must
+        have names that begin with 'outlet'.
     
     inlet_1, inlet_2, ... : :ref:`class_outlet`
-        Outlets of other devices from which the `Device` instance
-        extracts its inputs. These attributes must be assigned through the
-        method :doc:`Device.set_connections </devices/device_methods/set_connections>`.
+        Outlets of other devices
+        from which the `Device` instance
+        extracts its inputs. These
+        attributes must be assigned through the
+        method :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`.
     
     controller : :doc:`Controller </devices/controller/controller>`
         :doc:`Controller </devices/controller/controller>` instance
         that controls the device's operation.
         Not all devices must have a controller.
         This attribute must be assigned through the
-        method :doc:`Device.set_connections </devices/device_methods/set_connections>`.
+        method :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`.
+    
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    convergence : bool
+        This boolean value should become
+        `True` when the device-type object
+        is in the right conditions to stop
+        the iterations for the current time step.
+        For most devices, this implies that the input
+        values received by the `Device` instance,
+        which are then used as parameters
+        to compute the outputs, are
+        similar enough in subsequent iterations,
+        so that no further iterations are needed
+        (see the method :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`, which
+        which is the built-in device method to compute `convergence`).
+        Some devices, however, such as :doc:`pumps </devices/pump/pump>`
+        and :doc:`controllers </devices/controller/controller>`,
+        require additional conditions to be satisfied.
     
     Methods
     -------
@@ -410,71 +421,121 @@ class Device:
 
     def compute_input_convergence( self, *, relative_inputs = None, state_inputs = None, prior = True ):
         """
-        Determine whether the inputs received by the `Device` instance
-        in subsequent iterations of a simulation time step have converged.
+        Determine whether the inputs
+        received by the `Device` instance
+        in subsequent iterations of
+        a simulation time
+        step have converged.
         
-        This method is meant to be called by the method
-        :doc:`compute_outputs </devices/device_methods/compute_outputs>`,
-        which, as stated in the method's documentation, should be
-        implemented in any `Device`-derived class.
+        Unless overtly avoided by setting the
+        parameter `prior` to `False`, this method
+        updates the attribute `convergence` of the
+        `Device` instance.
+        
+        This method is meant
+        to be called by the method
+        :doc:`compute_outputs
+        </devices/device_methods/compute_outputs>`,
+        which, as stated in
+        the method's documentation, should be
+        implemented in any
+        `Device`-derived class.
         
         The tasks carried out by this method are:
             
-            - Comparing the current inputs of the device with the inputs
-              received in the previous iteration.
+            - Comparing the current inputs
+              of the device with the inputs
+              received in the
+              previous iteration.
               
-            - Determining whether the variation of the inputs from one
-              iteration to the next one is small enough to meet the convergence
-              criteria of the device. These **convergence criteria** should have
-              been set previously with the method
-              :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`.
+            - Determining whether the
+              variation of the inputs from one
+              iteration to the next one
+              is small enough to meet the convergence
+              criteria of the device.
+              These **convergence criteria** should have
+              been set previously
+              with the method
+              :doc:`Device.set_convergence_criteria
+              </devices/device_methods/set_convergence_criteria>`.
               
-            - If convergence is **not** achieved (i.e., the inputs have varied
-              more than the allowed margin), then the "last inputs", which will
-              be compared with the inputs received in the next iterations,
-              are updated to the current input values.
+            - If convergence is **not**
+              achieved (i.e., the inputs have varied
+              more than the allowed margin),
+              then the "last inputs", which will
+              be compared with the
+              inputs received in the next iterations,
+              are updated to
+              the current input values.
         
-        The parameter `prior` is an a-priori value for convergence. If convergence
-        has not been achieved for reasons external to the calculations carried
-        out by this method (for instance, a pump is receiving a flowrate different
-        from the one it is producing), then this parameter should be set to
-        `False`. In that case, the computation of convergence is skipped since
-        it has already been stated that convergence was not achieved.
-        **What is the purpose of calling this method in this situation, then?**
-        The purpose is to update the "last inputs" of the device, as discussed
-        above.
+        The parameter `prior` is an a-priori
+        value for convergence. If convergence
+        has not been achieved for
+        reasons external to the calculations carried
+        out by this method (for instance,
+        a pump is receiving a flowrate different
+        from the one it is producing),
+        then this parameter should be set to
+        `False`. In that case, the
+        computation of convergence is skipped since
+        it has already been stated
+        that convergence was not achieved.
+        **What is the purpose of calling
+        this method in this situation, then?**
+        The purpose is to update the "last
+        inputs" of the device, as discussed above.
         
-        By default, this method compares the inputs recevied from the objects
-        explicitly defined as "connections" with the method
-        :doc:`Device.set_connections </devices/device_methods/set_connections>`.
-        This includes flowrates and thermodynamic states stored by
+        By default, this method
+        compares the inputs
+        recevied from the objects
+        explicitly defined as
+        "connections" with the method
+        :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`.
+        This includes flowrates
+        and thermodynamic states stored by
         :ref:`Outlet <class_outlet>` instances,
-        and control signals produced by a :doc:`Controller </devices/controller/controller>`.
+        and control signals produced
+        by a :doc:`Controller
+        </devices/controller/controller>`.
         
-        If additional "inputs", besides the ones that are obtained from the
-        "connections" just mentioned, have to be considered by this method when
+        If additional "inputs", besides
+        the ones that are obtained from the
+        "connections" just mentioned,
+        have to be considered by this method when
         computing the input convergence,
-        they can be specified through the parameters `relative_inputs` and
+        they can be specified through
+        the parameters `relative_inputs` and
         `state_inputs` (see below).
         
         Parameters
         ----------
         relative_inputs : list of float, optional
-            List of **extra** relative inputs, i.e., the ones that are not
-            obtained automatically from the "connections" of the device (see
-            the description above). The term "relative" implies that
-            inputs that correspond to **temperature-** and **specific enthalpy**
-            values should **not** be included in this list. Instead, they should
-            be provided through the parameter `state_inputs`.
+            List of **extra** relative
+            inputs, i.e., the ones that are not
+            obtained automatically from
+            the "connections" of the device (see
+            the description above). The
+            term "relative" implies that
+            inputs that correspond to
+            **temperature-** and **specific enthalpy**
+            values should **not** be
+            included in this list. Instead, they should
+            be provided through
+            the parameter `state_inputs`.
         
         state_inputs : list of :doc:`FluidState </fluids/fluidstate_class>`, optional
-            List of **extra** fluid-state inputs, i.e., the ones that are not
-            obtained automatically from the "connections" of the device (see
+            List of **extra** fluid-state
+            inputs, i.e., the ones that are not
+            obtained automatically
+            from the "connections" of the device (see
             the description above).
         
         prior : bool, optional
-            When this parameter is `False`, convergence is assumed as `False`
-            a-priori. Therefore, it is not computed. If not provided,
+            When this parameter is `False`,
+            convergence is assumed as `False`
+            a-priori. Therefore, it
+            is not computed. If not provided,
             it defaults to `True`.
         
         Returns
@@ -581,7 +642,7 @@ class Device:
             raise TypeError(f"{class_name}: 'controller' is a reserved attribute name. This attribute must be specified with the method '{class_name}.set_connections'.")
         
         if isinstance( value, Outlet ) and not name.startswith( "outlet" ):
-            raise TypeError(f"{class_name}: Outlet instance assigned as attributes must have names starting with 'outlet'.")
+            raise TypeError(f"{class_name}: Outlet instances assigned as attributes must have names starting with 'outlet'.")
         
         if name.startswith( "outlet" ):
             if hasattr( self, "_" + name ):
@@ -599,7 +660,7 @@ class Device:
             - Inlets, which are set through the method 'Device.set_connections'
             - Controller, which is set through the method 'Device.set_connections'
             - Outlets
-
+        
         """
         
         class_name = self.__class__.__name__
@@ -632,24 +693,39 @@ class Device:
         Parameters
         ----------
         **kwargs : :ref:`Outlet <class_outlet>` or :doc:`Controller </devices/controller/controller>`
-            Objects from which the device will extract the inputs that it uses
-            to compute its outputs during a simulation. :ref:`Outlet <class_outlet>`
-            instances store flowrates and fluid states, and are meant to store the
-            features of a flow that is leaving another device. A
-            :doc:`Controller </devices/controller/controller>` instance is meant to send
-            a control signal to the device in order to manage its operation.
-            A few general rules on the arguments' names are the following:
-                
-                - :ref:`Outlet <class_outlet>` instances should always have names
-                  beginning with `"inlet"`. In general, devices can have several
-                  inlets; therefore, any suffix is allowed after the aforementioned
-                  prefix. However, each individual device (i.e. classes derived from
-                  this base class) may set its own restrictions;
-                  for instance, heat exchangers only expect the keyword arguments
+            Objects from which the device
+            will extract the inputs that it uses
+            to compute its outputs during
+            a simulation. :ref:`Outlet <class_outlet>`
+            instances store flowrates
+            and fluid states, and are meant to store the
+            features of a flow that
+            is leaving another device. A
+            :doc:`Controller </devices/controller/controller>`
+            instance is meant to send a control
+            signal to the device in
+            order to manage its operation.
+            A few general rules on
+            the arguments' names are the following:
+            
+                - :ref:`Outlet <class_outlet>`
+                  instances should always have names
+                  beginning with `"inlet"`.
+                  In general, devices can have several
+                  inlets; therefore, any
+                  suffix is allowed after the aforementioned
+                  prefix. However, each
+                  individual device (i.e. classes derived from
+                  this base class) may
+                  set its own restrictions;
+                  for instance, heat exchangers
+                  only expect the keyword arguments
                   `"inlet_source"` and `"inlet_load"`.
                   
-                - :doc:`Controller </devices/controller/controller>` instances should always
-                  be named `"controller"` without any suffix. Only one controller is
+                - :doc:`Controller </devices/controller/controller>`
+                  instances should always
+                  be named `"controller"` without
+                  any suffix. Only one controller is
                   allowed for each device.
 
         Raises
@@ -708,9 +784,11 @@ class Device:
         ----------
         operating_conditions : dict
             Dictionary returned by an
-            :doc:`OperatingConditions </operating_conditions/operating_conditions>`
+            :doc:`OperatingConditions
+            </operating_conditions/operating_conditions>`
             instance when the method
-            :doc:`OperatingConditions.get_conditions </operating_conditions/operating_conditions_methods/get_conditions>`
+            :doc:`OperatingConditions.get_conditions
+            </operating_conditions/operating_conditions_methods/get_conditions>`
             is called. This parameter
             defines the external conditions
             under which the system is operating, such
@@ -718,7 +796,8 @@ class Device:
             solar irradiance, and demanded flowrate.
         
         iteration_number : int
-            Integer that represents the number of the iteration within the current time step.
+            Integer that represents the
+            number of the iteration within the current time step.
             The first iteration must have the number `0`.
         
         Returns
@@ -727,8 +806,10 @@ class Device:
         
         Example
         -------
-        The following code (or pseudo-code, as it is not completely functional
-        on its own) shows the structure of the method `coumpute_outputs` in an
+        The following code (or pseudo-code,
+        as it is not completely functional
+        on its own) shows the structure
+        of the method `coumpute_outputs` in an
         inherited device-type class.
         
         .. code-block:: python
@@ -782,14 +863,21 @@ class Device:
         of a device when the time step
         computations are over.
         
-        This method, which is empty in the `Device` base class,
-        should only be overriden if the device being developed
-        has an internal state that should **not** be updated in every
-        iteration of a time step, but only one time when the
-        computations for the current time step have converged.
+        This method, which is
+        empty in the `Device` base class,
+        should only be overriden
+        if the device being developed
+        has an internal state
+        that should **not** be updated in every
+        iteration of a time step,
+        but only one time when the
+        computations for the
+        current time step have converged.
         
-        A good example for a device's internal state that must be updated
-        with this method is the temperature of a storage tank.
+        A good example for a device's
+        internal state that must be updated
+        with this method is the
+        temperature of a storage tank.
 
         Returns
         -------
@@ -800,10 +888,12 @@ class Device:
     
 class SystemInlet( Device ):
     """
-    This simple class has de goal of converting the demand conditions under which
-    the thermal system is operating (i.e., the flowrate that enters the heating system
-    and the temperature of the entering fluid) to a format that the other
-    devices of the thermal system can process.
+    This simple class has the goal of converting the
+    demand conditions under which the thermal system is
+    operating (i.e., the flowrate that enters the heating system
+    and the temperature of the entering fluid) to
+    a format that the other devices of the thermal
+    system can process.
     
     Like other device-type classes, `SystemInlet` instances have
     an attribute of the class :ref:`Outlet <class_outlet>`,

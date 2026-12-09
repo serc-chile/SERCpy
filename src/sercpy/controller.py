@@ -31,15 +31,15 @@ class Controller( Device ):
     Controller class, this method should be
     overriden within the new controller's code.
     
-    Attributes
-    ----------
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
     control_signal : float
         Value in the range 0 - 1 that represents the control signal
         produced by the controller. It should be updated by the method
         `compute_outputs`.
         
     convergence : bool
-        Inherited from :doc:`Device </devices/devices>`. See 
+        Inherited from :doc:`Device </devices/device_class>`.
         
     Methods
     -------
