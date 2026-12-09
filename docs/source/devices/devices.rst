@@ -34,7 +34,7 @@ The two most essential features that any :doc:`Device </devices/device_class>` i
     **1. Method** :bold-code:`compute_outputs`
         This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>`, this method does not do anything, because it is meant to be overriden in any derived class. See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>` for more details on the standard structure of this method.
 
-    **2. Attribute `convergence`**
+    **2. Attribute** :bold-code:`convergence`
         This boolean attribute, which should be updated by the method `compute_outputs`, defines whether the `Device` instance has reached the right conditions for the iterations of the simulation to be terminated. See more details in the :doc:`documentation of the class Device </devices/device_class>`.
 
 Another feature that most devices (excepting :doc:`controllers </devices/controller/controller>`) should have is at least one instance of the class :ref:`Outlet <class_outlet>`, which is documented below. This class is a model for the outlets through which a heat transfer fluid leaves a device.
