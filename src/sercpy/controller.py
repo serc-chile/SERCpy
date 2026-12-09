@@ -51,6 +51,30 @@ class Controller( Device ):
         `Device`, which means that it actually does not do anything.
         To define new controller-type classes, this method should be overriden
         to update the attributes `control_signal` and `convergence`.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria
+        of the `Controller` instance inside a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
+    compute_input_convergence
+        Determine whether the inputs received by the `Controller` instance
+        in subsequent iterations of a simulation time step have converged.
+        See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
+        for more details.
+    
+    update_state
+        Method to update the internal state of a
+        controller when the time step computations are over.
+        See :doc:`Device.update_state
+        </devices/device_methods/update_state>`
+        for more details.
     
     """
     

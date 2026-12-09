@@ -1935,7 +1935,7 @@ class MeteoProfile:
         
         Parameters
         ----------
-        *args : tuple, optional
+        *args : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_, optional
             Positional arguments. They can be either one or two `datetime.datetime`
             instances. In the former case, a single instant in time, defined by
             the `datetime.datetime` instance provided, is returned. In the
