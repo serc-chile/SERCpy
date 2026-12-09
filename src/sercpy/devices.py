@@ -783,8 +783,8 @@ class Device:
             
             class MyCustomDevice( Device ):
                 
-                ## Default __init__ method of the class 'Device'
-                ## defines the attributes 'outlet' and 'convergence'
+                ## The default __init__ method of the class 'Device'
+                ## defines the attribute 'outlet' (instance of sercpy.devices.Outlet)
                 
                 # Method 'compute_outputs'
                 def compute_outputs( self, operating_conditions, iteration_number ):
