@@ -691,9 +691,9 @@ class Device:
                 - :doc:`Controller </devices/controller/controller>`
                   instances should always
                   be named `"controller"` without
-                  any suffix. Only one controller is
+                  any suffix. At most one controller is
                   allowed for each device.
-
+        
         Raises
         ------
         TypeError
