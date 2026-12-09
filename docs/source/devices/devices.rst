@@ -28,7 +28,7 @@ The base class for all devices is the class :doc:`Device </devices/device_class>
   boiler/automatic_boiler_class
   system_inlet/system_inlet
 
-The two most fundamental features that any :doc:`Device </devices/device_class>` instance must have are:
+The two most essential features that any :doc:`Device </devices/device_class>` instance must have are:
 
   1. Method `compute_outputs`
     This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>`, this method does not do anything, because it is meant to be overriden in any derived class. See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>` for more details on the standard structure of this method.
