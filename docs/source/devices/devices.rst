@@ -31,7 +31,7 @@ The fundamental features of a device-type object are:
 Method `compute_outputs`
 ------------------------
 
-This is the method that defines what the device does. Although it is defined in the :doc:`base Device class </devices/device_class>` so that 
+This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>` it does nothing
 
 Attribute `convergence`
 -----------------------
