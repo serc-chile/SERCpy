@@ -637,14 +637,31 @@ class Device:
         """
         Set the connections with other devices of the thermal system.
         
-        This method allows the user to specify other device-type objects from
-        which the `Device` instance receives its inputs during a simulation.
+        This documentation is valid for all classes derived from
+        :doc:`Device </devices/device_class>`,
+        except for :doc:`Controller
+        </devices/controller/controller>`. For this class, see
+        :ref:`Controller.set_connections <controller_set_connections>`.
         
-        The arguments passed to
-        this function should be either
-        :ref:`Outlet <class_outlet>`
-        or :doc:`Controller </devices/controller/controller>`
-        instances.
+        In general, it can be assumed that the devices in a thermal system:
+            
+            1. Receive one or more fluid flows
+               coming from other devices of the system.
+            2. May receive a control signal from a controller.
+        
+        This method allows the user to establish the devices of a thermal system
+        from which the `Device` instance receives the inputs listed above.
+        
+        The argument types expected by this method are:
+            
+            :ref:`**Outlet** <class_outlet>`
+                This class provides the features of a fluid flow that is
+                leaving another device (flowrate and thermodynamic state),
+                and, supposedly, enters the device for which this
+                method is called.
+            
+            :doc:`**Controller** </devices/controller/controller>`
+                Controller that produces the control signal for the device.
         
         Parameters
         ----------
@@ -652,15 +669,7 @@ class Device:
             Objects from which the device
             will extract the inputs that it uses
             to compute its outputs during
-            a simulation. :ref:`Outlet <class_outlet>`
-            instances store flowrates
-            and fluid states, and are meant to store the
-            features of a flow that
-            is leaving another device. A
-            :doc:`Controller </devices/controller/controller>`
-            instance is meant to send a control
-            signal to the device in
-            order to manage its operation.
+            a simulation, as described above.
             A few general rules on
             the arguments' names are the following:
             
@@ -674,7 +683,8 @@ class Device:
                   individual device (i.e. classes derived from
                   this base class) may
                   set its own restrictions;
-                  for instance, heat exchangers
+                  for instance, :doc:`heat exchangers
+                  </devices/heat_exchanger/heat_exchanger_class>`
                   only expect the keyword arguments
                   `"inlet_source"` and `"inlet_load"`.
                   
@@ -733,8 +743,8 @@ class Device:
         thermal system.
         
         **The two parameters described below should be valid as
-        positional arguments in other (overriding) version of
-        this method in derived classes.**
+        positional arguments in overriding versions of
+        this method developed for derived classes.**
 
         Parameters
         ----------
@@ -778,11 +788,11 @@ class Device:
                 # Method 'compute_outputs'
                 def compute_outputs( self, operating_conditions, iteration_number ):
                     
-                    # attribute 'inlet' must have been set previously with 'self.set_connections'
+                    # Attribute 'inlet' must have been set previously with 'Device.set_connections'
                     if not hasattr( self, "inlet" ):
                         raise AttributeError("MyCustomDevice: Attribute 'inlet' has not been defined yet.")
                     
-                    # if the inputs of the device have not been defined yet,
+                    # If the inputs of the device have not been defined yet,
                     # convergence is set to False and outputs are not computed
                     try:
                         inlet_flowrate = self.inlet.flowrate
@@ -801,8 +811,8 @@ class Device:
                         if self.convergence:
                             return
                     
-                    # output results are computed
-                    # _compute_outlet_state is not an actual method of the device class
+                    # Output results are computed
+                    # _compute_outlet_state is not an actual method of the Device class
                     outlet_state, power = self._compute_outlet_state( inlet_flowrate, inlet_state )
                     
                     # outputs are set
