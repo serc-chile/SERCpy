@@ -13,7 +13,7 @@ class Outlet:
     
     Instances of this class are meant to be attributes
     of the devices that make up a thermal system, i.e., instances
-    of the class :doc:`Device /devices/device_class`.
+    of the class :doc:`Device </devices/device_class>`.
     
     This very simple class has two concrete goals:
         
@@ -141,9 +141,9 @@ class Device:
         and pass them to other devices. More outlets
         can be assigned in derived classes,
         and all of them must
-        have names that begin with 'outlet'.
+        have names that begin with `outlet`.
     
-    inlet_1, inlet_2, ... : :ref:`class_outlet`
+    inlet_1, inlet_2, ... : :ref:`Outlet <class_outlet>`
         Outlets of other devices
         from which the `Device` instance
         extracts its inputs. These
@@ -654,13 +654,13 @@ class Device:
         
         The argument types expected by this method are:
             
-            :ref:`**Outlet** <class_outlet>`
+            :ref:`Outlet <class_outlet>`
                 This class provides the features of a fluid flow that is
                 leaving another device (flowrate and thermodynamic state),
                 and, supposedly, enters the device for which this
                 method is called.
             
-            :doc:`**Controller** </devices/controller/controller>`
+            :doc:`Controller </devices/controller/controller>`
                 Controller that produces the control signal for the device.
         
         Parameters
