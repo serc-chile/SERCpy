@@ -1,6 +1,7 @@
 Devices
 =======
 
+.. role:: bold-code(code)
 .. currentmodule:: sercpy.devices
 
 The concept of "device", in the context of **SERCpy**, encompasses the classes that model the components of a solar thermal energy system, such as:
@@ -30,8 +31,7 @@ The base class for all devices is the class :doc:`Device </devices/device_class>
 
 The two most essential features that any :doc:`Device </devices/device_class>` instance must have are:
 
-    .. rubric:: 1. Method ``compute_outputs``
-        
+    **1. Method** :bold-code:`compute_outputs`
         This is the method that defines what the device does. In the :doc:`base Device class </devices/device_class>`, this method does not do anything, because it is meant to be overriden in any derived class. See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>` for more details on the standard structure of this method.
 
     **2. Attribute `convergence`**
