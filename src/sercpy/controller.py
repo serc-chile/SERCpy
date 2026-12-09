@@ -129,7 +129,11 @@ class Controller( Device ):
         object.__getattribute__(self, name)
     
     def set_connections(self, **kwargs):
+        """
+        Special version of the method for the class Controller.
         
+        It raises an error since this method is not meant to be called for this class.
+        """
         raise AttributeError("SERCpy: Method 'set_connections' is not available for Controllers.")
     
     

@@ -673,20 +673,17 @@ class Device:
             A few general rules on
             the arguments' names are the following:
             
-                - :ref:`Outlet <class_outlet>`
-                  instances should always have names
-                  beginning with `"inlet"`.
-                  In general, devices can have several
-                  inlets; therefore, any
-                  suffix is allowed after the aforementioned
-                  prefix. However, each
-                  individual device (i.e. classes derived from
-                  this base class) may
-                  set its own restrictions;
-                  for instance, :doc:`heat exchangers
+                - :ref:`Outlet <class_outlet>` instances should
+                  always have argument names beginning with `inlet`.
+                  In general, devices can have several inlets;
+                  therefore, any suffix is allowed after the aforementioned
+                  prefix. However, each individual device
+                  (i.e. classes derived from `Device`) may
+                  set its own restrictions; for instance,
+                  :doc:`heat exchangers
                   </devices/heat_exchanger/heat_exchanger_class>`
                   only expect the keyword arguments
-                  `inlet_source` and `inlet_load`.
+                  `inlet_source` and `inlet_load` in this method.
                   
                 - :doc:`Controller </devices/controller/controller>`
                   instances should always
