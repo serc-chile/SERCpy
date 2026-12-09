@@ -773,14 +773,14 @@ class Device:
         
         Example
         -------
-        The following code (or pseudo-code,
-        as it is not completely functional
-        on its own) shows the structure
+        The following code shows the structure
         of the method `coumpute_outputs` in a
         class derived from `Device`.
         
         .. code-block:: python
-        
+            
+            from sercpy.devices import Device
+            
             class MyCustomDevice( Device ):
                 
                 ## Default __init__ method of the class 'Device'
