@@ -686,12 +686,13 @@ class Device:
                   for instance, :doc:`heat exchangers
                   </devices/heat_exchanger/heat_exchanger_class>`
                   only expect the keyword arguments
-                  `"inlet_source"` and `"inlet_load"`.
+                  `inlet_source` and `inlet_load`.
                   
                 - :doc:`Controller </devices/controller/controller>`
                   instances should always
-                  be named `"controller"` without
-                  any suffix. At most one controller is
+                  be specified through the keyword argument
+                  `controller`, without
+                  any prefix or suffix. At most one controller is
                   allowed for each device.
         
         Raises
