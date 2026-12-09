@@ -173,8 +173,9 @@ class Device:
         similar enough in subsequent iterations,
         so that no further iterations are needed
         (see the method :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`, which
-        which is the built-in device method to compute `convergence`).
+        </devices/device_methods/compute_input_convergence>`,
+        which is the built-in method of the class `Device`
+        to compute the attribute `convergence`).
         Some devices, however, such as :doc:`pumps </devices/pump/pump>`
         and :doc:`controllers </devices/controller/controller>`,
         require additional conditions to be satisfied.
