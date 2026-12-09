@@ -35,6 +35,11 @@ dl.field-list > dd > ul.simple > li {
     margin-bottom: 0.6em;
 }
 
+/* Bigger signature "titles" for all Python objects */
+.rst-content dl.py > dt.sig {
+    font-size: 110% !important;   /* theme default is 90% */
+}
+
 /* Section titles inside docstrings (classes, methods, functions...).
    The size is set in conf.py: docstring_section_title_size */
 .rst-content dl.py > dd dl.field-list > dt,
