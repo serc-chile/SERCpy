@@ -119,7 +119,7 @@ class Device:
     the individual components of a thermal system.
     
     This class is not meant to be used as-is,
-    but to define inherited device-type classes.
+    but to develop derived classes.
     
     The default initializing function takes no parameters,
     sets the attribute `convergence` to `True`,
@@ -130,7 +130,7 @@ class Device:
     The method `compute_outputs`, which
     is the most relevant for devices in **SERCpy**,
     is empty in this base class, and
-    should be overriden in inherited classes.
+    should be overriden in derived classes.
     
     Attributes
     ----------
@@ -139,7 +139,7 @@ class Device:
         an outlet by default, which can be used to
         store the device's outputs
         and pass them to other devices. More outlets
-        can be assigned in inherited classes,
+        can be assigned in derived classes,
         and all of them must
         have names that begin with 'outlet'.
     
@@ -765,8 +765,8 @@ class Device:
         The following code (or pseudo-code,
         as it is not completely functional
         on its own) shows the structure
-        of the method `coumpute_outputs` in an
-        inherited device-type class.
+        of the method `coumpute_outputs` in a
+        class derived from `Device`.
         
         .. code-block:: python
         
