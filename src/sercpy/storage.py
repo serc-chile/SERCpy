@@ -186,11 +186,12 @@ class StorageTank( Device ):
         It gets computed internally from
         `io_relative_heights`, and
         gets modified when that attribute,
-        or `n_nodes` is modified.
+        or `n_nodes`, is modified.
         
     io_positions_defined : bool
         Boolean value stating whether the positions of the inlet- and
-        outlet ports have already been established.
+        outlet ports have already been established, either at initialization
+        or through the attribute `io_relative_heights`.
         
     Attributes updated by the method compute_outputs
     ------------------------------------------------
@@ -234,42 +235,41 @@ class StorageTank( Device ):
     -------
     compute_outputs
         Method to compute the outputs of the `StorageTank` instance.
-        
-        The following attributes of the `StorageTank` instance are updated when this method
-        is called (unless convergence is achieved; in that case only that attribute is updated):
-            
-            - convergence
-            - outlet_1, outlet_2, outlet_3, etc. (state and flowrate of each outlet)
-            - dE
-            - Q_loss
-            - internal_convergence
-            - iterations
-        
-        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        Besides the flow conditions in the tank's :ref:`outlets <class_outlet>`,
+        the attributes listed in the section "Attributes updated by the
+        method compute_outputs" are updated by this method.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
         for more details.
     
     set_connections
         Establish the devices to which the tank is connected.
-        
         Expected keyword argument are `inlet_1`, `inlet_2`, ... up
         to the number of inlet/outlet pairs of the tank.
-        
-        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        See :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`
         for more details.
     
     set_convergence_criteria
         Establish the convergence criteria of the
-        `StorageTank` instance inside a simulation.
-        
-        See :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        `StorageTank` instance in the context of a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
         for more details.
     
     compute_input_convergence
         Determine whether the inputs received by the `StorageTank`
         instance in subsequent iterations
         of a simulation time step have converged.
-        
-        See :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`
+        See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
+        for more details.
+    
+    update_state
+        Method that updates the temperature of the tank's nodes.
+        The attributes listed in the section "Attributes updated by the
+        method update_state" are updated by this method.
+        See :doc:`Device.update_state </devices/device_methods/update_state>`
         for more details.
     
     """
@@ -1485,9 +1485,11 @@ class StorageTank( Device ):
         ----------
         operating_conditions : dict
             Dictionary returned by an
-            :doc:`OperatingConditions </operating_conditions/operating_conditions>`
+            :doc:`OperatingConditions
+            </operating_conditions/operating_conditions>`
             instance when the method
-            :doc:`OperatingConditions.get_conditions </operating_conditions/operating_conditions_methods/get_conditions>`
+            :doc:`OperatingConditions.get_conditions
+            </operating_conditions/operating_conditions_methods/get_conditions>`
             is called. 
         
         iteration_number : int
