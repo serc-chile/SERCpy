@@ -11,80 +11,23 @@ class Outlet:
     """
     Model for a flow outlet of a device.
     
+    Instances of this class are meant to be attributes
+    of the devices that make up a thermal system; i.e., instances
+    of the class :doc:`Device /devices/device_class`.
+    
     This very simple class has two concrete goals:
         
-        1. To store the conditions of the flow that is leaving a device.
-           These conditions are: its thermodynamic state and its flowrate.
-        2. To pass the aforementioned information to the device that receives the flow.
-        
-    Instances of this class are meant to be attributes
-    of the devices that make up a thermal system.
-    A connection between two devices can be set in the following way:
-    
-    .. code-block:: python
-    
-        from sercpy.solar import SolarField
-        from sercpy.heat_exchanger import HeatExchanger
-        
-        #Create SolarField instance
-        solar_field = SolarField( 
-            
-            # solar field parameters
-            
-            )
-        
-        #Create HeatExchanger instance
-        heat_exchanger = HeatExchanger( 
-            
-            # heat exchanger parameters
-            
-            )
-        
-        # Connect an outlet of the heat exchanger to the inlet of the solar field
-        solar_field.set_connections( inlet = heat_exchanger.outlet_source )
-    
-    After doing this, `solar_field` will compute its outputs using the flow data
-    extracted from `heat_exchanger.outlet_source`,
-    which is one of the two outlets of `heat_exchanger`.
-    The structure of the `SolarField` class would roughly look as follows:
-        
-    .. code-block:: python
-    
-        class SolarField:
-            
-            def __init__(self):
-                
-                # Set attribute 'outlet'
-                self.outlet = Outlet()
-            
-            # Method to define the inlet (i.e. another device's outlet from which the inputs are extracted)
-            
-            def set_connections( self, *, inlet ):
-                
-                # Check the class of the argument 'inlet'
-                if not isinstance(inlet, Outlet):
-                    raise TypeError("SolarField.set_connections: Argument 'inlet' must be an instance of Outlet.")
-                
-                # Set the attribute
-                self.inlet = inlet
-            
-            # compute_outputs : the main method of any device
-            def compute_outputs( self, operating_conditions, iteration_number ):
-                
-                # Extract inputs
-                flowrate = self.inlet.flowrate
-                state_in = self.inlet.state
-                
-                # Compute power
-                power = self._compute_power( operating_conditions, flowrate, state_in )
-                
-                # Compute outlet enthalpy and outlet state
-                h_out = state_in.h + power / flowrate
-                state_out = state_in.fluid.state( h = h_out )
-                
-                # Set outlet conditions
-                self.outlet.flowrate = flowrate
-                self.outlet.state = state_out
+        1. Storing the features of the flow that is leaving a device.
+           These features are: its thermodynamic state and its flowrate.
+           This must be done within the method :doc`compute_outputs 
+           </devices/device_methods/compute_outputs>` of the device to which
+           the `Outlet` instance belongs.
+        2. Passing the aforementioned information
+           to the device that receives the flow.
+           In order to achieve this behavior, a connection between the
+           devices must be established with the method
+           :doc:`Device.set_connections
+           </devices/device_methods/set_connections>`
     
     """
     
