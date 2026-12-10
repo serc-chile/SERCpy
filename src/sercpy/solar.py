@@ -560,8 +560,10 @@ class SolarCollector:
         **What does this value do?**
         
         The standard formula for the efficiency
-        of the collector, based on the parameters
-        `n0`, `a1`, and `a2`, does not take into
+        of the collector, discussed in the
+        :doc:`main documentation of the class
+        </devices/solar/solar_collector_class>`,
+        does not take into
         account the flowrate that the
         collector is operating with.
         
