@@ -39,6 +39,16 @@ class LocationNeeded(Exception):
 # atmospheric_pressure
 # tmy_utc_offset
 
+        
+        # Only needed when: 
+            
+        #     1. The user provides a "standard" csv file. See more information on the
+        #        accepted file formats in the
+        #        :doc:`tutorial on this class </operating_conditions/MeteoProfile_tutorial>`.
+        #     2. The meteorological dataset is downloaded internally by the class
+        #        instance from `Ministry of Energy's
+        #        "Renewable Energies API" <https://api.minenergia.cl/>`_.
+
 class MeteoProfile:
     """
     Class that imports, computes and stores the
@@ -71,15 +81,6 @@ class MeteoProfile:
         Latitude of the location where the simulation will be carried out (degree).
         Positive values correspond to the Northern Hemisphere.
         Valid range: `-90 <= latitude <= 90`.
-        
-        Only needed when: 
-            
-            1. The user provides a "standard" csv file. See more information on the
-               accepted file formats in the
-               :doc:`tutorial on this class </operating_conditions/MeteoProfile_tutorial>`.
-            2. The meteorological dataset is downloaded internally by the class
-               instance from `Ministry of Energy's
-               "Renewable Energies API" <https://api.minenergia.cl/>`_.
     
     longitude : float, optional
         Longitude of the location where
