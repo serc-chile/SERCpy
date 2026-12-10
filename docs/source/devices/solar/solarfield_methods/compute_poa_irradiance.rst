@@ -1,0 +1,1 @@
+compute_poa_irradiance
