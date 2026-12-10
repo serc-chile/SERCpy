@@ -803,8 +803,11 @@ class SolarField( Device ):
         gets called using the `SolarField` instance as argument.
     
     coll_azimuth : float, optional
-        Azimuthal angle of the collectors. If not provided, it will be set
-        automatically by a :doc:`MeteoProfile </operating_conditions/meteo_profile>`
+        Azimuthal angle of the collectors (degree, °). See
+        :doc:`Azimuthal angles </devices/solar/azimuthal_angle>`
+        for more information.
+        If not provided, it will be set automatically by a
+        :doc:`MeteoProfile </operating_conditions/meteo_profile>`
         instance when the method `MeteoProfile.compute_poa_irradiance`
         gets called using the `SolarField` instance as argument.
         
@@ -1782,8 +1785,10 @@ class SolarField( Device ):
             (degree, °). Valid range: `0 <= solar_zenith <= 180`.
         
         solar_azimuth : float or array-like
-            Azimuthal angle of the solar position
-            (degree, °). Valid range: `0 <= solar_azimuth < 360`.
+            Azimuthal angle of the solar position (degree, °). 
+            See :doc:`Azimuthal angles
+            </devices/solar/azimuthal_angle>` for more information.
+            Valid range: `0 <= solar_azimuth < 360`.
         
         Raises
         ------
