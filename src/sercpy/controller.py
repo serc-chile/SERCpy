@@ -203,6 +203,15 @@ class SolarController( Controller ):
         reaches excessive temperatures.
         If not provided, the solar field is
         never deactivated because of this.
+        
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    control_signal : float
+        Value in the range 0 - 1 that represents the control signal
+        produced by the controller.
+        
+    convergence : bool
+        Inherited from :doc:`Device </devices/device_class>`.
     
     """
     
@@ -362,6 +371,15 @@ class LoadTempController( Controller ):
         Changing the controller's signal value in every iteration commonly
         impedes convergence, especially if there is more than one controller
         looking for a solution.
+    
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    control_signal : float
+        Value in the range 0 - 1 that represents the control signal
+        produced by the controller.
+        
+    convergence : bool
+        Inherited from :doc:`Device </devices/device_class>`.
     
     """
     
@@ -603,6 +621,15 @@ class ExcessTempShutDown( Controller ):
         Difference between the temperature at which the controller shuts down
         the system, and the temperature at which the system turns on again.
     
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    control_signal : float
+        Value in the range 0 - 1 that represents the control signal
+        produced by the controller.
+        
+    convergence : bool
+        Inherited from :doc:`Device </devices/device_class>`.
+    
     """
     
     def __init__( self, *,
@@ -754,6 +781,15 @@ class TankChargeController( Controller ):
         Changing the controller's signal value in every iteration commonly
         impedes convergence, especially if there is more than one controller
         looking for a solution.
+    
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    control_signal : float
+        Value in the range 0 - 1 that represents the control signal
+        produced by the controller.
+        
+    convergence : bool
+        Inherited from :doc:`Device </devices/device_class>`.
     
     """
     
