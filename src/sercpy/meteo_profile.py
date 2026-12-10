@@ -78,9 +78,18 @@ class MeteoProfile:
     Parameters
     ----------
     latitude : float, optional
-        Latitude of the location where the simulation will be carried out (degree).
+        Latitude of the location where the
+        simulation will be carried out (degree).
         Positive values correspond to the Northern Hemisphere.
-        Valid range: `-90 <= latitude <= 90`.
+        Valid range: `-90 <= latitude <= 90`. This paramter is required when
+        **(1)** the user provides a "standard" csv file
+        (see more information on the accepted file formats in the
+        :doc:`tutorial on this class
+        </operating_conditions/MeteoProfile_tutorial>`),
+        and **(2)** the meteorological dataset
+        is downloaded internally by the class
+        instance from `Ministry of Energy's
+        "Renewable Energies API" <https://api.minenergia.cl/>`_.
     
     longitude : float, optional
         Longitude of the location where
