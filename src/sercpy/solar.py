@@ -995,6 +995,15 @@ class SolarField( Device ):
         </devices/device_methods/compute_input_convergence>`
         for more details.
     
+    :doc:`compute_incidence_angles <solarfield_methods/compute_incidence_angles>`
+        Method to compute the angles of
+        incidence of direct irradiance from the solar position.
+    
+    :doc:`compute_poa_irradiance <solarfield_methods/compute_poa_irradiance>`
+        Compute the irradiance on the
+        plane of the collectors and the IAM correction factor.
+    
+    
     """
     
     def __init__( self, *,
