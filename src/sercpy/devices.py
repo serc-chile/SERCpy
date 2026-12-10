@@ -252,7 +252,7 @@ class Device:
         
         The argument `relative_tolerance` is the relative discrepancy allowed
         between any type of input (flowrate, control signal, etc.)
-        but temperature and specific enthalpy.
+        **but** temperature and specific enthalpy.
         
         For temperature and specific enthalpy, convergence is not evaluated
         in terms of relative differences but in terms of absolute
