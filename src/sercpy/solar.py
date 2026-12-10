@@ -934,8 +934,8 @@ class SolarField( Device ):
         Nominal flowrate of the solar field. It is computed from the flowrate
         used to test the collectors, and the total number of collectors.
         
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     convergence : bool
         Boolean value stating whether convergence was achieved
         when computing the solar field's outputs. See the attribute `convergence`
@@ -973,8 +973,8 @@ class SolarField( Device ):
     compute_outputs
         Method to compute the outputs of the `SolarField` instance.
         Besides the flow conditions in the field's :ref:`outlet <class_outlet>`,
-        the attributes listed in the section "Attributes updated by the
-        method compute_outputs" are updated by this method.
+        the attributes listed in the section **"Attributes updated by
+        compute_outputs"** are controlled by this method.
         See :doc:`Device.compute_outputs
         </devices/device_methods/compute_outputs>`
         for more details.

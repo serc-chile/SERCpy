@@ -193,8 +193,8 @@ class StorageTank( Device ):
         outlet ports have already been established, either at initialization
         or through the attribute `io_relative_heights`.
         
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     convergence : bool
         Boolean value stating whether convergence was achieved
         when computing the tank's outputs. See the attribute `convergence`
@@ -217,8 +217,8 @@ class StorageTank( Device ):
         Number of internal iterations carried out when computing the tank's
         outputs.
     
-    Attributes updated by the method update_state
-    ---------------------------------------------
+    Attributes updated by update_state
+    ----------------------------------
     top_temp : float
         Temperature of tank's top node (°C)
         at the beginning of the time step.
@@ -236,8 +236,8 @@ class StorageTank( Device ):
     compute_outputs
         Method to compute the outputs of the `StorageTank` instance.
         Besides the flow conditions in the tank's :ref:`outlets <class_outlet>`,
-        the attributes listed in the section "Attributes updated by the
-        method compute_outputs" are updated by this method.
+        the attributes listed in the section **"Attributes updated by
+        compute_outputs"** are controlled by this method.
         See :doc:`Device.compute_outputs
         </devices/device_methods/compute_outputs>`
         for more details.
@@ -259,8 +259,8 @@ class StorageTank( Device ):
     
     update_state
         Method that updates the temperature of the tank's nodes.
-        The attributes listed in the section "Attributes updated by the
-        method update_state" are updated by this method.
+        The attributes listed in the section **"Attributes updated by
+        update_state"** are controlled by this method.
         See :doc:`Device.update_state </devices/device_methods/update_state>`
         for more details.
     

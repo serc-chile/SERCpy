@@ -247,8 +247,8 @@ class AutomaticBoiler( Device ):
         For other energy sources (i.e. fuels),
         this attribute is equal to `"kg/s"`
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     useful_power : float
         Power delivered to the thermal load (W).
     
@@ -265,8 +265,8 @@ class AutomaticBoiler( Device ):
     compute_outputs
         Method to compute the outputs of the `AutomaticBoiler` instance.
         Besides the flow conditions in the boiler's :ref:`outlet <class_outlet>`,
-        the attributes listed in the section "Attributes updated by the
-        method compute_outputs" are updated by this method.
+        the attributes listed in the section **"Attributes updated by
+        compute_outputs"** are updated by this method.
         See :doc:`Device.compute_outputs
         </devices/device_methods/compute_outputs>`
         for more details.

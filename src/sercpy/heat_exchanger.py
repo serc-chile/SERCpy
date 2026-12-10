@@ -140,8 +140,8 @@ class HeatExchanger( Device ):
         Boolean value with the value `True` if the constant
         effectiveness model is being used instead of the effectiveness-NTU model.
         
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     convergence : bool
         Boolean value stating whether convergence was achieved
         when computing the heat exchanger's outputs.
@@ -182,8 +182,8 @@ class HeatExchanger( Device ):
         Method to compute the outputs of the `HeatExchanger` instance.
         Besides the flow conditions in the heat exchanger's
         :ref:`outlets <class_outlet>`, the attributes listed
-        in the section "Attributes updated by the
-        method compute_outputs" are updated by this method.
+        in the section **"Attributes updated by
+        compute_outputs"** are updated by this method.
         See :doc:`Device.compute_outputs
         </devices/device_methods/compute_outputs>`
         for more details.

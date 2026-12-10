@@ -87,8 +87,8 @@ class Pump( Device ):
         Minimum flowrate of the pump. It is the same as the value introduced
         by the user at initialization, expressed in SI units.
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     convergence : bool
         Boolean value stating whether convergence was achieved
         when computing the pump's outputs. See the attribute `convergence`
@@ -103,8 +103,8 @@ class Pump( Device ):
     compute_outputs
         Method to compute the outputs of the `Pump` instance.
         Besides the flow conditions in the pump's :ref:`outlet <class_outlet>`,
-        the attributes listed in the section "Attributes updated by the
-        method compute_outputs" are updated by this method.
+        the attributes listed in the section **"Attributes updated by
+        compute_outputs"** are controlled by this method.
         See :doc:`Device.compute_outputs
         </devices/device_methods/compute_outputs>`
         for more details.

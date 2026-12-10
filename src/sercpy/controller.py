@@ -35,8 +35,8 @@ class Controller( Device ):
     `Controller` class, this method should be
     overriden within the new controller's code.
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     control_signal : float
         Value in the range 0 - 1 that represents the control signal
         produced by the controller. It should be updated by the method
@@ -204,8 +204,8 @@ class SolarController( Controller ):
         If not provided, the solar field is
         never deactivated because of this.
         
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     control_signal : float
         Value in the range 0 - 1 that represents the control signal
         produced by the controller.
@@ -380,8 +380,8 @@ class LoadTempController( Controller ):
         impedes convergence, especially if there is more than one controller
         looking for a solution.
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     control_signal : float
         Value in the range 0 - 1 that represents the control signal
         produced by the controller.
@@ -658,8 +658,8 @@ class ExcessTempShutDown( Controller ):
         Difference between the temperature at which the controller shuts down
         the system, and the temperature at which the system turns on again.
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     control_signal : float
         Value in the range 0 - 1 that represents the control signal
         produced by the controller.
@@ -834,8 +834,8 @@ class TankChargeController( Controller ):
         impedes convergence, especially if there is more than one controller
         looking for a solution.
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     control_signal : float
         Value in the range 0 - 1 that represents the control signal
         produced by the controller.

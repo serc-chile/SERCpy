@@ -159,8 +159,8 @@ class Device:
         method :doc:`Device.set_connections
         </devices/device_methods/set_connections>`.
     
-    Attributes updated by the method compute_outputs
-    ------------------------------------------------
+    Attributes updated by compute_outputs
+    -------------------------------------
     convergence : bool
         This boolean value should become
         `True` when the device-type object
