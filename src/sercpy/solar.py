@@ -1440,10 +1440,14 @@ class SolarField( Device ):
             Diffuse horizontal irradiance (W/m2).
         
         apparent_solar_zenith : float or array-like
-            Zenithal angle of the solar position (degree, °).
+            Apparent zenithal angle of the solar position (degree, °).
+            See `pvlib.solarposition.get_solarposition
+            <https://pvlib-python.readthedocs.io/en/stable/reference/generated/pvlib.solarposition.get_solarposition.html>`_.
         
         solar_azimuth : float or array-like
             Azimuthal angle of the solar position (degree, °).
+            See :doc:`Azimuthal angles
+            </devices/solar/azimuthal_angle>` for more information.
         
         ground_albedo : float or array-like, optional
             Albedo of the ground in front
@@ -1462,10 +1466,11 @@ class SolarField( Device ):
             been defined, it defaults to `0.2`.
         
         doy : int or array-like, optional
-            Integer value identifying
-            the day of the year. If provided, it must
+            Integer or array of integers identifying
+            the day(s) of the year. If provided, it must
             have the same length as the
-            irradiance and solar position data. The default is None.
+            irradiance and solar position data.
+            The default is None.
         
         dni_extra : float or array-like, optional
             Extraterrestrial normal
