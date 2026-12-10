@@ -1762,12 +1762,14 @@ class SolarField( Device ):
         
         The values returned by this method are:
             
-            - aoi: Angle of indicence with respect
+            - `aoi`: Angle of indicence with respect
               to a vector normal to the collector's plane.
-            - longi: Longitudinal angle. It corresponds to
+            
+            - `longi`: Longitudinal angle. It corresponds to
               the projection of aoi onto a plane that is normal
               to the collector's horizontal (i.e. non-tilted) sides.
-            - trans: Transversal angle. It corresponds to the
+            
+            - `trans`: Transversal angle. It corresponds to the
               projection of aoi onto a plane that is
               normal to the collector's tilted sides.
         
