@@ -831,20 +831,29 @@ class SystemInlet( Device ):
     outlet : :ref:`Outlet <class_outlet>`
         Object that is used to establish
         connections between the devices of the system. In the case of
-        SystemInlet instances, it stores the conditions of the flow
+        `SystemInlet` instances, it stores the conditions of the flow
         that is entering the thermal system.
-    
+        
+    Attributes updated by compute_outputs
+    -------------------------------------
     convergence : bool
-        Inherited from the base class `Device`. In the case of
-        SystemInlet instances, this attribute is set to `False` on the first
-        iteration of each time step, and to `True` on the next ones.
+        In the case of `SystemInlet` instances, this attribute is set
+        to `False` on the first iteration of each time step,
+        and to `True` on the next ones.
+        See the attribute `convergence`
+        in the :doc:`documentation of the Device base class
+        </devices/device_class>`.
         
     Methods
     -------
-    compute_outputs( operating_conditions, iteration_number )
-        Method that takes the inlet flow conditions stored in the dict
-        `operating_conditions` and assigns it to the `Outlet` of the
-        SystemInlet instance. See `Device.compute_outputs`.
+    compute_outputs
+        Method to compute the outputs of the `SystemInlet` instance.
+        For this class, this amounts to imposing the flow conditions
+        on the object's :ref:`Outlet <class_outlet>` instance
+        (attribute `outlet`).
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
     
     Examples
     --------
