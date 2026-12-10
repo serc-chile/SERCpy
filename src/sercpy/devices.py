@@ -257,7 +257,7 @@ class Device:
         For temperature and specific enthalpy, convergence is not evaluated
         in terms of relative differences but in terms of **absolute**
         differences (°C for temperature, J/kg for specific enthalpy).
-        Moreover, it is only mandatory to set a tolerance for **ONE**
+        Moreover, it is only mandatory to set a tolerance for **one**
         of these two quantities
         (it is allowed to specify both of them as well).
         
