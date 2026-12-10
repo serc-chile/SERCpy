@@ -198,28 +198,24 @@ class StorageTank( Device ):
     convergence : bool
         Boolean value stating whether convergence was achieved
         when computing the tank's outputs. See the attribute `convergence`
-        in the :doc:`documentation of the `
+        in the :doc:`documentation of the Device base class
+        </devices/device_class>`.
     
     dE : float
-        Energy change of the fluid stored inside the tank during the last time
-        step computed (J). This attribute gets updated every
-        time the method `StorageTank.compute_outputs` is called.
+        Net energy change of the fluid stored inside the tank from
+        the beginning to the end of the time step (J).
     
     Q_loss : float
-        Heat loss rate to the environment during the last time step
-        computed (W). This attribute gets updated every
-        time the method `StorageTank.compute_outputs` is called.
+        Heat loss rate to the environment (W).
     
     internal_convergence : bool
         Boolean value stating whether convergence was achieved
-        for the internal energy balance of the storage tank.
-        This attribute gets updated every time the
-        method `StorageTank.compute_outputs` is called.
+        for the internal energy balance of the tank when computing the
+        tank's outputs.
     
     iterations : int
-        Number of internal iterations performed
-        the last time the method
-        `StorageTank.compute_outputs` was called.
+        Number of internal iterations carried out when computing the tank's
+        outputs.
     
     Attributes updated by the method update_state
     ---------------------------------------------

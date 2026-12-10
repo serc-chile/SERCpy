@@ -796,129 +796,89 @@ class SolarField( Device ):
         Number of collectors that make up the solar field.
     
     coll_tilt : float, optional
-        Tilt angle of each collector with
-        respect to the ground. If not provided,
-        it will be set automatically by a
+        Tilt angle of each collector with respect to the ground.
+        If not provided, it will be set automatically by a
         :doc:`MeteoProfile </operating_conditions/meteo_profile>`
         instance when the method `MeteoProfile.compute_poa_irradiance`
         gets called using the `SolarField` instance as argument.
     
     coll_azimuth : float, optional
-        Azimuthal angle of the collectors.
-        If not provided, it will be set
-        automatically by a :doc:`MeteoProfile
-        </operating_conditions/meteo_profile>` instance when the method
-        `MeteoProfile.compute_poa_irradiance`
+        Azimuthal angle of the collectors. If not provided, it will be set
+        automatically by a :doc:`MeteoProfile </operating_conditions/meteo_profile>`
+        instance when the method `MeteoProfile.compute_poa_irradiance`
         gets called using the `SolarField` instance as argument.
         
     ground_albedo : float, optional
-        Albedo of the ground, i.e.,
-        irradiance fraction reflected by it.
-        The fraction is expressed as
-        a decimal value in the range 0 - 1.
-        If not provided, this parameter
-        will be automatically set by a
-        `MeteoProfile` instance when the
-        method `MeteoProfile.compute_poa_irradiance` is called.
+        Albedo of the ground, i.e., irradiance fraction reflected by it.
+        The fraction is expressed as a decimal value in the range 0 - 1.
+        If not provided, this parameter will be automatically set by a
+        `MeteoProfile` instance when the method
+        `MeteoProfile.compute_poa_irradiance` is called.
         
     colls_in_series : int
-        Number of collectors arranged
-        in series. In a group of collectors arranged in series,
-        the heat transfer fluid passes
-        from one collector to another one,
-        entering each one of them with
-        the temperature it left the previous one with.
-        If provided, this value
-        must be a divisor of `total_colls`.
-        If not provided, it defaults to
-        `1` (i.e., collectors are not arranged in series).
+        Number of collectors arranged in series. In a group of collectors
+        arranged in series, the heat transfer fluid passes from one collector
+        to another one, entering each one of them with the temperature it
+        left the previous one with. If provided, this value must be a divisor
+        of `total_colls`. If not provided, it defaults to `1`
+        (i.e., collectors are not arranged in series).
     
     tube_direction : str, optional
-        This parameter only makes a
-        difference for collectors that have biaxial IAM
-        (Incidence Angle Modifier) functions,
-        which in most cases are evacuated tube collectors.
-        This parameter can have the
-        values `"vertical"`, `"tilted"`, or `"horizontal"`.
-        In the two former cases
-        (both are interpreted exactly the same way),
-        the tubes point towards the ground
-        (not perpendicularly;
-        the angle depends on the tilt of the collector),
-        whereas in the latter case,
-        the tubes are parallel to the ground.
+        This parameter only makes a difference for collectors that have
+        biaxial IAM (Incidence Angle Modifier) functions, which in most cases
+        are evacuated tube collectors. This parameter can have the values
+        `"vertical"`, `"tilted"`, or `"horizontal"`. In the two former cases
+        (both are interpreted exactly the same way), the tubes point towards
+        the ground (not perpendicularly; the angle depends on the tilt of
+        the collector), whereas in the latter case, the tubes are parallel
+        to the ground.
     
     non_shadeable_colls : int, optional
-        Number of collectors that
-        are not subject to self-shading.
-        It must be a multiple of
-        `colls_in_series` (if that parameter is provided).
-        If not provided, it is assumed
-        that roughly 1/3 of the collectors are on the
-        first row (i.e., they are not subject to self-shading).
+        Number of collectors that are not subject to self-shading. It must be
+        a multiple of `colls_in_series` (if that parameter is provided).
+        If not provided, it is assumed that roughly 1/3 of the collectors
+        are on the first row (i.e., they are not subject to self-shading).
     
     ground_fraction_covered : float, optional
-        Ratio between the tilted side of
-        the solar collectors and the
-        spacing between collector rows.
-        This parameter is relevant for
-        modeling of self-shading. This
-        value can be computed internally if
-        the attributes `length` and `width`
-        of the object `collector` have
-        been correctly defined,
-        and if the parameters `coll_disposition`
-        and `row_spacing` of this class are provided.
+        Ratio between the tilted side of the solar collectors and the spacing
+        between collector rows. This parameter is relevant for modeling of
+        self-shading. This value can be computed internally if the attributes
+        `length` and `width` of the object `collector` have been correctly
+        defined, and if the parameters `coll_disposition` and `row_spacing`
+        of this class are provided.
     
     row_spacing : float, optional
-        Distance between collector rows
-        (m). Ignored if `ground_fraction_covered` is provided.
+        Distance between collector rows (m). Ignored if
+        `ground_fraction_covered` is provided.
         
     coll_disposition : str, optional
-        String identifying whether
-        the tilted side of the collector is the short
-        side or the long side. The
-        former case can be identified with the strings
-        `"horizontal"` and `"landscape"`.
-        The latter case can be identified
-        with the strings `"vertical"`
-        and `"portrait"`. This parameter is ignored if 
-        `ground_fraction_covered` is specified.
+        String identifying whether the tilted side of the collector is the
+        short side or the long side. The former case can be identified with
+        the strings `"horizontal"` and `"landscape"`. The latter case can be
+        identified with the strings `"vertical"` and `"portrait"`. This
+        parameter is ignored if `ground_fraction_covered` is specified.
         
     clear_horizon : bool
-        Boolean value defining
-        whether the collectors that are
-        not subject to self-shading
-        receive diffuse irradiance from the horizon.
+        Boolean value defining whether the collectors that are not subject to
+        self-shading receive diffuse irradiance from the horizon.
     
     release_vapor : bool, optional
-        If this parameter is set to
-        `True`, the vapor produced
-        when the saturation
-        temperature of the heat transfer
-        fluid is achieved will be released and
-        replaced with water from the
-        distribution network. This
-        mode is only available
-        when water is used as heat
-        transfer fluid. This parameter defaults to `True`.
+        If this parameter is set to `True`, the vapor produced when the
+        saturation temperature of the heat transfer fluid is achieved will
+        be released and replaced with water from the distribution network.
+        This mode is only available when water is used as heat transfer fluid.
+        This parameter defaults to `True`.
     
     vapor_tolerance : float, optional
-        Only relevant if `release_vapor`
-        is set to `True`. This argument defines
-        the relative difference allowed
-        between the vapor flowrate being released
-        and the water flowrate being
-        introduced from the distribution network to
-        replace it. Allowed range:
-        `1e-8` to `1e-1`. If not
-        provided, it defaults to `1e-3`.
+        Only relevant if `release_vapor` is set to `True`. This argument
+        defines the relative difference allowed between the vapor flowrate
+        being released and the water flowrate being introduced from the
+        distribution network to replace it. Allowed range: `1e-8` to `1e-1`.
+        If not provided, it defaults to `1e-3`.
     
     max_iterations : int, optional
-        Maximum number of iterations
-        allowed when computing the vapor
-        being released due to
-        boiling of the heat transfer fluid.
+        Maximum number of iterations allowed when computing the vapor
+        being released due to boiling of the heat transfer fluid.
         If not provided, it defaults to `30`.
     
     Attributes
@@ -926,7 +886,7 @@ class SolarField( Device ):
     outlet : :ref:`Outlet <class_outlet>`
         Instance of the class :ref:`sercpy.devices.Outlet <class_outlet>`
         representing the main fluid outlet of the solar field.
-        
+    
     inlet : :ref:`Outlet <class_outlet>`
         Instance of the class :ref:`sercpy.devices.Outlet <class_outlet>`
         representing an outlet of another device from which the
@@ -935,151 +895,104 @@ class SolarField( Device ):
     
     collector : :doc:`SolarCollector </devices/solar/solar_collector_class>`
         Object that models each indidual collector of the solar field.
-        
+    
     total_colls : int
         Total number of collectors that make up the solar field.
-        
+    
     collection_area : float
         Area of each individual collector multiplied by the total
         number of collectors.
-        
+    
     coll_tilt : float
         Tilt of the collectors with respect to the ground (degree, °).
     
     coll_azimuth : float
-        Azimuthal angle of the collectors.
-        Degrees east of north. See the
-        :doc:`documentation on azimuthal
-        angles </devices/solar/azimuthal_angle>`
+        Azimuthal angle of the collectors. Degrees east of north. See the
+        :doc:`documentation on azimuthal angles </devices/solar/azimuthal_angle>`
         for more information on how the value is defined.
     
     coll_disposition : str
-        One of the following strings: 'HORIZONTAL', 'LANDSCAPE',
-        'VERTICAL', 'PORTRAIT'. See the argument
-        with the same name in the class' documentation.
+        One of the following strings: 'HORIZONTAL', 'LANDSCAPE', 'VERTICAL',
+        'PORTRAIT'. See the argument with the same name in the class' documentation.
     
     tube_direction : str
-        One of the following strings: 'HORIZONTAL', 'VERTICAL',
-        'TILTED'. See the argument with
-        the same name in the class' documentation.
+        One of the following strings: 'HORIZONTAL', 'VERTICAL', 'TILTED'.
+        See the argument with the same name in the class' documentation.
     
     ground_fraction_covered : float
-        Ratio between the row spacing of the solar field and the
-        length of the collectors' tilted size.
-        It is used by the self-shading modeling algorithm.
-        
-    rated_flowrate : float
-        Nominal flowrate of the solar field.
-        It is computed from the flowrate used
-        to test the collectors, and
-        the total number of collectors.
+        Ratio between the row spacing of the solar field and the length of
+        the collectors' tilted size. It is used by the self-shading
+        modeling algorithm.
     
+    rated_flowrate : float
+        Nominal flowrate of the solar field. It is computed from the flowrate
+        used to test the collectors, and the total number of collectors.
+        
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
     convergence : bool
-        Boolean value stating whether
-        convergence was achieved the last time the method
-        `SolarField.compute_outputs` was
-        called. The concept of "convergence"
-        refers to whether the inputs of the
-        SolarField instance are similar enough
-        in consecutive iterations of a time
-        step, so that no further computation is needed.
+        Boolean value stating whether convergence was achieved
+        when computing the solar field's outputs. See the attribute `convergence`
+        in the :doc:`documentation of the Device base class
+        </devices/device_class>`.
     
     useful_power : float
-        Useful power transferred to the
-        heat transfer fluid (W). The word
-        'useful' is used to differentiate
-        this value from the power used to
-        generate undesired vapor that
-        is then released. This attribute gets
-        updated every time the method
-        `SolarField.compute_outputs` is called.
+        Useful power transferred to the heat transfer fluid (W). The word
+        'useful' is used to differentiate this value from the power used to
+        generate undesired vapor that is then released.
     
     wasted_power : float
-        Thermal power used to generate
-        undesired vapor that is then released (W).
-        This attribute gets updated every
-        time the method `SolarField.compute_outputs` is called.
+        Thermal power used to generate undesired vapor
+        that is then released (W).
     
     vapor_flowrate : float
-        Undesired vapor being released
-        from the solar field (kg/s). This attribute
-        gets updated every time the
-        method `SolarField.compute_outputs` is called.
+        Undesired vapor being released from the solar field (kg/s).
     
     efficiency : float
-        Ratio between the useful
-        power and the total available energy,
-        which is computed as the
-        irradiance on the collectors' plane,
-        multiplied by the solar
-        field's total area. This attribute
-        gets updated every time
-        the method `SolarField.compute_outputs` is called.
+        Ratio between the useful power and the total available energy,
+        which is computed as the irradiance on the collectors' plane,
+        multiplied by the solar field's total area.
     
     iterations : int
-        Number of iterations
-        carried out the last time the method
-        `SolarField.compute_outputs`
-        was called. An iteration process is only
-        necessary when undesired
-        vapor is being produced and
-        released due to overheating of the collectors.
+        Number of internal iterations carried out when computing the
+        solar field's outputs.
     
     vapor_release_convergence : bool
-        Boolean value stating whether
-        convergence for the vapor release modeling
-        was achieved the last time
-        the method `SolarField.compute_outputs` was called.
-        If no vapor is released,
-        this value is set to True.
-        
+        Boolean value stating whether the algorithm for computing the vapor
+        release reached convergence when computing the solar field's outputs.
+        If no vapor is released, this value is set to `True`.
+    
     Methods
     -------
     compute_outputs
-        Method to compute the
-        outputs of the `SolarField` instance.
-        
-        The following attributes of the
-        `SolarField` instance are updated when this method
-        is called (unless convergence
-        is achieved; in that case
-        only that attribute is updated):
-            
-            - convergence
-            - outlet (state and flowrate)
-            - useful_power
-            - wasted_power
-            - vapor_flowrate
-            - efficiency
-            - iterations
-            - vapor_release_convergence
-        
-        See :doc:`Device.compute_outputs </devices/device_methods/compute_outputs>`
+        Method to compute the outputs of the `SolarField` instance.
+        Besides the flow conditions in the field's :ref:`outlet <class_outlet>`,
+        the attributes listed in the section "Attributes updated by the
+        method compute_outputs" are updated by this method.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
         for more details.
     
     set_connections
         Establish the device to which the solar field is connected.
-        
-        Expected keyword argument:
-            
-            - `inlet`
-        
-        See :doc:`Device.set_connections </devices/device_methods/set_connections>`
+        Only keyword argument expected: `inlet`.
+        See :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`
         for more details.
     
     set_convergence_criteria
         Establish the convergence criteria of the
-        `SolarField` instance inside a simulation.
-        
-        See :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`
+        `SolarField` instance in the context of a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
         for more details.
     
     compute_input_convergence
         Determine whether the inputs received by the `SolarField`
         instance in subsequent iterations
         of a simulation time step have converged.
-        
-        See :doc:`Device.compute_input_convergence </devices/device_methods/compute_input_convergence>`
+        See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
         for more details.
     
     """
