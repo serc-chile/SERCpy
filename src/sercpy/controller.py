@@ -213,6 +213,14 @@ class SolarController( Controller ):
     convergence : bool
         Inherited from :doc:`Device </devices/device_class>`.
     
+    Methods
+    -------
+    compute_outputs
+        Compute the control signal produced by the controller.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
     """
     
     def __init__(self, min_irradiance, controlled_pump = None, security_shutdown = None ):
@@ -380,6 +388,35 @@ class LoadTempController( Controller ):
         
     convergence : bool
         Inherited from :doc:`Device </devices/device_class>`.
+    
+    Methods
+    -------
+    compute_outputs
+        Compute the control signal produced by the controller.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria
+        of the `LoadTempController` instance inside a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
+    compute_input_convergence
+        Determine whether the inputs received by the `LoadTempController` instance
+        in subsequent iterations of a simulation time step have converged.
+        See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
+        for more details.
+    
+    update_state
+        Method to update the internal state of the
+        controller when the time step computations are over.
+        See :doc:`Device.update_state
+        </devices/device_methods/update_state>`
+        for more details.
     
     """
     
@@ -630,6 +667,21 @@ class ExcessTempShutDown( Controller ):
     convergence : bool
         Inherited from :doc:`Device </devices/device_class>`.
     
+    Methods
+    -------
+    compute_outputs
+        Compute the control signal produced by the controller.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    update_state
+        Method to update the internal state of the
+        controller when the time step computations are over.
+        See :doc:`Device.update_state
+        </devices/device_methods/update_state>`
+        for more details.
+    
     """
     
     def __init__( self, *,
@@ -790,6 +842,28 @@ class TankChargeController( Controller ):
         
     convergence : bool
         Inherited from :doc:`Device </devices/device_class>`.
+    
+    Methods
+    -------
+    compute_outputs
+        Compute the control signal produced by the controller.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria
+        of the `TankChargeController` instance inside a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
+    compute_input_convergence
+        Determine whether the inputs received by the `TankChargeController`
+        instance in subsequent iterations of a simulation
+        time step have converged. See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
+        for more details.
     
     """
     
