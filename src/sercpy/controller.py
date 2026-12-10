@@ -404,13 +404,6 @@ class LoadTempController( Controller ):
         </devices/device_methods/set_convergence_criteria>`
         for more details.
     
-    compute_input_convergence
-        Determine whether the inputs received by the `LoadTempController` instance
-        in subsequent iterations of a simulation time step have converged.
-        See :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`
-        for more details.
-    
     update_state
         Method to update the internal state of the
         controller when the time step computations are over.
@@ -419,6 +412,13 @@ class LoadTempController( Controller ):
         for more details.
     
     """
+    
+    # compute_input_convergence
+    #     Determine whether the inputs received by the `LoadTempController` instance
+    #     in subsequent iterations of a simulation time step have converged.
+    #     See :doc:`Device.compute_input_convergence
+    #     </devices/device_methods/compute_input_convergence>`
+    #     for more details.
     
     def __init__( self, *,
                  
@@ -858,14 +858,14 @@ class TankChargeController( Controller ):
         </devices/device_methods/set_convergence_criteria>`
         for more details.
     
-    compute_input_convergence
-        Determine whether the inputs received by the `TankChargeController`
-        instance in subsequent iterations of a simulation
-        time step have converged. See :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`
-        for more details.
-    
     """
+    
+    # compute_input_convergence
+    #     Determine whether the inputs received by the `TankChargeController`
+    #     instance in subsequent iterations of a simulation
+    #     time step have converged. See :doc:`Device.compute_input_convergence
+    #     </devices/device_methods/compute_input_convergence>`
+    #     for more details.
     
     def __init__( self, *,
                  

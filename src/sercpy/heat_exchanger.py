@@ -202,15 +202,16 @@ class HeatExchanger( Device ):
         </devices/device_methods/set_convergence_criteria>`
         for more details.
     
-    compute_input_convergence
-        Determine whether the inputs received by the `Pump`
-        instance in subsequent iterations
-        of a simulation time step have converged.
-        See :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`
-        for more details.
-    
     """
+    
+    # compute_input_convergence
+    #     Determine whether the inputs received by the `Pump`
+    #     instance in subsequent iterations
+    #     of a simulation time step have converged.
+    #     See :doc:`Device.compute_input_convergence
+    #     </devices/device_methods/compute_input_convergence>`
+    #     for more details.
+    
     def __init__( self, *,
                   UA = None,
                   rated_effectiveness = None,

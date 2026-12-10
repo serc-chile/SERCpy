@@ -257,14 +257,6 @@ class StorageTank( Device ):
         </devices/device_methods/set_convergence_criteria>`
         for more details.
     
-    compute_input_convergence
-        Determine whether the inputs received by the `StorageTank`
-        instance in subsequent iterations
-        of a simulation time step have converged.
-        See :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`
-        for more details.
-    
     update_state
         Method that updates the temperature of the tank's nodes.
         The attributes listed in the section "Attributes updated by the
@@ -273,6 +265,15 @@ class StorageTank( Device ):
         for more details.
     
     """
+    
+    # compute_input_convergence
+    #     Determine whether the inputs received by the `StorageTank`
+    #     instance in subsequent iterations
+    #     of a simulation time step have converged.
+    #     See :doc:`Device.compute_input_convergence
+    #     </devices/device_methods/compute_input_convergence>`
+    #     for more details.
+    
     def __init__( self, *,
                   volume = None,
                   aspect_ratio = None,

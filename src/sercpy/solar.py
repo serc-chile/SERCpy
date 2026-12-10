@@ -993,14 +993,6 @@ class SolarField( Device ):
         </devices/device_methods/set_convergence_criteria>`
         for more details.
     
-    compute_input_convergence
-        Determine whether the inputs received by the `SolarField`
-        instance in subsequent iterations
-        of a simulation time step have converged.
-        See :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`
-        for more details.
-    
     :doc:`compute_incidence_angles <solarfield_methods/compute_incidence_angles>`
         Method to compute the angles of
         incidence of direct irradiance from the solar position.
@@ -1011,6 +1003,14 @@ class SolarField( Device ):
     
     
     """
+    
+    # compute_input_convergence
+    #     Determine whether the inputs received by the `SolarField`
+    #     instance in subsequent iterations
+    #     of a simulation time step have converged.
+    #     See :doc:`Device.compute_input_convergence
+    #     </devices/device_methods/compute_input_convergence>`
+    #     for more details.
     
     def __init__( self, *,
             
