@@ -139,46 +139,76 @@ class HeatExchanger( Device ):
     constant_effectiveness : bool
         Boolean value with the value `True` if the constant
         effectiveness model is being used instead of the effectiveness-NTU model.
+        
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    convergence : bool
+        Boolean value stating whether convergence was achieved
+        when computing the heat exchanger's outputs.
+        See the attribute `convergence`
+        in the :doc:`documentation of the Device base class
+        </devices/device_class>`.
     
     effectiveness : float
-        Effectiveness of the heat exchanger. If the :math:`\varepsilon`-NTU model
-        is being used, it corresponds to the value obtained the last time the
-        method `HeatExchanger.compute_outputs` was called. Otherwise, it is the
-        constant effectiveness of the heat exchanger.
-        
-    convergence : bool
-        Boolean value stating whether convergence was achieved the last time the
-        method `HeatExchanger.compute_outputs` was called. The concept of
-        "convergence" refers to whether the inputs of the `HeatExchanger`
-        instance are similar enough in consecutive iterations of a simulation
-        time step, so that no further computation is needed.
+        Effectiveness of the heat exchanger. This value is **only** updated
+        by the method `compute_outputs` if the math:`\varepsilon`-NTU model
+        is used by the `HeatExchanger` instance. Otherwise, the constant
+        effectiveness model is used, and this attribute is therefore a constant.
     
     useful_power : float
         Useful power transferred to the load flow (W). The word 'useful'
         is used to differentiate this value from the power used to
-        generate undesired vapor that is then released. This attribute
-        gets updated every time the method `HeatExchanger.compute_outputs` is called.
+        generate undesired vapor that is then released.
     
     wasted_power : float
         Thermal power used to generate undesired vapor that is then
-        released (W). This attribute gets updated every time the
-        method `HeatExchanger.compute_outputs` is called.
+        released (W).
     
     vapor_flowrate : float
         Undesired vapor being released from the heat exchanger (kg/s).
-        This attribute gets updated every time the method
-        `HeatExchanger.compute_outputs` is called.
     
     iterations : int
-        Number of iterations carried out the last time the method
-        `HeatExchanger.compute_outputs` was called. An iteration
-        process is only necessary when undesired vapor is being
-        produced and released on the load side of the heat exchanger.
+        Number of internal iterations carried out when computing the
+        heat exchanger's outputs.
     
     vapor_release_convergence : bool
-        Boolean value stating whether convergence for the vapor release
-        modeling was achieved the last time the method `HeatExchanger.compute_outputs`
-        was called. If no vapor is released, this value will be `True`.
+        Boolean value stating whether the algorithm for computing the vapor
+        release reached convergence when computing the heat exchanger's outputs.
+        If no vapor is released, this value is set to `True`.
+    
+    Methods
+    -------
+    compute_outputs
+        Method to compute the outputs of the `HeatExchanger` instance.
+        Besides the flow conditions in the heat exchanger's
+        :ref:`outlets <class_outlet>`, the attributes listed
+        in the section "Attributes updated by the
+        method compute_outputs" are updated by this method.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_connections
+        Establish the devices to which the pump is connected.
+        Expected keyword arguments are `inlet` and `controller`.
+        See :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria of the
+        `Pump` instance inside a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
+    compute_input_convergence
+        Determine whether the inputs received by the `Pump`
+        instance in subsequent iterations
+        of a simulation time step have converged.
+        See :doc:`Device.compute_input_convergence
+        </devices/device_methods/compute_input_convergence>`
+        for more details.
     
     """
     def __init__( self, *,
