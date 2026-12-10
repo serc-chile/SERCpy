@@ -1991,20 +1991,81 @@ class DemandProfile:
         
         return flowrate, demanded_power, T_in, T_set
     
-    def _return_lists_from_date_range(self, date_range ):
+    def _process_datetime( self, datetime ):
+        
+        try:
+            month = datetime.month
+        except AttributeError:
+            try:
+                month = datetime[ 'month' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'month' (for single instants in time).")
+        
+        try:
+            day = datetime.day
+        except AttributeError:
+            try:
+                day = datetime[ 'day' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'day' (for single instants in time).")
+        
+        try:
+            hour = datetime.hour
+        except AttributeError:
+            try:
+                hour = datetime[ 'hour' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'hour' (for single instants in time).")
+        
+        try:
+            minute = datetime.minute
+        except AttributeError:
+            try:
+                minute = datetime[ 'minute' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'minute' (for single instants in time).")
+        
+        try:
+            assert month.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' must be an integer value.")
+        
+        try:
+            assert day.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be an integer value.")
+        
+        try:
+            assert hour.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' must be an integer value.")
+        
+        try:
+            assert minute.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' must be an integer value.")
+        
+        month = int( month )
+        day = int( day )
+        hour = int( hour )
+        minute = int( minute )
+        
+        return month, day, hour, minute
+    
+    def _return_lists_from_datetimeindex(self, datetimeindex ):
         """
         Private method that takes a pandas.DatetimeIndex instance and generates 4 lists of values containing the demand conditions (flowrate, demanded_power, T_in, T_set) for each instant contained in the input
-
+        
         Parameters
         ----------
-        date_range : pandas.DateTimeindex
+        datetimeindex : pandas.DateTimeindex
             Object that specifies the set of instants for which the demand conditions must be returned.
-
+        
         Raises
         ------
         ValueError
             If the input value does not match the expected type.
-
+        
         Returns
         -------
         flowrate_list : list of float
@@ -2015,18 +2076,18 @@ class DemandProfile:
             List containing the inlet temperature values (C).
         T_set_list : list of float
             List containing the setpoint temperature values (C).
-
+        
         """
         
-        if not type( date_range ) is pd.DatetimeIndex:
-            raise ValueError("DemandProfile._return_lists_from_date_range: type of date_range must be pandas.DatetimeIndex.")
+        if not type( datetimeindex ) is pd.DatetimeIndex:
+            raise ValueError("DemandProfile._return_lists_from_datetimeindex: type of datetimeindex must be pandas.DatetimeIndex.")
         
         flowrate_list = []
         demanded_power_list = []
         T_in_list = []
         T_set_list = []
         
-        for dt in date_range:
+        for dt in datetimeindex:
             flowrate, demanded_power, T_in, T_set = self._return_single_instant(dt.month, dt.day, dt.hour, dt.minute)
             
             flowrate_list.append( flowrate )
@@ -2036,193 +2097,363 @@ class DemandProfile:
         
         return flowrate_list, demanded_power_list, T_in_list, T_set_list
     
-    def get_demand_conditions(self, *args, **kwargs ):
+    def get_demand_conditions(
+            
+            self, time, *,
+            
+            flowrate_units = None,
+            power_units = None,
+            temp_units = None,
+            T_units = None ):
         """
-        Retrieve the demand conditions for a certain instant or time period.
+        Method to get the demand conditions under which the system operates.
         
-        The standard way of obtaining the demand conditions for a single instant in time is by providing a `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime-objects>`_ instance as the only positional argument. See ****kwargs** for an alternative way.
+        This method has two main modes:
+            
+            1. The conditions for a single instant in
+               time are asked for. In this case,
+               the argument `time` should be an object with the attributes
+               `month`, `day`, `hour`, and `minute` (e.g. a
+               `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_
+               instance). In this case a dictionary with the keys `"flowrate"`,
+               `"demanded_power"`, `"T_in"`, `"T_set"`.
+             
+            2. The conditions for a time series is asked for. In this case, the
+               the argument `time` should be an instance of 
+               `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_.
+               A `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+               is returned. The columns of the `DataFrame` has the same names as
+               the dictionary keys mentioned above. Additionally,
+               the `DataFrame` has a column with the name `"timestamp"` with the
+               same time instants of the argument `time`.
         
-        The conditions for a time period can be obtained either by providing two `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime-objects>`_ instances, or a single `pandas.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_, as positional arguments.
-        In the former case, a `pandas.DatetimeIndex` instance is generated internally using the first datetime as start and the second datetime as end. See ****kwargs** to customize other details of the `DatetimeIndex` instance.
-        
-        If the conditions for a single instant are asked for, this method returns a `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ with the following keys:
-            
-            - `"flowrate"`: Flowrate value in kg/s, unless a different unit is specified by the user.
-            - `"demanded_power"`: Thermal power demanded, obtained from the flowrate and the enthalpy change between the inlet temperature and the setpoint. The unit is W unless a different unit is specified by the user.
-            - `"T_in"`: Temperature of the flow when it enters the heating system. The units are C unless a different unit is specified by the user.
-            - `"T_set"`: Setpoint of the heating system, i.e. the temperature with which the heat transfer fluid is meant to leave the heating system. The units are C unless other units are specified by the user.
-            
-        If the conditions for a time period are asked for, this method returns a `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_. The first column of the `DataFrame` is called `"timestamp"` and it stores all the instants considered when computing the result.
-        The other columns of the DataFrame have the same names as the keys of the dictionary mentioned above, and store the same variables.
-            
         Parameters
         ----------
-        *args : `datetime.datetime` or similar, or `pandas.DatetimeIndex`
-            Positional arguments. No keyword allowed.
-            
-            The function returns the results for a single instant in time if only one `datetime.datetime` instance is provided as positional argument.
-            
-            On the other hand, the function returns the result for a time period if:
-                
-                - Two `datetime.datetime` instances are provided as positional arguments.
-                - A `pandas.DatetimeIndex` instance is provided as the only positional argument.
+        time : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_ or similar, or `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
+            Datetime or set of datetimes for
+            which the demand conditions are needed.
+            If this argument is not a
+            `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
+            instance, it is assumed that a signle instant in time is being specified.
+            Hence, it is expected that this argument has the attributes
+            `month`, `day`, `hour` and `minute`.
         
-        **kwargs :
-            Keyword arguments. Accepted argument names are:
-                
-                - `month`, `day`, `hour` and `minute`, when provided together, can replace a `datetime.datetime` instance to get the conditions for a single instant in time. The expected type for all these arguments is `int`, with ranges 1 to 12, 1 to 31, 0 to 23, and 0 to 59, respectively.
-                
-                - `flowrate_units`, `power_units`, and `temp_units` can be used to customize the units for the values of flowrate, power, and temperature, respectively. `T_units` is an allowed alias for `temp_units`. See :doc:`/units/units`.
-                
-                - `inclusive`, `freq`, and `tz` can be used to customize the generation of the `pandas.DatetimeIndex` instance. These keyword arguments are thus only taken into account when two `datetime.datetime` instances are provided as positional arguments. See `pandas.date_range <https://pandas.pydata.org/docs/reference/api/pandas.date_range.html>`_
+        flowrate_units : str, optional
+            Units in which the flowrate should be returned.
+            If not provided, `"kg/s"` is assumed.
+        
+        power_units : str, optional
+            Units in which the demanded power should be returned.
+            If not provided, `"W"` is assumed.
+        
+        temp_units : str, optional
+            Units in which the temperatures (`T_set` and `T_in`) should be returned.
+            If not provided, `"°C"` is assumed.
+        
+        T_units : str, optional
+            Alias for `temp_units`.
 
         Returns
         -------
-        `dict` or `pandas.DataFrame`
-            A `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ is returned when the conditions for a single instant in time are asked for. This dictionary has the following keys:
-                
-                - `"flowrate"`: Flowrate value in kg/s, unless a different unit is specified by the user (see ****kwargs**).
-                - `"demanded_power"`: Thermal power demanded, obtained from the flowrate and the enthalpy change between the inlet temperature and the setpoint. The unit is W unless a different unit is specified by the user (see ****kwargs**).
-                - `"T_in"`: Temperature of the flow when it enters the heating system. The unit is °C unless a different unit is specified by the user (see ****kwargs**).
-                - `"T_set"`: Setpoint of the heating system, i.e. the temperature with which the heat transfer fluid is meant to leave the heating system. The unit is °C unless other units are specified by the user (see ****kwargs**).
-            
-            A `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_ is returned when the conditions for a time period are asked for. The first column of the `DataFrame` is called `"timestamp"` and it stores all the instants considered when computing the result.
-            The other columns of the DataFrame have the same names as the keys of the dictionary mentioned above, and store the same variables.
+        demand_conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+            DESCRIPTION.
+
         """
         
-        if len( args ) == 0 or ( len( args ) == 1 and type( args[0] ) is not pd.DatetimeIndex ):
+        if type( time ) is pd.DatetimeIndex:
+            flowrate, demanded_power, T_in, T_set = self._return_lists_from_date_range( time )
             
-            if len( args ) == 0:
-                if not ("month" in kwargs and "day" in kwargs and "hour" in kwargs and "minute" in kwargs):
-                    raise KeyError("DemandPorfile.get_demand_conditions: If no datetime is provided, the keyword arguments 'month', 'day', 'hour', and 'minute' must be provided.")
-                month = kwargs[ "month" ]
-                day = kwargs[ "day" ]
-                hour = kwargs[ "hour" ]
-                minute = kwargs[ "minute" ]
-                
-            else:
+        else:
             
-                dt = args[0]
-                
-                if type(dt) is dict:
-                    dt = SimpleNamespace( **dt )
-                
-                if not all([ hasattr( dt, attribute ) for attribute in [ "month", "day", "hour", "minute" ] ] ):
-                    raise ValueError("DemandProfile.get_demand_conditions: Unable to obtain attributes 'month', 'day', 'hour' and 'minute' from input.")
-                month = int(dt.month)
-                day = int(dt.day)
-                hour = int(dt.hour)
-                minute = int(dt.minute)
-                
-            try:
-                month = int(month)
-                day = int(day)
-                hour = int(hour)
-                minute = int(minute)
-            except:
-                raise ValueError("DemandProfile.get_demand_conditions: Values 'month', 'day', 'hour', and 'minute' must be convertible to type 'float'.")
+            month, day, hour, minute = self._process_datetime( time )
+            flowrate, demanded_power, T_in, T_set = self._return_single_instant( month, day, hour, minute )
             
-            if not (month >= 1 and month <= 12):
-                raise ValueError("DemandProfile._return_single_instant: Month value is not within the accepted range.")
-            if not ( ( day >= 1 and day <= month_days[ month - 1 ] ) or ( month == 2 and day == 29 ) ):
-                raise ValueError("DemandProfile._return_single_instant: Day value is not within the accepted range.")
-            if not (hour >= 0 and hour <= 23):
-                raise ValueError("DemandProfile._return_single_instant: Hour value is not within the accepted range.")
-            if not (minute >= 0 and minute <= 59):
-                raise ValueError("DemandProfile._return_single_instant: Minute value is not within the accepted range.")
-            
-            flowrate, demanded_power, T_in, T_set = self._return_single_instant(month, day, hour, minute)
-            
-            if "flowrate_units" in kwargs:
-                fluid_density = self._fluid.state( T = T_set ).D
-                flowrate = convert_units(flowrate, "kg/s", kwargs[ "flowrate_units" ], density = fluid_density)
-            if "power_units" in kwargs:
-                demanded_power = convert_units(demanded_power, 'W', kwargs[ "power_units" ])
-            if "temp_units" in kwargs:
-                T_in = convert_units(T_in, 'C', kwargs[ "temp_units" ])
-                T_set = convert_units(T_set, 'C', kwargs[ "temp_units" ])
-            elif "T_units" in kwargs:
-                T_in = convert_units(T_in, 'C', kwargs[ "T_units" ])
-                T_set = convert_units(T_set, 'C', kwargs[ "T_units" ])
-                
-            return {
-                
-                'flowrate': flowrate,
-                'demanded_power': demanded_power,
-                'T_in': T_in,
-                'T_set': T_set,
-                
-                }
+        assert all( [ type( variable ) in [ float, list ] for variable in [ flowrate, demanded_power, T_in, T_set ] ] )
         
-        elif type( args[0] ) is pd.DatetimeIndex or len( args ) == 2:
+        if flowrate_units is not None:
             
-            if type( args[0] ) is pd.DatetimeIndex:
+            try:
+                assert get_unit_types( flowrate_units ) in [ 'mass / time', 'volume / time' ]
+            except:
+                raise ValueError("DemandProfile.get_demand_conditions: Argument 'flowrate_units' was not recognized as valid units for flowrate.")
             
-                if len( args ) != 1:
-                    raise ValueError("DemandProfile.get_demand_conditions: Only one positional argument must be provided if the first argument is a pandas.DatetimeIndex object.")
-            
-                date_range = args[ 0 ]
+            if type( flowrate ) is list:
                 
-            else:
+                assert type( T_set ) is list
+                assert len( flowrate ) == len( T_set )
                 
-                if "inlcusive" in kwargs:
-                    inclusive = kwargs[ "inclusive" ]
-                else:
-                    inclusive = 'both'
-                    
-                if "freq" in kwargs:
-                    freq = kwargs[ "freq" ]
-                else:
-                    freq = "min"
-                    
-                if "tz" in kwargs:
-                    tz = kwargs[ "tz" ]
-                else:
-                    tz = None
-
-                try:
-                    date_range = pd.date_range( args[0], args[1], freq = freq, tz = tz, inclusive = inclusive )
-                except:
-                    raise ValueError("DemandProfile.get_demand_conditions: No pandas.DatetimeIndex could be generated from the arguments provided.")
-                
-            flowrate_list, demanded_power_list, T_in_list, T_set_list = self._return_lists_from_date_range( date_range )
-            
-            if "flowrate_units" in kwargs:
                 # Density must be computed for each value of T_set which could be variable
                 # Time is spared by indentifying portions with constant setpoint temperature
                 
-                a = np.asarray(T_set_list)
+                a = np.asarray( T_set )
                 T_set_breaks = a[1:] != a[:-1]
                 T_set_change_indexes = np.flatnonzero( T_set_breaks ) + 1
-                T_set_change_indexes = [ 0 ] + T_set_change_indexes.astype(float).tolist() + [ len( T_set_list ) ]
+                T_set_change_indexes = [ 0 ] + T_set_change_indexes.astype(int).tolist() + [ len( T_set ) ]
                 
                 flowrates_converted = []
                 for i in range( len( T_set_change_indexes ) - 1 ):
                     index_start = T_set_change_indexes[ i ]
                     index_end = T_set_change_indexes[ i + 1 ]
-                    fluid_density = self._fluid_density.state( T = T_set_list[ index_start ] ).D
-                    flowrates_converted = np.concatenate( ( flowrates_converted, convert_units( flowrate_list[ index_start : index_end ], "kg/s", kwargs[ "flowrate_units" ], density = fluid_density ) ), )
+                    fluid_density = self._fluid.state( T = T_set[ index_start ] ).D
+                    flowrates_converted = np.concatenate( ( flowrates_converted, convert_units( flowrate[ index_start : index_end ], "kg/s", flowrate_units, density = fluid_density ) ), )
+                flowrate = flowrates_converted.astype(float).tolist()
                 
-                flowrate_list = flowrates_converted
-                assert len( flowrate_list ) == len( T_set_list )
-            if "power_units" in kwargs:
-                demanded_power_list = convert_units( demanded_power_list, 'W', kwargs[ "power_units" ] )
-            if "temp_units" in kwargs:
-                T_in_list = convert_units( T_in_list, 'C', kwargs[ "temp_units" ] )
-                T_set_list = convert_units( T_set_list, 'C', kwargs[ "temp_units" ] )
-            elif "T_units" in kwargs:
-                T_in_list = convert_units( T_in_list, 'C', kwargs[ "T_units" ] )
-                T_set_list = convert_units( T_set_list, 'C', kwargs[ "T_units" ] )
-            
-            df = pd.DataFrame.from_dict( {
+            else:
                 
-                "timestamp": date_range,
-                "flowrate": flowrate_list,
-                "demanded_power": demanded_power_list,
-                "T_in": T_in_list,
-                "T_set": T_set_list, } )
+                assert type( T_set ) is float
+                fluid_density = self._fluid.state( T = T_set ).D
+                flowrate = convert_units(flowrate, 'kg/s', flowrate_units, density = fluid_density)
+        
+        if power_units is not None:
             
-            return df
+            try:
+                assert get_unit_types( power_units ) == 'power'
+            except:
+                raise ValueError("DemandProfile.get_demand_conditions: Argument 'power_units' was not recognized as valid units for power.")
+            
+            demanded_power = convert_units(demanded_power, 'W', power_units)
+            
+            if type( demanded_power ) is np.ndarray:
+                demanded_power = demanded_power.astype( float ).tolist()
+        
+        if temp_units is not None or T_units is not None:
+            
+            if temp_units is not None and T_units is not None:
+                raise TypeError("DemandProfile.get_demand_conditions: Arguments 'temp_units' and 'T_units' cannot be both provided at the same time.")
+            
+            if T_units is not None:
+                temp_units = T_units
+                
+            try:
+                assert get_unit_types( temp_units ) == 'temperature'
+            except:
+                raise ValueError("DemandProfile.get_demand_conditions: Temperature units provided were not recognized as valid units for temperature.")
+            
+            T_in = convert_units(T_in, '°C', temp_units)
+            if type( T_in ) is np.ndarray:
+                T_in = T_in.astype( float ).tolist()
+            
+            T_set = convert_units(T_set, '°C', temp_units)
+            if type( T_set ) is np.ndarray:
+                T_set = T_set.astype( float ).tolist()
+        
+        if type( flowrate ) is float:
+            
+            assert type( demanded_power ) is float
+            assert type( T_in ) is float
+            assert type( T_set ) is float
+            
+            return {
+                
+                'flowrate': flowrate,
+                'demanded_power': demanded_power,
+                'T_in': T_in,
+                'T_set': T_set }
         
         else:
-            raise ValueError("DemandProfile.get_demand_conditions: Incorrect arguments.")
+            
+            assert type( flowrate ) is list
+            assert type( demanded_power ) is list
+            assert type( T_in ) is list
+            assert type( T_set ) is list
+            assert type( time ) is pd.DatetimeIndex
+            
+            return pd.DataFrame.from_dict( {
+                
+                "timestamp": time,
+                "flowrate": flowrate,
+                "demanded_power": demanded_power,
+                "T_in": T_in,
+                "T_set": T_set, } )
+        
+                
+    # def get_demand_conditions(self, *args, **kwargs ):
+    #     """
+    #     Retrieve the demand conditions for a certain instant or time period.
+        
+    #     The standard way of obtaining the demand conditions for a single instant in time is by providing a `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime-objects>`_ instance as the only positional argument. See ****kwargs** for an alternative way.
+        
+    #     The conditions for a time period can be obtained either by providing two `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime-objects>`_ instances, or a single `pandas.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_, as positional arguments.
+    #     In the former case, a `pandas.DatetimeIndex` instance is generated internally using the first datetime as start and the second datetime as end. See ****kwargs** to customize other details of the `DatetimeIndex` instance.
+        
+    #     If the conditions for a single instant are asked for, this method returns a `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ with the following keys:
+            
+    #         - `"flowrate"`: Flowrate value in kg/s, unless a different unit is specified by the user.
+    #         - `"demanded_power"`: Thermal power demanded, obtained from the flowrate and the enthalpy change between the inlet temperature and the setpoint. The unit is W unless a different unit is specified by the user.
+    #         - `"T_in"`: Temperature of the flow when it enters the heating system. The units are C unless a different unit is specified by the user.
+    #         - `"T_set"`: Setpoint of the heating system, i.e. the temperature with which the heat transfer fluid is meant to leave the heating system. The units are C unless other units are specified by the user.
+            
+    #     If the conditions for a time period are asked for, this method returns a `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_. The first column of the `DataFrame` is called `"timestamp"` and it stores all the instants considered when computing the result.
+    #     The other columns of the DataFrame have the same names as the keys of the dictionary mentioned above, and store the same variables.
+            
+    #     Parameters
+    #     ----------
+    #     *args : `datetime.datetime` or similar, or `pandas.DatetimeIndex`
+    #         Positional arguments. No keyword allowed.
+            
+    #         The function returns the results for a single instant in time if only one `datetime.datetime` instance is provided as positional argument.
+            
+    #         On the other hand, the function returns the result for a time period if:
+                
+    #             - Two `datetime.datetime` instances are provided as positional arguments.
+    #             - A `pandas.DatetimeIndex` instance is provided as the only positional argument.
+        
+    #     **kwargs :
+    #         Keyword arguments. Accepted argument names are:
+                
+    #             - `month`, `day`, `hour` and `minute`, when provided together, can replace a `datetime.datetime` instance to get the conditions for a single instant in time. The expected type for all these arguments is `int`, with ranges 1 to 12, 1 to 31, 0 to 23, and 0 to 59, respectively.
+                
+    #             - `flowrate_units`, `power_units`, and `temp_units` can be used to customize the units for the values of flowrate, power, and temperature, respectively. `T_units` is an allowed alias for `temp_units`. See :doc:`/units/units`.
+                
+    #             - `inclusive`, `freq`, and `tz` can be used to customize the generation of the `pandas.DatetimeIndex` instance. These keyword arguments are thus only taken into account when two `datetime.datetime` instances are provided as positional arguments. See `pandas.date_range <https://pandas.pydata.org/docs/reference/api/pandas.date_range.html>`_
+
+    #     Returns
+    #     -------
+    #     `dict` or `pandas.DataFrame`
+    #         A `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ is returned when the conditions for a single instant in time are asked for. This dictionary has the following keys:
+                
+    #             - `"flowrate"`: Flowrate value in kg/s, unless a different unit is specified by the user (see ****kwargs**).
+    #             - `"demanded_power"`: Thermal power demanded, obtained from the flowrate and the enthalpy change between the inlet temperature and the setpoint. The unit is W unless a different unit is specified by the user (see ****kwargs**).
+    #             - `"T_in"`: Temperature of the flow when it enters the heating system. The unit is °C unless a different unit is specified by the user (see ****kwargs**).
+    #             - `"T_set"`: Setpoint of the heating system, i.e. the temperature with which the heat transfer fluid is meant to leave the heating system. The unit is °C unless other units are specified by the user (see ****kwargs**).
+            
+    #         A `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_ is returned when the conditions for a time period are asked for. The first column of the `DataFrame` is called `"timestamp"` and it stores all the instants considered when computing the result.
+    #         The other columns of the DataFrame have the same names as the keys of the dictionary mentioned above, and store the same variables.
+    #     """
+        
+    #     if len( args ) == 0 or ( len( args ) == 1 and type( args[0] ) is not pd.DatetimeIndex ):
+            
+    #         if len( args ) == 0:
+    #             if not ("month" in kwargs and "day" in kwargs and "hour" in kwargs and "minute" in kwargs):
+    #                 raise KeyError("DemandPorfile.get_demand_conditions: If no datetime is provided, the keyword arguments 'month', 'day', 'hour', and 'minute' must be provided.")
+    #             month = kwargs[ "month" ]
+    #             day = kwargs[ "day" ]
+    #             hour = kwargs[ "hour" ]
+    #             minute = kwargs[ "minute" ]
+                
+    #         else:
+            
+    #             dt = args[0]
+                
+    #             if type(dt) is dict:
+    #                 dt = SimpleNamespace( **dt )
+                
+    #             if not all([ hasattr( dt, attribute ) for attribute in [ "month", "day", "hour", "minute" ] ] ):
+    #                 raise ValueError("DemandProfile.get_demand_conditions: Unable to obtain attributes 'month', 'day', 'hour' and 'minute' from input.")
+    #             month = int(dt.month)
+    #             day = int(dt.day)
+    #             hour = int(dt.hour)
+    #             minute = int(dt.minute)
+                
+    #         try:
+    #             month = int(month)
+    #             day = int(day)
+    #             hour = int(hour)
+    #             minute = int(minute)
+    #         except:
+    #             raise ValueError("DemandProfile.get_demand_conditions: Values 'month', 'day', 'hour', and 'minute' must be convertible to type 'float'.")
+            
+    #         if not (month >= 1 and month <= 12):
+    #             raise ValueError("DemandProfile._return_single_instant: Month value is not within the accepted range.")
+    #         if not ( ( day >= 1 and day <= month_days[ month - 1 ] ) or ( month == 2 and day == 29 ) ):
+    #             raise ValueError("DemandProfile._return_single_instant: Day value is not within the accepted range.")
+    #         if not (hour >= 0 and hour <= 23):
+    #             raise ValueError("DemandProfile._return_single_instant: Hour value is not within the accepted range.")
+    #         if not (minute >= 0 and minute <= 59):
+    #             raise ValueError("DemandProfile._return_single_instant: Minute value is not within the accepted range.")
+            
+    #         flowrate, demanded_power, T_in, T_set = self._return_single_instant(month, day, hour, minute)
+            
+    #         if "flowrate_units" in kwargs:
+    #             fluid_density = self._fluid.state( T = T_set ).D
+    #             flowrate = convert_units(flowrate, "kg/s", kwargs[ "flowrate_units" ], density = fluid_density)
+    #         if "power_units" in kwargs:
+    #             demanded_power = convert_units(demanded_power, 'W', kwargs[ "power_units" ])
+    #         if "temp_units" in kwargs:
+    #             T_in = convert_units(T_in, 'C', kwargs[ "temp_units" ])
+    #             T_set = convert_units(T_set, 'C', kwargs[ "temp_units" ])
+    #         elif "T_units" in kwargs:
+    #             T_in = convert_units(T_in, 'C', kwargs[ "T_units" ])
+    #             T_set = convert_units(T_set, 'C', kwargs[ "T_units" ])
+                
+    #         return {
+                
+    #             'flowrate': flowrate,
+    #             'demanded_power': demanded_power,
+    #             'T_in': T_in,
+    #             'T_set': T_set,
+                
+    #             }
+        
+    #     elif type( args[0] ) is pd.DatetimeIndex or len( args ) == 2:
+            
+    #         if type( args[0] ) is pd.DatetimeIndex:
+            
+    #             if len( args ) != 1:
+    #                 raise ValueError("DemandProfile.get_demand_conditions: Only one positional argument must be provided if the first argument is a pandas.DatetimeIndex object.")
+            
+    #             date_range = args[ 0 ]
+                
+    #         else:
+                
+    #             if "inlcusive" in kwargs:
+    #                 inclusive = kwargs[ "inclusive" ]
+    #             else:
+    #                 inclusive = 'both'
+                    
+    #             if "freq" in kwargs:
+    #                 freq = kwargs[ "freq" ]
+    #             else:
+    #                 freq = "min"
+                    
+    #             if "tz" in kwargs:
+    #                 tz = kwargs[ "tz" ]
+    #             else:
+    #                 tz = None
+
+    #             try:
+    #                 date_range = pd.date_range( args[0], args[1], freq = freq, tz = tz, inclusive = inclusive )
+    #             except:
+    #                 raise ValueError("DemandProfile.get_demand_conditions: No pandas.DatetimeIndex could be generated from the arguments provided.")
+                
+    #         flowrate_list, demanded_power_list, T_in_list, T_set_list = self._return_lists_from_date_range( date_range )
+            
+    #         if "flowrate_units" in kwargs:
+    #             # Density must be computed for each value of T_set which could be variable
+    #             # Time is spared by indentifying portions with constant setpoint temperature
+                
+    #             a = np.asarray(T_set_list)
+    #             T_set_breaks = a[1:] != a[:-1]
+    #             T_set_change_indexes = np.flatnonzero( T_set_breaks ) + 1
+    #             T_set_change_indexes = [ 0 ] + T_set_change_indexes.astype(float).tolist() + [ len( T_set_list ) ]
+                
+    #             flowrates_converted = []
+    #             for i in range( len( T_set_change_indexes ) - 1 ):
+    #                 index_start = T_set_change_indexes[ i ]
+    #                 index_end = T_set_change_indexes[ i + 1 ]
+    #                 fluid_density = self._fluid_density.state( T = T_set_list[ index_start ] ).D
+    #                 flowrates_converted = np.concatenate( ( flowrates_converted, convert_units( flowrate_list[ index_start : index_end ], "kg/s", kwargs[ "flowrate_units" ], density = fluid_density ) ), )
+                
+    #             flowrate_list = flowrates_converted
+    #             assert len( flowrate_list ) == len( T_set_list )
+    #         if "power_units" in kwargs:
+    #             demanded_power_list = convert_units( demanded_power_list, 'W', kwargs[ "power_units" ] )
+    #         if "temp_units" in kwargs:
+    #             T_in_list = convert_units( T_in_list, 'C', kwargs[ "temp_units" ] )
+    #             T_set_list = convert_units( T_set_list, 'C', kwargs[ "temp_units" ] )
+    #         elif "T_units" in kwargs:
+    #             T_in_list = convert_units( T_in_list, 'C', kwargs[ "T_units" ] )
+    #             T_set_list = convert_units( T_set_list, 'C', kwargs[ "T_units" ] )
+            
+    #         df = pd.DataFrame.from_dict( {
+                
+    #             "timestamp": date_range,
+    #             "flowrate": flowrate_list,
+    #             "demanded_power": demanded_power_list,
+    #             "T_in": T_in_list,
+    #             "T_set": T_set_list, } )
+            
+    #         return df
+        
+    #     else:
+    #         raise ValueError("DemandProfile.get_demand_conditions: Incorrect arguments.")
