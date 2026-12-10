@@ -1756,7 +1756,8 @@ class SolarField( Device ):
         incidence of direct irradiance from the solar position.
         
         The orientation of the solar
-        field (coll_tilt, coll_azimuth)
+        field (defined by the attributes
+        `coll_tilt` and `coll_azimuth`)
         must be already defined.
         
         The values returned by this method are:
