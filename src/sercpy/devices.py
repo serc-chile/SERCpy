@@ -21,7 +21,7 @@ class Outlet:
            These features are: its thermodynamic state and its flowrate.
            This is done by assigning the attributes discussed below,
            and should be done as part of the tasks carried out by
-           the :doc`method compute_outputs 
+           the :doc:`method compute_outputs 
            </devices/device_methods/compute_outputs>`
            of the device to which
            the `Outlet` instance belongs.
