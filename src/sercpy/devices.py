@@ -258,26 +258,31 @@ class Device:
         in terms of relative differences but in terms of **absolute**
         differences (°C for temperature, J/kg for specific enthalpy).
         Moreover, it is only mandatory to set a tolerance for **ONE**
-        of these two quantities (it is allowed to specify both of them as well).
+        of these two quantities
+        (it is allowed to specify both of them as well).
         
-        There are two ways of setting the tolerances for temperature and specific enthalpy:
+        There are two ways of setting the tolerances
+        for temperature and specific enthalpy:
             
-            - By directly setting their values (e.g. 0.01 °C for temperature, 50 J/kg for enthalpy).
-            - By setting a "normalization range". The absolute tolerance is
-              then determined with the result `relative_tolerance * normalization_range`.
-              E.g.: if the value of `relative_tolerance` has been set to 1e-3,
-              and the normalization range for temperature is set to 30 °C
-              (which may be the difference between the maximum and
-              minimum temperatures at which the system operates),
-              then the absolute tolerance for temperature would be 0.03 °C.
-              A normalization range may also be specified as a
-              pair (i.e. a tuple or list of two numbers);
-              in that case the two numbers are interpreted
+            - By directly setting their values
+              (e.g. 0.01 °C for temperature, 50 J/kg for enthalpy).
+            - By setting a "normalization range". The absolute
+              tolerance is then determined with the result
+              `relative_tolerance * normalization_range`.
+              For instance, if the value of `relative_tolerance` has been
+              set to `1e-3`, and the normalization range for temperature
+              is set to `30` (°C) (which may be the difference between
+              the maximum and minimum temperatures at which the system
+              operates), then the absolute tolerance for temperature
+              would be `0.03` (°C). A normalization range may also be
+              specified as a pair (i.e. a tuple or list of two numbers).
+              In that case, the two numbers are interpreted
               as the minimum and maximum value of the range,
               and therefore the difference between them is used.
         
-        **Only the first parameter is always needed. At least one of the four
-        latter parameters is needed. See the method's descritpion above for more details.**
+        **Only the first parameter is always needed.
+        At least one of the four latter parameters is needed.
+        See the method's descritpion above for more details.**
         
         Parameters
         ----------
@@ -286,16 +291,20 @@ class Device:
             temperature and specific enthalpy. Valid range: `1e-8` to `5e-2`.
         
         temp_tolerance : float, optional
-            Absolute temperature difference allowed (°C). Valid range: `1e-5` to `2`.
+            Absolute temperature difference allowed (°C).
+            Valid range: `1e-5` to `2`.
         
         h_tolerance : float, optional
-            Absolute enthalpy difference allowed (J/kg). Valid range: `1e-2` to `10000`.
+            Absolute enthalpy difference allowed (J/kg).
+            Valid range: `1e-2` to `10000`.
         
         temp_normalization_range : float or pair, optional
-            Normalization range for temperature. See the description above for more details.
+            Normalization range for temperature.
+            See the description above for more details.
         
         h_normalization_range : float or pair, optional
-            Normalization range for specific enthalpy. See the description above for more details.
+            Normalization range for specific enthalpy.
+            See the description above for more details.
         
         Returns
         -------
