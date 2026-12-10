@@ -663,6 +663,10 @@ class Device:
             :doc:`Controller </devices/controller/controller>`
                 Controller that produces the control signal for the device.
         
+        The objects provided as arguments to this method can then be retrieved
+        as attributes of the `Device` instance, with the same names as the
+        keywords provided to this method.
+        
         Parameters
         ----------
         **kwargs : :ref:`Outlet <class_outlet>` or :doc:`Controller </devices/controller/controller>`
@@ -691,10 +695,6 @@ class Device:
                   `controller`, without
                   any prefix or suffix. At most one controller is
                   allowed for each device.
-                  
-        The objects provided as arguments to this method can then be retrieved
-        as attributes of the `Device` instance, with the same names as the
-        keywords provided to this method.
         
         Raises
         ------
