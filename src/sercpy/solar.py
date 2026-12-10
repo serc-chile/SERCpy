@@ -1766,16 +1766,16 @@ class SolarField( Device ):
               to a vector normal to the collector's plane.
             
             - `longi`: Longitudinal angle. It corresponds to
-              the projection of aoi onto a plane that is normal
+              the projection of `aoi` onto a plane that is normal
               to the collector's horizontal (i.e. non-tilted) sides.
             
             - `trans`: Transversal angle. It corresponds to the
-              projection of aoi onto a plane that is
+              projection of `aoi` onto a plane that is
               normal to the collector's tilted sides.
         
         A subtlety needs to be clarified: The names
-        'longi' and 'trans' may suggest a relationship
-        to the angles that are used to compute
+        `longi` and `trans` may suggest a relationship
+        with the angles that are used to compute
         the IAM correction factor for tubular collectors.
         This is true, and it is the origin of the
         names that were given to these results.
