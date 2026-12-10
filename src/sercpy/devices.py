@@ -798,9 +798,10 @@ class Device:
         if the device being developed has an internal state
         that should **not** be updated in every iteration of a time step,
         but only one time when the computations for the
-        current time step have converged.
+        current time step have converged (or have been terminated without
+        reaching convergence).
         
-        An example for a device's internal state that must be updated
+        An example of a device's internal state that must be updated
         with this method is the temperature of a storage tank.
         
         Returns
