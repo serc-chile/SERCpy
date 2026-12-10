@@ -377,121 +377,75 @@ class Device:
 
     def compute_input_convergence( self, *, relative_inputs = None, state_inputs = None, prior = True ):
         """
-        Determine whether the inputs
-        received by the `Device` instance
-        in subsequent iterations of
-        a simulation time
-        step have converged.
+        Determine whether the inputs received by the `Device` instance
+        in subsequent iterations of a simulation time step have converged.
         
-        Unless overtly avoided by setting the
-        parameter `prior` to `False`, this method
-        updates the attribute `convergence` of the
-        `Device` instance.
+        Unless overtly avoided by setting the parameter `prior` to `False`,
+        this method computes the attribute `convergence` of the
+        :doc:`Device </devices/device_class>` instance.
         
-        This method is meant
-        to be called by the method
-        :doc:`compute_outputs
-        </devices/device_methods/compute_outputs>`,
-        which, as stated in
-        the method's documentation, should be
-        implemented in any
-        `Device`-derived class.
+        This method is meant to be called by the method
+        :doc:`compute_outputs </devices/device_methods/compute_outputs>`,
+        which, as stated in the method's documentation, should be
+        implemented in any :doc:`Device </devices/device_class>`-derived class.
         
         The tasks carried out by this method are:
             
-            - Comparing the current inputs
-              of the device with the inputs
-              received in the
-              previous iteration.
-              
-            - Determining whether the
-              variation of the inputs from one
-              iteration to the next one
-              is small enough to meet the convergence
-              criteria of the device.
-              These **convergence criteria** should have
-              been set previously
-              with the method
-              :doc:`Device.set_convergence_criteria
+            - Comparing the current inputs of the device with the inputs
+              received in the previous iteration.
+            
+            - Determining whether the variation of the inputs from one
+              iteration to the next one is small enough to meet the
+              convergence criteria of the device. These
+              **convergence criteria** should have been set previously
+              with the method :doc:`Device.set_convergence_criteria
               </devices/device_methods/set_convergence_criteria>`.
-              
-            - If convergence is **not**
-              achieved (i.e., the inputs have varied
-              more than the allowed margin),
-              then the "last inputs", which will
-              be compared with the
-              inputs received in the next iterations,
-              are updated to
-              the current input values.
+            
+            - If convergence is **not** achieved (i.e., the inputs have varied
+              more than the allowed margin), then the "last inputs", which will
+              be compared with the inputs received in the next iterations,
+              are updated to the current input values.
         
-        The parameter `prior` is an a-priori
-        value for convergence. If convergence
-        has not been achieved for
-        reasons external to the calculations carried
-        out by this method (for instance,
-        a pump is receiving a flowrate different
-        from the one it is producing),
-        then this parameter should be set to
-        `False`. In that case, the
-        computation of convergence is skipped since
-        it has already been stated
-        that convergence was not achieved.
-        **What is the purpose of calling
-        this method in this situation, then?**
-        The purpose is to update the "last
-        inputs" of the device, as discussed above.
+        The parameter `prior` is an a-priori value for convergence.
+        If convergence has not been achieved for reasons external to the
+        calculations carried out by this method (for instance, a pump is
+        receiving a flowrate different from the one it is producing),
+        then this parameter should be set to `False`. In that case, the
+        computation of convergence is skipped since it has already been
+        established that convergence was not achieved. **What is the
+        purpose of calling this method in this situation, then?** The purpose
+        is to update the "last inputs" of the device, as discussed above.
         
-        By default, this method
-        compares the inputs
-        recevied from the objects
-        explicitly defined as
-        "connections" with the method
-        :doc:`Device.set_connections
-        </devices/device_methods/set_connections>`.
-        This includes flowrates
-        and thermodynamic states stored by
-        :ref:`Outlet <class_outlet>` instances,
-        and control signals produced
-        by a :doc:`Controller
-        </devices/controller/controller>`.
+        By default, this method compares the inputs recevied from the objects
+        explicitly defined as "connections" with the method
+        :doc:`Device.set_connections </devices/device_methods/set_connections>`.
+        This includes flowrates and thermodynamic states stored by
+        :ref:`Outlet <class_outlet>` instances, and control signals produced
+        by a :doc:`Controller </devices/controller/controller>`.
         
-        If additional "inputs", besides
-        the ones that are obtained from the
-        "connections" just mentioned,
-        have to be considered by this method when
-        computing the input convergence,
-        they can be specified through
-        the parameters `relative_inputs` and
-        `state_inputs` (see below).
+        If additional "inputs", besides the ones that are obtained from the
+        "connections" just mentioned, have to be considered by this method when
+        computing the input convergence, they can be specified through
+        the parameters `relative_inputs` and `state_inputs` (see below).
         
         Parameters
         ----------
         relative_inputs : list of float, optional
-            List of **extra** relative
-            inputs, i.e., the ones that are not
-            obtained automatically from
-            the "connections" of the device (see
-            the description above). The
-            term "relative" implies that
-            inputs that correspond to
-            **temperature-** and **specific enthalpy**
-            values should **not** be
-            included in this list. Instead, they should
-            be provided through
-            the parameter `state_inputs`.
+            List of **extra** relative inputs, i.e., the ones that are not
+            obtained automatically from the "connections" of the device (see
+            the description above). The term "relative" implies that
+            inputs that correspond to **temperature-** and **specific enthalpy**
+            values should **not** be included in this list. Instead, they should
+            be provided through the parameter `state_inputs`.
         
         state_inputs : list of :doc:`FluidState </fluids/fluidstate_class>`, optional
-            List of **extra** fluid-state
-            inputs, i.e., the ones that are not
-            obtained automatically
-            from the "connections" of the device (see
+            List of **extra** fluid-state inputs, i.e., the ones that are not
+            obtained automatically from the "connections" of the device (see
             the description above).
         
         prior : bool, optional
-            When this parameter is `False`,
-            convergence is assumed as `False`
-            a-priori. Therefore, it
-            is not computed. If not provided,
+            When this parameter is `False`, convergence is assumed as `False`
+            a-priori. Therefore, it is not computed. If not provided,
             it defaults to `True`.
         
         Returns
