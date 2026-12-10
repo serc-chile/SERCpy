@@ -567,7 +567,8 @@ class SolarCollector:
         account the flowrate that the
         collector is operating with.
         
-        The aforementioned parameters were
+        The parameters that define this efficiency formula
+        (:math:`\eta_0`, :math:`a_1`, :math:`a_2`) were
         determined under a certain "test flowrate".
         
         If the operation flowrate is larger than the
