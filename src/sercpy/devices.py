@@ -248,7 +248,7 @@ class Device:
         The aforementioned "margin" or "tolerance" is set by this method.
         When covergence is achieved for all components of a simulation,
         the results are recorded for the current time step
-        and the simulation proceeds to the following time step.
+        and the simulation proceeds to the next time step.
         
         The argument `relative_tolerance` is the relative discrepancy allowed
         between any type of input (flowrate, control signal, etc.)
