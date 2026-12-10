@@ -34,21 +34,6 @@ class FileFormatError(Exception):
 class LocationNeeded(Exception):
     pass
 
-# time zone/tz
-# elevation
-# atmospheric_pressure
-# tmy_utc_offset
-
-        
-        # Only needed when: 
-            
-        #     1. The user provides a "standard" csv file. See more information on the
-        #        accepted file formats in the
-        #        :doc:`tutorial on this class </operating_conditions/MeteoProfile_tutorial>`.
-        #     2. The meteorological dataset is downloaded internally by the class
-        #        instance from `Ministry of Energy's
-        #        "Renewable Energies API" <https://api.minenergia.cl/>`_.
-
 class MeteoProfile:
     """
     Class that imports, computes and stores the

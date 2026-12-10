@@ -243,9 +243,10 @@ class AutomaticBoiler( Device ):
     
     consumption_rate_units : str
         Units in which `consumption_rate` (see below) is expressed.
-        For boilers that use electricity, this attribute is equal to `"W"`.
-        For other energy sources (i.e. fuels),
-        this attribute is equal to `"kg/s"`
+        For boilers that use electricity, this attribute is equal to `"W"`
+        (electric power consumption). For other energy sources (i.e. fuels),
+        this attribute is equal to `"kg/s"` (fuel mass consumption per time
+        unit).
     
     Attributes updated by compute_outputs
     -------------------------------------
