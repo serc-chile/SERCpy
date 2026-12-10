@@ -198,7 +198,93 @@ class AutomaticBoiler( Device ):
         In the latter case, the equivalence
         between fuel and energy is computed with the
         heating value of the boiler's fuel.
-        
+    
+    Attributes
+    ----------
+    outlet : :ref:`Outlet <class_outlet>`
+        Instance of the class :ref:`sercpy.devices.Outlet <class_outlet>`
+        representing the main fluid outlet of the boiler.
+    
+    inlet : :ref:`Outlet <class_outlet>`
+        Instance of the class :ref:`sercpy.devices.Outlet <class_outlet>`
+        representing an outlet of another device from which the
+        `AutomaticBoiler` instance takes its inputs. It must be set with the
+        method `AutomaticBoiler.set_connections`.
+    
+    efficiency : float
+        Thermal efficiency of the boiler. Equal to the value introduced by the
+        user at initialization with the same argument name.
+    
+    heat_source : str
+        Name of the energy source of the boiler. This value can be
+        one of the supported heat sources listed above, or a different name
+        introduced by the user.
+    
+    fuel_heating_value : float
+        Heating value of the fuel (J/kg). If the boiler uses electricity, this
+        attribute is `None`.
+    
+    fuel_density : float
+        Density value of the fuel (kg/m3). If the boiler uses electricity, this
+        attribute is `None`.
+    
+    emission_factor : float
+        Emission factor of the boiler. If no default value is available and
+        no value was provided by the user at initialization, this attribute is
+        `None`. See `emission_factor_units` for details on how this value
+        must be interpreted.
+    
+    emission_factor_units : str
+        Units in which the emission factor of the boiler is exressed. For
+        boilers that use electricity, this attribute is equal to `"kg/J"`,
+        i.e. CO2-equivalent mass per energy unit consumed. For other energy
+        sources (i.e. fuels), this attribute is equal to `"kg/kg"`,
+        i.e. CO2-equivalent mass per fuel mass unit.
+    
+    consumption_rate_units : str
+        Units in which `consumption_rate` (see below) is expressed.
+        For boilers that use electricity, this attribute is equal to `"W"`.
+        For other energy sources (i.e. fuels),
+        this attribute is equal to `"kg/s"`
+    
+    Attributes updated by the method compute_outputs
+    ------------------------------------------------
+    useful_power : float
+        Power delivered to the thermal load (W).
+    
+    emission_rate : float
+        Emissions produced by the operation of the boiler (kg/s).
+        It is expressed as CO2-equivalent mass per time unit.
+    
+    consumption_rate : float
+        Consumption of the boiler. See the attribute `consumption_rate_units`
+        above for more details on how this result must be interpreted.
+    
+    Methods
+    -------
+    compute_outputs
+        Method to compute the outputs of the `AutomaticBoiler` instance.
+        Besides the flow conditions in the boiler's :ref:`outlet <class_outlet>`,
+        the attributes listed in the section "Attributes updated by the
+        method compute_outputs" are updated by this method.
+        See :doc:`Device.compute_outputs
+        </devices/device_methods/compute_outputs>`
+        for more details.
+    
+    set_connections
+        Establish the devices to which the boiler is connected.
+        Only keyword argument expected: `inlet`.
+        See :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`
+        for more details.
+    
+    set_convergence_criteria
+        Establish the convergence criteria of the
+        `AutomaticBoiler` instance in the context of a simulation.
+        See :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
+        for more details.
+    
     Examples
     --------
     The simplest way to initialize a boiler is using one of the

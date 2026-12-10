@@ -90,19 +90,13 @@ class Pump( Device ):
     Attributes updated by the method compute_outputs
     ------------------------------------------------
     convergence : bool
-        Boolean value stating whether
-        convergence was achieved the last time the
-        method `Pump.compute_outputs` was
-        called. In addition to input convergence, for pumps
-        convergence also depends on
-        whether the flowrate it
-        is imposing coincides with the flowrate
-        it is receiving.
+        Boolean value stating whether convergence was achieved
+        when computing the pump's outputs. See the attribute `convergence`
+        in the :doc:`documentation of the Device base class
+        </devices/device_class>`.
     
     power : float
         Power used by the pump (W).
-        This attribute gets updated every time the
-        method 'Pump.compute_outputs' is called.
     
     Methods
     -------
@@ -129,15 +123,15 @@ class Pump( Device ):
         </devices/device_methods/set_convergence_criteria>`
         for more details.
     
-    compute_input_convergence
-        Determine whether the inputs received by the `Pump`
-        instance in subsequent iterations
-        of a simulation time step have converged.
-        See :doc:`Device.compute_input_convergence
-        </devices/device_methods/compute_input_convergence>`
-        for more details.
-    
     """
+    
+    # compute_input_convergence
+    #     Determine whether the inputs received by the `Pump`
+    #     instance in subsequent iterations
+    #     of a simulation time step have converged.
+    #     See :doc:`Device.compute_input_convergence
+    #     </devices/device_methods/compute_input_convergence>`
+    #     for more details.
     
     def __init__(
             
