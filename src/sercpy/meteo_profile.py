@@ -67,14 +67,14 @@ class MeteoProfile:
         simulation will be carried out (degree).
         Positive values correspond to the Northern Hemisphere.
         Valid range: `-90 <= latitude <= 90`. This paramter is required when
-        **(1)** the user provides a "standard" csv file
-        (see more information on the accepted file formats in the
-        :doc:`tutorial on this class
-        </operating_conditions/MeteoProfile_tutorial>`),
+        **(1)** the user provides a "standard" csv file,
         and **(2)** the meteorological dataset
         is downloaded internally by the class
         instance from `Ministry of Energy's
         "Renewable Energies API" <https://api.minenergia.cl/>`_.
+        See the :doc:`tutorial on this class
+        </operating_conditions/MeteoProfile_tutorial>` for more details on the
+        available ways of acquiring the meteorological data.
     
     longitude : float, optional
         Longitude of the location where
@@ -186,9 +186,9 @@ class MeteoProfile:
     
     tmy_utc_offset : float
         UTC offset of the TMY (typical meteorological year) data,
-        in hours. If not provided by the user
-        (strongly recommended for custom csv files),
-        it is determined based on the location.
+        in hours. This value should be provided by the user when
+        a standard csv file is provided as data source (see initialization
+        parameters of the class).
     
     ground_albedo : float
         Albedo of the ground, i.e., irradiance fraction
@@ -370,9 +370,9 @@ class MeteoProfile:
     def tmy_utc_offset(self):
         """
         UTC offset of the TMY (typical meteorological year) data,
-        in hours. If not provided by the user
-        (strongly recommended for custom csv files),
-        it is determined based on the location.
+        in hours. This value should be provided by the user when
+        a standard csv file is provided as data source (see initialization
+        parameters of the class).
         """
         return self._tmy_utc_offset
     
@@ -855,11 +855,11 @@ class MeteoProfile:
         
         self._df_tmy = df
     
-    def _import_custom_file( self ):
+    def _import_standard_file( self ):
         """
-        Private method that imports a custom csv data file.
+        Private method that imports a standard csv data file.
         
-        "Custom" means that the file does
+        "Standard" means that the file does
         not have the format of `Chilean Ministry of Energy's
         "Solar Explorer" <https://solar.minenergia.cl/>`_ TMY files,
         nor the format expected by the `SAM software <https://sam.nlr.gov/>`_.
@@ -915,7 +915,7 @@ class MeteoProfile:
         "Solar Explorer" <https://solar.minenergia.cl/inicio>`_,
         or have the format expected by the
         `SAM software <https://sam.nlr.gov/>`_,
-        or be a custom csv file.
+        or be a standard csv file.
         
         Returns
         -------
@@ -960,7 +960,7 @@ class MeteoProfile:
                 assert file_format is None
                 
                 if latitude is None or longitude is None:
-                    raise ValueError("MeteoProfile._import_meteo_data: Custom-format data file detected. Latitude and longitude must be provided along with custom-format data files.")
+                    raise ValueError("MeteoProfile._import_meteo_data: Standard-format data file detected. Latitude and longitude must be provided along with standard-format data files.")
                 
                 utc_offset = self._tmy_utc_offset
                 
@@ -969,7 +969,7 @@ class MeteoProfile:
                     self._tmy_utc_offset = utc_offset
                     warnings.warn(f"MeteoProfile: UTC offset of the data was not provided. The value {utc_offset} was inferred from the location. This can be a cause for errors. It is recommended to specify this parameter through the argument 'tmy_utc_offset'.")
                 
-                self._import_custom_file()
+                self._import_standard_file()
                 
                 self._to_minutal()
                 
