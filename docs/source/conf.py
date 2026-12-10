@@ -35,8 +35,8 @@ autodoc_default_options = {
     'exclude-members': '__init__, __new__',
 }
 napoleon_custom_sections = [('Attributes', 'params_style'),
-                            ('Attributes updated by the method compute_outputs', 'params_style'),
-                            ('Attributes updated by the method update_state', 'params_style' ) ] # Old: ('Methods', 'params_style')
+                            ('Attributes updated by compute_outputs', 'params_style'),
+                            ('Attributes updated by update_state', 'params_style' ) ] # Old: ('Methods', 'params_style')
 
 # -- Custom "Methods" section
 # Looks like napoleon's "params_style", but a method name written as a link
