@@ -2022,18 +2022,17 @@ class MeteoProfile:
         If the data for a certain time period of the year is needed, this period
         can be specified by providing two
         `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`
-        instances as positional arguments. These two object are interpreted
+        instances as positional arguments. These two arguments are interpreted
         as the initial instant and the final instant of the time period needed
         (see also the parameter `include_right` for this case).
         
         Parameters
         ----------
         *args : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_, optional
-            Positional arguments. They can be either one or two `datetime.datetime`
-            instances. In the former case, a single instant in time, defined by
-            the `datetime.datetime` instance provided, is returned. In the
-            latter case, the time period between the first and the second
-            positional argument is returned. See also the argument `include_right`.
+            Either one, two, or no `datetime.datetime` instances can be provided
+            as positional argument. In the first case, the data for a single instant
+            is returned. In the second case, a time period is returned.
+            In the third year, the dataset encompassing a whole year is returned.
         
         include_right : bool, optional
             Whether to include the instant given by the second `datetime.datetime`
