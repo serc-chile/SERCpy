@@ -2118,7 +2118,7 @@ class DemandProfile:
                `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_
                instance.
                In this case, a dictionary with the keys `"flowrate"`,
-               `"T_in"`, `"T_set"`, `"demanded_power"` is returned.
+               `"T_in"`, `"T_set"`, and `"demanded_power"` is returned.
                The value associated with each key is a `float` whose
                meaning is explained below.
              
