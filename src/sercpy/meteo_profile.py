@@ -1996,13 +1996,18 @@ class MeteoProfile:
             - `"aoi"`: Angle of incidence on the solar field array. The value
               is `np.nan` for values outside of the sky dome visible from
               the plane of the array (i.e., values larger than 90°).
-            - `"aoi_l"`: Angle of incidence in the transversal plane.
+            - `"aoi_l"`: Longitudinal angle of incidence on the solar field array.
               The value is `np.nan` for values outside of the sky dome
               visible from the plane of the array (i.e., values larger than 90°).
-            - `"aoi_t"`: Angle of incidence in the longitudinal plane. The
-              value is `np.nan` for values outside of the sky
-              dome visible from the plane of the array
-              (i.e., values larger than 90°).
+              See :doc:`SolarField.compute_incidence_angles
+              </devices/solar/solarfield_methods/compute_incidence_angles>`
+              for more details.
+            - `"aoi_t"`: Transversal angle of incidence on the solar field array.
+              The value is `np.nan` for values outside of the sky dome
+              visible from the plane of the array (i.e., values larger than 90°).
+              See :doc:`SolarField.compute_incidence_angles
+              </devices/solar/solarfield_methods/compute_incidence_angles>`
+              for more details.
             - `"irradiance_first_row"`: Irradiance inciding on the
               first row of collectors/panels (not subject to self-shading).
             - `"irradiance_shadeable_rows"`: Irradiance inciding on the
