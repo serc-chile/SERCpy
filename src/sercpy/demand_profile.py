@@ -2170,15 +2170,18 @@ class DemandProfile:
         
         flowrate_units : str, optional
             Units in which the flowrate should be returned.
-            If not provided, `"kg/s"` is assumed.
+            If not provided, it defaults to `"kg/s"`.
+            See :doc:`Units </units/units>`.
         
         power_units : str, optional
             Units in which the demanded power should be returned.
-            If not provided, `"W"` is assumed.
+            If not provided, it defaults to `"W"`.
+            See :doc:`Units </units/units>`.
         
         temp_units : str, optional
             Units in which the temperatures (`T_set` and `T_in`) should be returned.
-            If not provided, `"°C"` is assumed.
+            If not provided, it defaults to `"°C"`.
+            See :doc:`Units </units/units>`.
         
         T_units : str, optional
             Alias for `temp_units`.

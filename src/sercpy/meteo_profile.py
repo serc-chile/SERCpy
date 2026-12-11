@@ -2038,7 +2038,7 @@ class MeteoProfile:
             Either one, two, or no `datetime.datetime` instances can be provided
             as positional arguments. In the first case, the data for a single instant
             is returned. In the second case, a time period is returned.
-            In the third year, the dataset encompassing a whole year is returned.
+            In the third case, the dataset encompassing a whole year is returned.
         
         include_right : bool, optional
             Whether to include the instant given by the second `datetime.datetime`
@@ -2050,11 +2050,13 @@ class MeteoProfile:
         
         irradiance_units : str, optional
             Units in which the irradiance values should be returned.
-            If not specified, it defaults to "W/m2". See :doc:`/units/units`.
+            If not specified, it defaults to `"W/m2"`.
+            See :doc:`Units </units/units>`.
         
         temp_units : str, optional
             Units in which the temperature values should be returned.
-            If not specified, it defaults to "°C". See :doc:`/units/units`.
+            If not specified, it defaults to `"°C"`.
+            See :doc:`Units </units/units>`.
         
         T_units : str, optional
             Alias for `temp_units`.
@@ -2062,7 +2064,7 @@ class MeteoProfile:
         angle_units : str, optional
             Units in which the angle values should be returned.
             If not specified, it defaults to `"°"` (degrees).
-            See :doc:`/units/units`.
+            See :doc:`Units </units/units>`.
         
         Returns
         -------
