@@ -2062,13 +2062,14 @@ class MeteoProfile:
             Units in which the angle values should be returned.
             If not specified, it defaults to `"°"` (degrees).
             See :doc:`/units/units`.
-            
+        
         Returns
         -------
-        pd.DataFrame or dict
-            A `DataFrame` instance is returned when a time
-            period is asked for. A `dict` is returned when
-            a single instant in time is asked for.
+        conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+            A `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_
+            is returned when the conditions for a single instant in time are asked for.
+            A `DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+            are returned for longer time periods.
             
         """
         
