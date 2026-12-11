@@ -708,7 +708,6 @@ class DemandProfile:
         Alternative initialization that uses the library "loadcast" to
         generate the profile.
         
-        
         This initialization method of the `DemandProfile` class uses
         the result returned by the function `generate`
         from the library `loadcast <https://loadcast.readthedocs.io/en/latest/>`_
@@ -722,6 +721,8 @@ class DemandProfile:
         The user has to keep in mind that loadcast is not automatically installed
         along with **SERCpy**. In order to use this function, the user has to install
         loadcast independently.
+        
+        **This method was tested with loadcast version 1.0.4.**
 
         Parameters
         ----------
@@ -1944,7 +1945,24 @@ class DemandProfile:
         result = []
         
         for month in range( 1, 13 ):
-            month_df = meteo_profile.get_conditions( month = month )
+            final_day = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 ][ month - 1 ]
+            
+            month_df = meteo_profile.get_conditions( 
+                
+                datetime( year = 2025, 
+                          month = month, 
+                          day = 1,
+                          hour = 0,
+                          minute = 0, ), # Initial datetime
+                
+                datetime( year = 2025, # Final datetime
+                          month = month, 
+                          day = final_day,
+                          hour = 23,
+                          minute = 59, )
+                
+                )
+            
             result.append( float( np.mean( month_df[ "Tmains" ].values ) ) )
             
         return result
@@ -2194,7 +2212,7 @@ class DemandProfile:
         """
         
         if type( time ) is pd.DatetimeIndex:
-            flowrate, demanded_power, T_in, T_set = self._return_lists_from_date_range( time )
+            flowrate, demanded_power, T_in, T_set = self._return_lists_from_datetimeindex( time )
             
         else:
             
@@ -2449,7 +2467,7 @@ class DemandProfile:
     #             except:
     #                 raise ValueError("DemandProfile.get_demand_conditions: No pandas.DatetimeIndex could be generated from the arguments provided.")
                 
-    #         flowrate_list, demanded_power_list, T_in_list, T_set_list = self._return_lists_from_date_range( date_range )
+    #         flowrate_list, demanded_power_list, T_in_list, T_set_list = self._return_lists_from_datetimeindex( date_range )
             
     #         if "flowrate_units" in kwargs:
     #             # Density must be computed for each value of T_set which could be variable

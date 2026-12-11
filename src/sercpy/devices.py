@@ -466,7 +466,7 @@ class Device:
         from .controller import Controller
         
         if not hasattr( self, "_relative_tolerance" ):
-            raise AttributeError(f"{ class_name }.compute_input_convergence: Attribute '_relative_tolerance' has not been defined. Use the method { class_name }.set_convergence_criteria.")
+            raise AttributeError(f"{ class_name }.compute_input_convergence: Convergence criteria have not been set yet. Use the method { class_name }.set_convergence_criteria.")
         
         if relative_inputs is None:
             relative_inputs = []

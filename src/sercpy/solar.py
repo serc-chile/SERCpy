@@ -1004,14 +1004,6 @@ class SolarField( Device ):
     
     """
     
-    # compute_input_convergence
-    #     Determine whether the inputs received by the `SolarField`
-    #     instance in subsequent iterations
-    #     of a simulation time step have converged.
-    #     See :doc:`Device.compute_input_convergence
-    #     </devices/device_methods/compute_input_convergence>`
-    #     for more details.
-    
     def __init__( self, *,
             
             collector,
@@ -1094,7 +1086,7 @@ class SolarField( Device ):
         coll_disposition = self._validate_argument("coll_disposition", coll_disposition)
         
         if ground_fraction_covered is not None:
-            self._ground_fraction_covered = self._validate_argument("ground_fraction_covered", ground_fraction_covered)
+            self._ground_fraction_covered = ground_fraction_covered
         
         elif row_spacing is not None and (  ( coll_disposition in [ 'HORIZONTAL', 'LANDSCAPE' ] and self._collector.width  is not None )  or
                                             ( coll_disposition in [ 'VERTICAL',   'PORTRAIT'  ] and self._collector.length is not None )      ):

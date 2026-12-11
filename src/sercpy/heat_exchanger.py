@@ -203,15 +203,6 @@ class HeatExchanger( Device ):
         for more details.
     
     """
-    
-    # compute_input_convergence
-    #     Determine whether the inputs received by the `Pump`
-    #     instance in subsequent iterations
-    #     of a simulation time step have converged.
-    #     See :doc:`Device.compute_input_convergence
-    #     </devices/device_methods/compute_input_convergence>`
-    #     for more details.
-    
     def __init__( self, *,
                   UA = None,
                   rated_effectiveness = None,
@@ -655,6 +646,11 @@ class HeatExchanger( Device ):
             if Tmains is None:
                 raise TypeError("HeatExchanger.compute_outputs: Tmains must be provided if water is the load fluid and 'release_vapor' was set to 'True' at initialization (or was not provided).")
             
+            if fluid_load.cp_ref is not None:
+                load_liquid_cp = fluid_load.cp_ref
+            else:
+                load_liquid_cp = fluid_load.state( T = fluid_load.T_sat - 1.5 ).cp
+            
             flowrate_mains = 0
             it = 0
             
@@ -670,12 +666,6 @@ class HeatExchanger( Device ):
                 h_out_source_hyp = fluid_source.state( T = total_T_in_load ).h
                 
                 if T_in_source >= fluid_load.T_sat:
-                    
-                    if hasattr( fluid_load, "cp_ref" ):
-                        load_liquid_cp = fluid_load.cp_ref
-                    else:
-                        load_liquid_cp = fluid_load.state( T = fluid_load.T_sat - 1.5 ).cp
-                    
                     h_out_load_hyp = fluid_load.h_sat_liq + load_liquid_cp*(T_in_source - fluid_load.T_sat)
                 else:
                     h_out_load_hyp = fluid_load.state( T = T_in_source ).h

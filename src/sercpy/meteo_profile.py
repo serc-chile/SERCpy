@@ -159,11 +159,12 @@ class MeteoProfile:
         Alias for tz.
     
     solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        Instance of `sercpy.solar.SolarField` that is used to compute the
-        plane of array-, IAM correction factor data. The is needed for
-        carrying out simulations with `SolarField` instances.
-        If the `SolarField` instance is not provided at initialization,
-        the same data just mentioned can be computed thereafter with the method
+        Instance of `sercpy.solar.SolarField` that will be used to run a
+        simulation with data from the `MeteoProfile` instance being initialized.
+        This argument is used to compute the profiles corresponding to the
+        irradiance on the collector's plane and the IAM (incidence angle modifier)
+        factor. If the `SolarField` instance is not provided at initialization,
+        the same profiles just mentioned can be computed thereafter with the method
         `MeteoProfile.compute_poa_irradiance`.
         
     Attributes
@@ -1993,16 +1994,16 @@ class MeteoProfile:
         after initialization, the following columns
         are also included in the `DataFrame`:
             
-            - `"aoi"`: Angle of incidence on the solar field array (degrees, °). The value
+            - `"aoi"`: Angle of incidence on the solar field array. The value
               is `np.nan` for values outside of the sky dome visible from
               the plane of the array (i.e., values larger than 90°).
-            - `"aoi_l"`: Longitudinal angle of incidence on the solar field array (degrees, °).
+            - `"aoi_l"`: Longitudinal angle of incidence on the solar field array.
               The value is `np.nan` for values outside of the sky dome
               visible from the plane of the array (i.e., values larger than 90°).
               See :doc:`SolarField.compute_incidence_angles
               </devices/solar/solarfield_methods/compute_incidence_angles>`
               for more details.
-            - `"aoi_t"`: Transversal angle of incidence on the solar field array (degrees, °).
+            - `"aoi_t"`: Transversal angle of incidence on the solar field array.
               The value is `np.nan` for values outside of the sky dome
               visible from the plane of the array (i.e., values larger than 90°).
               See :doc:`SolarField.compute_incidence_angles
@@ -2093,9 +2094,6 @@ class MeteoProfile:
                 raise ValueError("MeteoProfile.get_conditions: Initial instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
             if len( index_2 ) == 0:
                 raise ValueError("MeteoProfile.get_conditions: Final instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
-            
-            index_1 = index_1[ 0 ]
-            index_2 = index_2[ 0 ]
             
             index_1 = index_1[ 0 ]
             index_2 = index_2[ 0 ]

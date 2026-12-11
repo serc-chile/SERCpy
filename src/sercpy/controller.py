@@ -412,14 +412,6 @@ class LoadTempController( Controller ):
         for more details.
     
     """
-    
-    # compute_input_convergence
-    #     Determine whether the inputs received by the `LoadTempController` instance
-    #     in subsequent iterations of a simulation time step have converged.
-    #     See :doc:`Device.compute_input_convergence
-    #     </devices/device_methods/compute_input_convergence>`
-    #     for more details.
-    
     def __init__( self, *,
                  
                  controlled_pump,
@@ -859,14 +851,6 @@ class TankChargeController( Controller ):
         for more details.
     
     """
-    
-    # compute_input_convergence
-    #     Determine whether the inputs received by the `TankChargeController`
-    #     instance in subsequent iterations of a simulation
-    #     time step have converged. See :doc:`Device.compute_input_convergence
-    #     </devices/device_methods/compute_input_convergence>`
-    #     for more details.
-    
     def __init__( self, *,
                  
                   heat_exchanger,
