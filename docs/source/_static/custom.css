@@ -47,7 +47,7 @@ dl.field-list > dd > ul.simple > li {
     /* vertical-align: baseline; */
     line-height: inherit;
     position: relative;
-    top: -0.1em;
+    top: -0.1em; /* negative = up */
     /* color: #404040; */              /* uncomment if you also want to drop the red */
 }
 
