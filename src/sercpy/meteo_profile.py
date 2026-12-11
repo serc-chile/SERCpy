@@ -2020,8 +2020,9 @@ class MeteoProfile:
         If the data for a single instant is needed, it can be retrieved
         by specifying a single
         `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_
-        instance as positional argument. In this case, a dictionary with keys equal
-        to the column names of the `DataFrame` just discussed is returned
+        instance as positional argument. In this case, a
+        `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_
+        with the same keys as the column names of the `DataFrame` just discussed is returned
         (without `timestamp`).
         
         If the data for a certain time period of the year is needed, this period
@@ -2065,11 +2066,11 @@ class MeteoProfile:
         
         Returns
         -------
-        conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+        conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
             A `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_
             is returned when the conditions for a single instant in time are asked for.
             A `DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-            are returned for longer time periods.
+            is returned for longer time periods.
             
         """
         

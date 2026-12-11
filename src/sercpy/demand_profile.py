@@ -2143,8 +2143,8 @@ class DemandProfile:
             
             2. The conditions for a time series are asked for. In this case, the
                the argument `time` should be an instance of 
-               `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_.
-               A `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+               `pandas.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_.
+               A `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
                is returned. The columns of the `DataFrame` have the same names as
                the dictionary keys mentioned above. Additionally,
                the `DataFrame` has a column with the name `"timestamp"` with the
@@ -2159,11 +2159,11 @@ class DemandProfile:
         
         Parameters
         ----------
-        time : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_ or similar, or `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
+        time : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_ or similar, or `pandas.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
             Datetime or set of datetimes for
             which the demand conditions are needed.
             If this argument is not a
-            `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
+            `pandas.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
             instance, it is assumed that a single instant in time is being specified.
             Hence, it is expected that this argument has the attributes
             `month`, `day`, `hour` and `minute`.
@@ -2185,8 +2185,8 @@ class DemandProfile:
 
         Returns
         -------
-        demand_conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-            If `time` represents a single instant, a dictionary is returned. If `time` is a `pd.DatetimeIndex`, a `pd.DataFrame` is returned.
+        demand_conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
+            If `time` represents a single instant, a dictionary is returned. If `time` is a `pandas.DatetimeIndex`, a `pandas.DataFrame` is returned.
         
         """
         
