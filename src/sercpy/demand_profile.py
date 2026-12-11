@@ -2129,7 +2129,7 @@ class DemandProfile:
                is returned. The columns of the `DataFrame` have the same names as
                the dictionary keys mentioned above. Additionally,
                the `DataFrame` has a column with the name `"timestamp"` with the
-               same time instants of the argument `time`.
+               same time instants as the argument `time`.
         
         The meaning of each of these keys/columns is:
             
