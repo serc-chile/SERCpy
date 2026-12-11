@@ -1993,16 +1993,16 @@ class MeteoProfile:
         after initialization, the following columns
         are also included in the `DataFrame`:
             
-            - `"aoi"`: Angle of incidence on the solar field array. The value
+            - `"aoi"`: Angle of incidence on the solar field array (degrees, °). The value
               is `np.nan` for values outside of the sky dome visible from
               the plane of the array (i.e., values larger than 90°).
-            - `"aoi_l"`: Longitudinal angle of incidence on the solar field array.
+            - `"aoi_l"`: Longitudinal angle of incidence on the solar field array (degrees, °).
               The value is `np.nan` for values outside of the sky dome
               visible from the plane of the array (i.e., values larger than 90°).
               See :doc:`SolarField.compute_incidence_angles
               </devices/solar/solarfield_methods/compute_incidence_angles>`
               for more details.
-            - `"aoi_t"`: Transversal angle of incidence on the solar field array.
+            - `"aoi_t"`: Transversal angle of incidence on the solar field array (degrees, °).
               The value is `np.nan` for values outside of the sky dome
               visible from the plane of the array (i.e., values larger than 90°).
               See :doc:`SolarField.compute_incidence_angles
