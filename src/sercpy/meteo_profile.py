@@ -2014,14 +2014,14 @@ class MeteoProfile:
         
         If the data for a single instant is needed, it can be retrieved
         by specifying a single
-        `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`
+        `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_
         instance as positional argument. In this case, a dictionary with keys equal
         to the column names of the `DataFrame` just discussed is returned
         (without `timestamp`).
         
         If the data for a certain time period of the year is needed, this period
         can be specified by providing two
-        `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`
+        `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_
         instances as positional arguments. These two arguments are interpreted
         as the initial instant and the final instant of the time period needed
         (see also the parameter `include_right` for this case).
