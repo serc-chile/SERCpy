@@ -1956,7 +1956,7 @@ class MeteoProfile:
         a certain instant or time period.
         
         Calling this method without positional arguments
-        (see **args in the **Parameters** section below), yields the
+        (see ***args** in the **Parameters** section below), yields the
         whole dataset stored by the `MeteoProfile` instance.
         This dataset consists of a
         `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_,
