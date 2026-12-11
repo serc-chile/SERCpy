@@ -48,6 +48,7 @@ dl.field-list > dd > ul.simple > li {
     line-height: inherit;
     position: relative;
     top: -0.1em; /* negative = up */
+    font-weight: 500; # thickness of the letters' lines
     /* color: #404040; */              /* uncomment if you also want to drop the red */
 }
 
