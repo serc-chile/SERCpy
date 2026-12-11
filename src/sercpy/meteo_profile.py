@@ -2036,7 +2036,7 @@ class MeteoProfile:
         ----------
         *args : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_, optional
             Either one, two, or no `datetime.datetime` instances can be provided
-            as positional argument. In the first case, the data for a single instant
+            as positional arguments. In the first case, the data for a single instant
             is returned. In the second case, a time period is returned.
             In the third year, the dataset encompassing a whole year is returned.
         
