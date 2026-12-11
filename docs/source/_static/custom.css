@@ -43,7 +43,7 @@ dl.field-list > dd > ul.simple > li {
     background: rgba(0, 0, 0, 0.05);   /* very light grey tint */
     border-radius: 3px;
     padding: 0.05em 0.3em;
-    font-size: 85%;                    /* theme default is 75% */
+    font-size: 90%;                    /* theme default is 75% */
     /* vertical-align: baseline; */
     line-height: inherit;
     position: relative;
