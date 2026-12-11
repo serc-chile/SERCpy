@@ -2167,7 +2167,7 @@ class DemandProfile:
         Returns
         -------
         demand_conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-            If a single instant it time is asked for, a dictionary with the .
+            If `time` represents a single instant, a dictionary is returned. If `time` is a `pd.DatetimeIndex`, a `pd.DataFrame` is returned.
 
         """
         
