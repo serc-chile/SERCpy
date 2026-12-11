@@ -37,4 +37,4 @@ After storing the key, meteorological data files will be downloaded automaticall
 Running a simulation in 3 steps
 -------------------------------
 
-It is strongly recommended to follow :doc:`this tutorial </simulation_tutorial/SimulationIn3Steps_tutorial>` on how to implement and run a simulation. If you already installed **SERCpy**, you can `download the tutorial notebook <https://github.com/serc-chile/SERCpy/releases/download/simulation_tutorial/SimulationIn3Steps_tutorial.zip>`_ to run it and modify it locally in your machine.
+It is strongly recommended to follow :doc:`this tutorial </simulation_tutorial/SimulationIn3Steps_tutorial>` on how to implement and run a simulation. If you already installed **SERCpy**, you can `download the tutorial notebook <https://github.com/serc-chile/SERCpy/releases/download/simulation_tutorial/SimulationIn3Steps_tutorial.zip>`_ to run and modify it locally in your machine.
