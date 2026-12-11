@@ -14,7 +14,7 @@ from datetime import datetime
 import numpy as np
 from pvlib.solarposition import get_solarposition
 from .config import get_api_key
-from .units import convert_units
+from .units import convert_units, get_unit_types
 from timezonefinder import timezone_at
 import warnings
 from zoneinfo import ZoneInfo
@@ -1686,6 +1686,56 @@ class MeteoProfile:
         
         return pressure
     
+    def _compute_T_mains_Profile( self ):
+        """
+        Private method to compute the
+        mains water temperature throughout the year.
+        
+        The function uses the
+        `algorithm proposed by Burch and Christensen <https://www.osti.gov/biblio/981988>`_,
+        which considers the yearly ambient temperature profile.
+        
+        Returns
+        -------
+        None
+        
+        """
+        
+        month_start_idx_list = [ 0 ]
+        for month in range(2, 13):
+            month_start_idx = self._instant_to_index( month, 1, 0, 0 )
+            if len( month_start_idx ) == 0:
+                month_start_idx = self._instant_to_index( month, 1, 1, 0 )
+                assert len( month_start_idx ) > 0
+            month_start_idx_list.append( month_start_idx[ 0 ] )
+        month_start_idx_list.append( len( self._df_tmy ) )
+        
+        assert len( month_start_idx_list ) == 13
+        
+        Monthly_Mean_T_amb_List = [  np.mean( self._df_tmy[ "Tamb" ].values[ month_start_idx_list[ month_index ] : month_start_idx_list[ month_index + 1 ] ] )  for month_index in range(12) ]
+        
+        T_amb_ann =  np.mean( self._df_tmy[ "Tamb" ].values ) 
+        delta_T_amb = ( max(Monthly_Mean_T_amb_List) - min(Monthly_Mean_T_amb_List) )/2
+        delta_T_offset = 3.3333333
+        T_ref = 6.6666667
+        K1 = 0.4
+        K2 = 0.018
+        K3 = float( 35*np.pi/180 )
+        K4 = -3.1416e-4
+        delta_T_mains = (K1 + K2*(T_amb_ann - T_ref))*delta_T_amb
+        phi_lag = K3 + K4*(T_amb_ann - T_ref)
+        phi_amb = float( (104.8 + 180)*np.pi/180 )
+        # phi_lat: Correct phase if the latitude corresponds to the northern hemisphere
+        if self._latitude >= 0:
+            phi_lat = float( np.pi )
+        else:
+            phi_lat = 0
+        T_mains_avg = T_amb_ann + delta_T_offset
+        
+        t_array = np.linspace( 0, 8760 - 1/60, 8760*60 )
+        
+        self._df_tmy[ "Tmains" ] = T_mains_avg + delta_T_mains*np.sin( (2*np.pi/8760)*t_array - phi_lag - phi_amb + phi_lat )
+    
     def compute_poa_irradiance( self, solar_field ):
         """
         Compute the conditions
@@ -1761,7 +1811,7 @@ class MeteoProfile:
         self._df_tmy[ 'IAM_first_row' ] = IAM_first_row
         self._df_tmy[ 'IAM_shadeable_rows' ] = IAM_shadeable_rows
         
-    def _process_datetime( self, datetime ):
+    def _process_datetime( self, datetime, argument_name ):
         
         try:
             month = datetime.month
@@ -1769,7 +1819,7 @@ class MeteoProfile:
             try:
                 month = datetime[ 'month' ]
             except:
-                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'month' (for single instants in time).")
+                raise TypeError(f"MeteoProfile.get_conditions: {argument_name} is expected to have an attribute called 'month'.")
         
         try:
             day = datetime.day
@@ -1777,7 +1827,7 @@ class MeteoProfile:
             try:
                 day = datetime[ 'day' ]
             except:
-                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'day' (for single instants in time).")
+                raise TypeError(f"MeteoProfile.get_conditions: {argument_name} is expected to have an attribute called 'day'.")
         
         try:
             hour = datetime.hour
@@ -1785,7 +1835,7 @@ class MeteoProfile:
             try:
                 hour = datetime[ 'hour' ]
             except:
-                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'hour' (for single instants in time).")
+                raise TypeError(f"MeteoProfile.get_conditions: {argument_name} is expected to have an attribute called 'hour'.")
         
         try:
             minute = datetime.minute
@@ -1793,27 +1843,27 @@ class MeteoProfile:
             try:
                 minute = datetime[ 'minute' ]
             except:
-                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'minute' (for single instants in time).")
+                raise TypeError(f"MeteoProfile.get_conditions: {argument_name} is expected to have an attribute called 'minute'.")
         
         try:
             assert month.is_integer()
         except:
-            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' must be an integer value.")
+            raise TypeError(f"MeteoProfile.get_conditions: Attribute 'month' of the { argument_name.lower() } must be an integer value.")
         
         try:
             assert day.is_integer()
         except:
-            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be an integer value.")
+            raise TypeError(f"MeteoProfile.get_conditions: Attribute 'month' of the { argument_name.lower() } must be an integer value.")
         
         try:
             assert hour.is_integer()
         except:
-            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' must be an integer value.")
+            raise TypeError(f"MeteoProfile.get_conditions: Attribute 'hour' of the { argument_name.lower() } must be an integer value.")
         
         try:
             assert minute.is_integer()
         except:
-            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' must be an integer value.")
+            raise TypeError(f"MeteoProfile.get_conditions: Attribute 'minute' of the { argument_name.lower() } must be an integer value.")
         
         month = int( month )
         day = int( day )
@@ -1821,24 +1871,24 @@ class MeteoProfile:
         minute = int( minute )
         
         if month == 2 and day == 29:
-            warnings.warn("DemandProfile.get_demand_conditions: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")
+            warnings.warn("MeteoProfile.get_conditions: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")
             day = 28
         
         if not ( month >= 1 and month <= 12 ):
-            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' is out of the expected range: 1 <= month <= 12.")
+            raise ValueError(f"MeteoProfile.get_conditions: Attribute 'month' of the { argument_name.lower() } is out of the expected range: 1 <= month <= 12.")
         
         if day < 1:
-            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be >= 1.")
+            raise ValueError(f"MeteoProfile.get_conditions: Attribute 'day' of the { argument_name.lower() } must be >= 1.")
         if day > 28:
             max_day_allowed = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31  ][ month - 1 ]
             if day > max_day_allowed:
-                raise ValueError(f"DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' (value: {day}) is larger than the number of days of the month specified ({max_day_allowed}).")
+                raise ValueError(f"MeteoProfile.get_conditions: Attribute 'day' of the { argument_name.lower() } (value: {day}) is larger than the number of days of the month specified ({max_day_allowed}).")
         
         if not ( hour >= 0 and hour <= 23 ):
-            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' is out of the expected range: 0 <= hour <= 23.")
+            raise ValueError(f"MeteoProfile.get_conditions: Attribute 'hour' of the { argument_name.lower() } is out of the expected range: 0 <= hour <= 23.")
         
         if not ( minute >= 0 and minute <= 59 ):
-            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' is out of the expected range: 0 <= minute <= 59.")
+            raise ValueError(f"MeteoProfile.get_conditions: Attribute 'minute' of the { argument_name.lower() } is out of the expected range: 0 <= minute <= 59.")
         
         return month, day, hour, minute
         
@@ -1961,38 +2011,20 @@ class MeteoProfile:
               factor for the first collector row (not subject to self-shading).
             - `"IAM_shadeable_rows"`: Incidence angle modifier
               factor for the collector rows that are subject to self-shading.
-            
-        The keyword arguments `month`, `day`, and `hour` can be used to retrieve time periods in the following way:
-            
-            - If the argument `month` is specified, with allowed values
-              `1` to `12`, only the data corresponding to
-              that month will be returned.
-            - If the argument `day` is provided along with the argument
-              `month` (with allowed values `1` to the number of days of
-              the corresponding month), only the data
-              of that date is returned. 
-            - If the argument `hour` is provided along with the arguments
-              `month` and `day` (with allowed values `0` to `23`),
-              only the data of that hour is returned.
-            
-        If the user needs to retrieve a time period different from a single
-        month, day, or hour, this can be achieved by providing
-        two `datetime.datetime` instances,
-        ordered in time, as positional arguments.
         
-        There are two possible ways of getting a single instant in time:
+        If the data for a single instant is needed, it can be retrieved
+        by specifying a single
+        `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`
+        instance as positional argument. In this case, a dictionary with keys equal
+        to the column names of the `DataFrame` just discussed is returned
+        (without `timestamp`).
         
-            - Specifying the arguments `month`, `day`, `hour`, and `minute`
-              as keyword arguments. As the user may notice, this is an extension
-              of the method discussed above to get the data
-              corresponding to a certain month, hour, or day.  
-            - Providing a `datetime.datetime` instance as the only positional argument.
-        
-        A difference between getting a sinlge instant and a time period is that,
-        when a single instant is asked for, the object returned is a
-        `dictionary <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_,
-        with the keys having the same names as the
-        `DataFrame` columns listed above, except for `"timestamp"`.
+        If the data for a certain time period of the year is needed, this period
+        can be specified by providing two
+        `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`
+        instances as positional arguments. These two object are interpreted
+        as the initial instant and the final instant of the time period needed
+        (see also the parameter `include_right` for this case).
         
         Parameters
         ----------
@@ -2038,37 +2070,13 @@ class MeteoProfile:
         
         if not len( args ) in [ 0, 1, 2 ]:
             raise ValueError("MeteoProfile.get_conditions: Number of positional arguments must be either 0, 1, or 2.")
-            
+        
         result = self._df_tmy.copy()
         
         if len( args ) == 2:
             
-            try:
-                
-                dt1 = args[0]
-                dt2 = args[1]
-                
-                
-                month_1 = int( dt1.month )
-                day_1 = int( dt1.day )
-                hour_1 = int( dt1.hour )
-                minute_1 = int( dt1.minute )
-                
-                month_2 = int( dt2.month )
-                day_2 = int( dt2.day )
-                hour_2 = int( dt2.hour )
-                minute_2 = int( dt2.minute )
-                
-            except:
-                
-                raise ValueError("MeteoProfile.get_conditions: Both positional arguments must have attributes named 'year', 'month', 'day', 'hour' and 'minute', convertible to type 'int'.")
-            
-            if month_2 == 1 and day_2 == 1 and hour_2 == 0 and minute_2 == 0 and not include_right:
-                month_2 = 12
-                day_2 = 31
-                hour_2 = 23
-                minute_2 = 59
-                include_right = True
+            month_1, day_1, hour_1, minute_1 = self._process_datetime( args[ 0 ], "First positional argument" )
+            month_2, day_2, hour_2, minute_2 = self._process_datetime( args[ 1 ], "Second positional argument" )
             
             index_1 = self._instant_to_index( month_1, day_1, hour_1, minute_1 )
             index_2 = self._instant_to_index( month_2, day_2, hour_2, minute_2 )
@@ -2077,6 +2085,9 @@ class MeteoProfile:
                 raise ValueError("MeteoProfile.get_conditions: Initial instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
             if len( index_2 ) == 0:
                 raise ValueError("MeteoProfile.get_conditions: Final instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
+            
+            index_1 = index_1[ 0 ]
+            index_2 = index_2[ 0 ]
             
             index_1 = index_1[ 0 ]
             index_2 = index_2[ 0 ]
@@ -2091,19 +2102,8 @@ class MeteoProfile:
         
         elif len( args ) == 1:
             
-            try:
-                
-                dt = args[ 0 ]
-                
-                month = int( dt.month )
-                day = int( dt.day )
-                hour = int( dt.hour )
-                minute = int( dt.minute )
-                
-            except:
-                
-                raise ValueError("MeteoProfile.get_conditions: Positional argument must have attributes named 'month', 'day', 'hour' and 'minute', convertible to type 'int'.")
-                
+            month, day, hour, minute = self._process_datetime( args[ 0 ], "Positional argument" )
+            
             index = self._instant_to_index( month, day, hour, minute )
             
             if len( index ) == 0:
@@ -2122,137 +2122,231 @@ class MeteoProfile:
                 
             result = result_dict
             
+        assert type( result ) in [ dict, pd.DataFrame ]
+        
+        if type( result ) is dict:
+            result_keys = list( result.keys() )
         else:
+            result = result.reset_index( drop = True )
+            result_keys = result.columns.tolist()
+        
+        if irradiance_units is not None:
             
             try:
-                
-                if month is not None:
-                    month = int( month )
-                if day is not None:
-                    day = int( day )
-                if hour is not None:
-                    hour = int( hour )
-                if minute is not None:
-                    minute = int( minute )
-                    
+                assert get_unit_types( irradiance_units ) == 'power / area'
             except:
-                raise ValueError("MeteoProfile.get_conditions: Arguments 'month', 'day', 'hour', and 'minute' must be either None or convertible to type 'int'.")
-                
-            if month is not None:
-                
-                result = result[ result[ "timestamp" ].dt.month == month ]
-                
-                if day is not None:
-                    
-                    result = result[ result[ "timestamp" ].dt.day == day ]
-                    
-                    if hour is not None:
-                        
-                        result = result[ result[ "timestamp" ].dt.hour == hour ]
-                        
-                        if len( result ) > 60:
-                            result = result.head( 60 )
-                        
-                        if minute is not None:
-                            result = result[ result[ "timestamp" ].dt.minute == minute ]
-                            
-                        if len( result ) == 0:
-                            raise ValueError("MeteoProfile.get_conditions: Time span introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
+                raise ValueError("MeteoProfile.get_conditions: Argument 'irradiance_units' was not recognized as valid units for irradiance.")
+            
+            for key in self.irradiance_columns:
+                if key in result_keys:
+                    try:
+                        result[ key ] = convert_units( result[ key ].values, 'W/m2', irradiance_units )
+                    except AttributeError:
+                        result[ key ] = convert_units( result[ key ], 'W/m2', irradiance_units )
         
-        assert type( result ) in [ dict, pd.DataFrame ]
+        if temp_units is not None or T_units is not None:
             
-        if type( result ) is pd.DataFrame:
+            if temp_units is not None and T_units is not None:
+                raise TypeError("MeteoProfile.get_conditions: Arguments 'temp_units' and 'T_units' cannot be both provided at the same time.")
+                
+            if T_units is not None:
+                temp_units = T_units
             
-            result = result.reset_index( drop = True )
+            try:
+                assert get_unit_types( temp_units ) == 'temperature'
+            except:
+                raise ValueError("MeteoProfile.get_conditionss: Temperature units provided were not recognized as valid units for temperature.")
             
-            result_columns = result.columns.tolist()
-            
-            if irradiance_units is not None:
-                for column_name in self.irradiance_columns:
-                    if column_name in result_columns:
-                        result[ column_name ] = convert_units( result[ column_name ].values.tolist(), 'W/m2', irradiance_units )
-            
-            if temp_units is not None or T_units is not None:
-                if temp_units is None and T_units is not None:
-                    temp_units = T_units
-                for column_name in self.temp_columns:
-                    if column_name in result_columns:
-                        result[ column_name ] = convert_units( result[ column_name ].values.tolist(), '°C', temp_units )
-            
-            if angle_units is not None:
-                for column_name in self.angle_columns:
-                    if column_name in result_columns:
-                        result[ column_name ] = convert_units( result[ column_name ].values.tolist(), 'deg', angle_units )
+            for key in self.temp_columns:
+                if key in result_keys:
+                    try:
+                        result[ key ] = convert_units( result[ key ].values, '°C', temp_units )
+                    except AttributeError:
+                        result[ key ] = convert_units( result[ key ], '°C', temp_units )
                         
-        else:
+        if angle_units is not None:
             
-            result_keys = list( result.keys() )
+            try:
+                assert get_unit_types( angle_units ) == 'angle'
+            except:
+                raise ValueError("MeteoProfile.get_conditions: Argument 'angle_units' was not recognized as valid angle units.")
             
-            if irradiance_units is not None:
-                for column_name in self.irradiance_columns:
-                    if column_name in result_keys:
-                        result[ column_name ] = convert_units( result[ column_name ], 'W/m2', irradiance_units )
-            
-            if temp_units is not None or T_units is not None:
-                if temp_units is None and T_units is not None:
-                    temp_units = T_units
-                for column_name in self.temp_columns:
-                    if column_name in result_keys:
-                        result[ column_name ] = convert_units( result[ column_name ], '°C', temp_units )
-            
-            if angle_units is not None:
-                for column_name in self.angle_columns:
-                    if column_name in result_keys:
-                        result[ column_name ] = convert_units( result[ column_name ], 'deg', angle_units )
+            for key in self.angle_columns:
+                if key in result_keys:
+                    try:
+                        result[ key ] = convert_units( result[ key ].values.tolist(), 'deg', angle_units )
+                    except AttributeError:
+                        result[ key ] = convert_units( result[ key ], 'deg', angle_units )
         
         return result
+    
+        # if not len( args ) in [ 0, 1, 2 ]:
+        #     raise ValueError("MeteoProfile.get_conditions: Number of positional arguments must be either 0, 1, or 2.")
+            
+        # result = self._df_tmy.copy()
+        
+        # if len( args ) == 2:
+            
+        #     try:
                 
-    def _compute_T_mains_Profile( self ):
-        """
-        Private method to compute the
-        mains water temperature throughout the year.
+        #         dt1 = args[0]
+        #         dt2 = args[1]
+                
+                
+        #         month_1 = int( dt1.month )
+        #         day_1 = int( dt1.day )
+        #         hour_1 = int( dt1.hour )
+        #         minute_1 = int( dt1.minute )
+                
+        #         month_2 = int( dt2.month )
+        #         day_2 = int( dt2.day )
+        #         hour_2 = int( dt2.hour )
+        #         minute_2 = int( dt2.minute )
+                
+        #     except:
+                
+        #         raise ValueError("MeteoProfile.get_conditions: Both positional arguments must have attributes named 'year', 'month', 'day', 'hour' and 'minute', convertible to type 'int'.")
+            
+        #     if month_2 == 1 and day_2 == 1 and hour_2 == 0 and minute_2 == 0 and not include_right:
+        #         month_2 = 12
+        #         day_2 = 31
+        #         hour_2 = 23
+        #         minute_2 = 59
+        #         include_right = True
+            
+        #     index_1 = self._instant_to_index( month_1, day_1, hour_1, minute_1 )
+        #     index_2 = self._instant_to_index( month_2, day_2, hour_2, minute_2 )
+            
+        #     if len( index_1 ) == 0:
+        #         raise ValueError("MeteoProfile.get_conditions: Initial instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
+        #     if len( index_2 ) == 0:
+        #         raise ValueError("MeteoProfile.get_conditions: Final instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
+            
+        #     index_1 = index_1[ 0 ]
+        #     index_2 = index_2[ 0 ]
+            
+        #     if include_right:
+        #         index_2 = index_2 + 1
+            
+        #     if not index_2 > index_1:
+        #         raise ValueError("MeteoProfile.get_conditions: Instants provided as positional arguments are not ordered in time.")
+            
+        #     result = result[ index_1 : index_2 ]
         
-        The function uses the
-        `algorithm proposed by Burch and Christensen <https://www.osti.gov/biblio/981988>`_,
-        which considers the yearly ambient temperature profile.
+        # elif len( args ) == 1:
+            
+        #     try:
+                
+        #         dt = args[ 0 ]
+                
+        #         month = int( dt.month )
+        #         day = int( dt.day )
+        #         hour = int( dt.hour )
+        #         minute = int( dt.minute )
+                
+        #     except:
+                
+        #         raise ValueError("MeteoProfile.get_conditions: Positional argument must have attributes named 'month', 'day', 'hour' and 'minute', convertible to type 'int'.")
+                
+        #     index = self._instant_to_index( month, day, hour, minute )
+            
+        #     if len( index ) == 0:
+        #         raise ValueError("MeteoProfile.get_conditions: Instant introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
+                
+        #     index = index[0]
+            
+        #     result_dict = {}
+            
+        #     for column in result.columns.tolist():
+                
+        #         if column == "timestamp":
+        #             continue
+                
+        #         result_dict[ column ] = float( result[ column ].values[ index ] )
+                
+        #     result = result_dict
+            
+        # else:
+            
+        #     try:
+                
+        #         if month is not None:
+        #             month = int( month )
+        #         if day is not None:
+        #             day = int( day )
+        #         if hour is not None:
+        #             hour = int( hour )
+        #         if minute is not None:
+        #             minute = int( minute )
+                    
+        #     except:
+        #         raise ValueError("MeteoProfile.get_conditions: Arguments 'month', 'day', 'hour', and 'minute' must be either None or convertible to type 'int'.")
+                
+        #     if month is not None:
+                
+        #         result = result[ result[ "timestamp" ].dt.month == month ]
+                
+        #         if day is not None:
+                    
+        #             result = result[ result[ "timestamp" ].dt.day == day ]
+                    
+        #             if hour is not None:
+                        
+        #                 result = result[ result[ "timestamp" ].dt.hour == hour ]
+                        
+        #                 if len( result ) > 60:
+        #                     result = result.head( 60 )
+                        
+        #                 if minute is not None:
+        #                     result = result[ result[ "timestamp" ].dt.minute == minute ]
+                            
+        #                 if len( result ) == 0:
+        #                     raise ValueError("MeteoProfile.get_conditions: Time span introduced was not found in the yearly DataFrame. This could be due to a transition to daylight saving time.")
         
-        Returns
-        -------
-        None
+        # assert type( result ) in [ dict, pd.DataFrame ]
+            
+        # if type( result ) is pd.DataFrame:
+            
+        #     result = result.reset_index( drop = True )
+            
+        #     result_columns = result.columns.tolist()
+            
+        #     if irradiance_units is not None:
+        #         for column_name in self.irradiance_columns:
+        #             if column_name in result_columns:
+        #                 result[ column_name ] = convert_units( result[ column_name ].values.tolist(), 'W/m2', irradiance_units )
+            
+        #     if temp_units is not None or T_units is not None:
+        #         if temp_units is None and T_units is not None:
+        #             temp_units = T_units
+        #         for column_name in self.temp_columns:
+        #             if column_name in result_columns:
+        #                 result[ column_name ] = convert_units( result[ column_name ].values.tolist(), '°C', temp_units )
+            
+        #     if angle_units is not None:
+        #         for column_name in self.angle_columns:
+        #             if column_name in result_columns:
+        #                 result[ column_name ] = convert_units( result[ column_name ].values.tolist(), 'deg', angle_units )
+                        
+        # else:
+            
+        #     result_keys = list( result.keys() )
+            
+        #     if irradiance_units is not None:
+        #         for column_name in self.irradiance_columns:
+        #             if column_name in result_keys:
+        #                 result[ column_name ] = convert_units( result[ column_name ], 'W/m2', irradiance_units )
+            
+        #     if temp_units is not None or T_units is not None:
+        #         if temp_units is None and T_units is not None:
+        #             temp_units = T_units
+        #         for column_name in self.temp_columns:
+        #             if column_name in result_keys:
+        #                 result[ column_name ] = convert_units( result[ column_name ], '°C', temp_units )
+            
+        #     if angle_units is not None:
+        #         for column_name in self.angle_columns:
+        #             if column_name in result_keys:
+        #                 result[ column_name ] = convert_units( result[ column_name ], 'deg', angle_units )
         
-        """
-        
-        month_start_idx_list = [ 0 ]
-        for month in range(2, 13):
-            month_start_idx = self._instant_to_index( month, 1, 0, 0 )
-            if len( month_start_idx ) == 0:
-                month_start_idx = self._instant_to_index( month, 1, 1, 0 )
-                assert len( month_start_idx ) > 0
-            month_start_idx_list.append( month_start_idx[ 0 ] )
-        month_start_idx_list.append( len( self._df_tmy ) )
-        
-        assert len( month_start_idx_list ) == 13
-        
-        Monthly_Mean_T_amb_List = [  np.mean( self._df_tmy[ "Tamb" ].values[ month_start_idx_list[ month_index ] : month_start_idx_list[ month_index + 1 ] ] )  for month_index in range(12) ]
-        
-        T_amb_ann =  np.mean( self._df_tmy[ "Tamb" ].values ) 
-        delta_T_amb = ( max(Monthly_Mean_T_amb_List) - min(Monthly_Mean_T_amb_List) )/2
-        delta_T_offset = 3.3333333
-        T_ref = 6.6666667
-        K1 = 0.4
-        K2 = 0.018
-        K3 = float( 35*np.pi/180 )
-        K4 = -3.1416e-4
-        delta_T_mains = (K1 + K2*(T_amb_ann - T_ref))*delta_T_amb
-        phi_lag = K3 + K4*(T_amb_ann - T_ref)
-        phi_amb = float( (104.8 + 180)*np.pi/180 )
-        # phi_lat: Correct phase if the latitude corresponds to the northern hemisphere
-        if self._latitude >= 0:
-            phi_lat = float( np.pi )
-        else:
-            phi_lat = 0
-        T_mains_avg = T_amb_ann + delta_T_offset
-        
-        t_array = np.linspace( 0, 8760 - 1/60, 8760*60 )
-        
-        self._df_tmy[ "Tmains" ] = T_mains_avg + delta_T_mains*np.sin( (2*np.pi/8760)*t_array - phi_lag - phi_amb + phi_lat )
+        # return result
