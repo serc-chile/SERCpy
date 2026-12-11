@@ -1761,6 +1761,87 @@ class MeteoProfile:
         self._df_tmy[ 'IAM_first_row' ] = IAM_first_row
         self._df_tmy[ 'IAM_shadeable_rows' ] = IAM_shadeable_rows
         
+    def _process_datetime( self, datetime ):
+        
+        try:
+            month = datetime.month
+        except AttributeError:
+            try:
+                month = datetime[ 'month' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'month' (for single instants in time).")
+        
+        try:
+            day = datetime.day
+        except AttributeError:
+            try:
+                day = datetime[ 'day' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'day' (for single instants in time).")
+        
+        try:
+            hour = datetime.hour
+        except AttributeError:
+            try:
+                hour = datetime[ 'hour' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'hour' (for single instants in time).")
+        
+        try:
+            minute = datetime.minute
+        except AttributeError:
+            try:
+                minute = datetime[ 'minute' ]
+            except:
+                raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'minute' (for single instants in time).")
+        
+        try:
+            assert month.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' must be an integer value.")
+        
+        try:
+            assert day.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be an integer value.")
+        
+        try:
+            assert hour.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' must be an integer value.")
+        
+        try:
+            assert minute.is_integer()
+        except:
+            raise TypeError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' must be an integer value.")
+        
+        month = int( month )
+        day = int( day )
+        hour = int( hour )
+        minute = int( minute )
+        
+        if month == 2 and day == 29:
+            warnings.warn("DemandProfile.get_demand_conditions: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")
+            day = 28
+        
+        if not ( month >= 1 and month <= 12 ):
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' is out of the expected range: 1 <= month <= 12.")
+        
+        if day < 1:
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be >= 1.")
+        if day > 28:
+            max_day_allowed = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31  ][ month - 1 ]
+            if day > max_day_allowed:
+                raise ValueError(f"DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' (value: {day}) is larger than the number of days of the month specified ({max_day_allowed}).")
+        
+        if not ( hour >= 0 and hour <= 23 ):
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' is out of the expected range: 0 <= hour <= 23.")
+        
+        if not ( minute >= 0 and minute <= 59 ):
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' is out of the expected range: 0 <= minute <= 59.")
+        
+        return month, day, hour, minute
+        
     def _instant_to_index( self, month, day, hour, minute ):
         """
         Private method to determine the index
@@ -1798,22 +1879,6 @@ class MeteoProfile:
 
         """
         
-        if month == 2 and day == 29:
-            day = 28
-            raise ValueError("MeteoProfile._instant_to_index: Data for February 29 was requested. Leap years are not supported.")
-            
-        if month < 1 or month > 12:
-            raise ValueError("MeteoProfile._instant_to_index: Month number not valid.")
-            
-        if day < 1 or day > month_days[ month - 1 ]:
-            raise ValueError("MeteoProfile._instant_to_index: Day number not valid.")
-            
-        if hour < 0 or hour > 23:
-            raise ValueError("MeteoProfile._instant_to_index: Hour number not valid.")
-            
-        if minute < 0 or minute > 59:
-            raise ValueError("MeteoProfile._instant_to_index: Minute number not valid.")
-        
         mask = (
             
             ( self._df_tmy[ "timestamp" ].dt.month == month ) &
@@ -1826,15 +1891,11 @@ class MeteoProfile:
         idx = self._df_tmy.index[ mask ].tolist()
         
         return idx
-        
+    
     def get_conditions(
             self,
             *args,
             include_right = True,
-            month = None,
-            day = None,
-            hour = None,
-            minute = None,
             irradiance_units = None,
             temp_units = None,
             T_units = None,
@@ -1844,13 +1905,14 @@ class MeteoProfile:
         Get the meteorological conditions for
         a certain instant or time period.
         
-        Calling this method without any extra arguments,
-        besides the `MeteoProfile` instance, yields the
-        whole dataset stored by that object. This dataset consists of a
+        Calling this method without positional arguments
+        (see **args in the **Parameters** section below), yields the
+        whole dataset stored by the `MeteoProfile` instance.
+        This dataset consists of a
         `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_,
         with minutal resolution, where the data
         starts on January 1st at 00:00, and
-        ends at December 31st at 23:59.
+        ends on December 31st at 23:59.
         
         The columns of the `DataFrame` are:
             
@@ -1870,12 +1932,16 @@ class MeteoProfile:
             - `"Tmains"`: Mains water temperature, computed with the algorithm
               described in the `paper by Burch and Christensen <https://www.osti.gov/biblio/981988>`_.
             
-        Only if a `sercpy.solar.SolarField` instance has been used to
-        compute the results relative to that solar field, either
-        by providing the solar field when constructing the
-        `MeteoProfile` instance, or by calling the method
-        :meth:`MeteoProfile.compute_poa_irradiance` for an already-defined
-        instance, the following columns are also included in the `DataFrame`:
+        Only if a :doc:`SolarField </devices/solar/solar_field_class>`
+        instance has been used to compute the profiles relative
+        to that solar field, either by providing
+        the solar field when initializing the
+        :doc:`MeteoProfile </operating_conditions/meteo_profile>`
+        instance, or by calling the method
+        :doc:`MeteoProfile.compute_poa_irradiance
+        </operating_conditions/meteo_profile_methods/compute_poa_irradiance>`
+        after initialization, the following columns
+        are also included in the `DataFrame`:
             
             - `"aoi"`: Angle of incidence on the solar field array. The value
               is `np.nan` for values outside of the sky dome visible from
@@ -1945,30 +2011,6 @@ class MeteoProfile:
             included in the `DataFrame`. If not provided,
             it defaults to `True`.
         
-        month : int, optional
-            If provided, only data within the specified month is returned
-            (not compatible with positional arguments).
-            Integers from `1` to `12` are valid.
-        
-        day : int, optional
-            If provided along with `month`, only data within the specified
-            day of the specified month is returned
-            (not compatible with positional arguments).
-            Integers from `1` to to the number of days
-            of the corresponding month are valid.
-        
-        hour : int, optional
-            If provided along with `month` and `day`, only data within
-            the specified hour of the specified day of the specified
-            month is returned (not compatible with positional arguments).
-            Integers from `1` to `23` are valid.
-        
-        minute : int, optional
-            If provided along with `month`, `day`, and `minute`, the
-            instant given by those arguments is returned. Integers
-            from `0` to `59` are valid. In this case,
-            the type returned is `dict`. 
-        
         irradiance_units : str, optional
             Units in which the irradiance values should be returned.
             If not specified, it defaults to "W/m2". See :doc:`/units/units`.
@@ -1985,7 +2027,7 @@ class MeteoProfile:
             If not specified, it defaults to `"°"` (degrees).
             See :doc:`/units/units`.
             
-        returns
+        Returns
         -------
         pd.DataFrame or dict
             A `DataFrame` instance is returned when a time

@@ -1952,7 +1952,7 @@ class DemandProfile:
     def _return_single_instant(self, month, day, hour, minute ):
         """
         Private method that returns the demand conditions for a signle instant in time.
-
+        
         Parameters
         ----------
         month : int
@@ -1963,15 +1963,18 @@ class DemandProfile:
             Hour from 0 to 23.
         minute : int
             Minute from 0 to 59.
-
+        
         Returns
         -------
         flowrate : float
             Flowrate value (kg/s).
+        
         demanded_power : float
             Demanded power value (W).
+        
         T_in : float
             Inlet temperature value (C).
+        
         T_set : float
             Setpoint temperature value (C).
 
@@ -1979,10 +1982,6 @@ class DemandProfile:
         
         day_number = monthly_cummulated_days[ month - 1 ] + day - 1
         minute_number = hour*60 + minute
-        
-        if month == 2 and day == 29:
-            warnings.warn("Class DemandProfile: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")
-            day = 28
         
         flowrate = self._flowrate_profile[ day_number ][ minute_number ]
         demanded_power = self._demanded_power_profile[ day_number ][ minute_number ]
@@ -2049,6 +2048,26 @@ class DemandProfile:
         day = int( day )
         hour = int( hour )
         minute = int( minute )
+        
+        if month == 2 and day == 29:
+            warnings.warn("DemandProfile.get_demand_conditions: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")
+            day = 28
+        
+        if not ( month >= 1 and month <= 12 ):
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' is out of the expected range: 1 <= month <= 12.")
+        
+        if day < 1:
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be >= 1.")
+        if day > 28:
+            max_day_allowed = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31  ][ month - 1 ]
+            if day > max_day_allowed:
+                raise ValueError(f"DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' (value: {day}) is larger than the number of days of the month specified ({max_day_allowed}).")
+        
+        if not ( hour >= 0 and hour <= 23 ):
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' is out of the expected range: 0 <= hour <= 23.")
+        
+        if not ( minute >= 0 and minute <= 59 ):
+            raise ValueError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' is out of the expected range: 0 <= minute <= 59.")
         
         return month, day, hour, minute
     
@@ -2121,7 +2140,7 @@ class DemandProfile:
                `"T_in"`, `"T_set"`, and `"demanded_power"` is returned.
                The value associated with each key is a `float` whose
                meaning is explained below.
-             
+            
             2. The conditions for a time series are asked for. In this case, the
                the argument `time` should be an instance of 
                `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_.
@@ -2168,7 +2187,7 @@ class DemandProfile:
         -------
         demand_conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
             If `time` represents a single instant, a dictionary is returned. If `time` is a `pd.DatetimeIndex`, a `pd.DataFrame` is returned.
-
+        
         """
         
         if type( time ) is pd.DatetimeIndex:
