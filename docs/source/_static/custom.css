@@ -44,8 +44,10 @@ dl.field-list > dd > ul.simple > li {
     border-radius: 3px;
     padding: 0.05em 0.3em;
     font-size: 85%;                    /* theme default is 75% */
-    vertical-align: baseline;
+    /* vertical-align: baseline; */
     line-height: inherit;
+    position: relative;
+    top: -0.1em;
     /* color: #404040; */              /* uncomment if you also want to drop the red */
 }
 
