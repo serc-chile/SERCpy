@@ -38,7 +38,3 @@ Running a simulation in 3 steps
 -------------------------------
 
 It is strongly recommended to follow this tutorial on how to implement and run a simulation. If you already installed **SERCpy**, you can download the tutorial notebook here to run it and modify it locally in your machine.
-3. Configuring the solar energy system
-~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-
-The solar system consists of...
