@@ -2113,19 +2113,30 @@ class DemandProfile:
             1. The conditions for a single instant in
                time are asked for. In this case,
                the argument `time` should be an object with the attributes
-               `month`, `day`, `hour`, and `minute` (e.g. a
+               `month`, `day`, `hour`, and `minute` (all of them integers),
+               e.g. a
                `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_
-               instance). In this case a dictionary with the keys `"flowrate"`,
-               `"demanded_power"`, `"T_in"`, `"T_set"`.
+               instance.
+               In this case, a dictionary with the keys `"flowrate"`,
+               `"T_in"`, `"T_set"`, `"demanded_power"` is returned.
+               The value associated with each key is a `float` whose
+               meaning is explained below.
              
-            2. The conditions for a time series is asked for. In this case, the
+            2. The conditions for a time series are asked for. In this case, the
                the argument `time` should be an instance of 
                `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_.
                A `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-               is returned. The columns of the `DataFrame` has the same names as
+               is returned. The columns of the `DataFrame` have the same names as
                the dictionary keys mentioned above. Additionally,
                the `DataFrame` has a column with the name `"timestamp"` with the
                same time instants of the argument `time`.
+        
+        The meaning of each of these keys/columns is:
+            
+            - `"flowrate"` : Flowrate of the thermal load, i.e., the flow that must be heated by the system.
+            - `"T_in"` : Temperature with which the themal load flow enters the heating system.
+            - `"T_set"` : Setpoint temperature of the thermal load, i.e., the temperature with which the flow should leave the heating system.
+            - `"demanded_power"` : Power demanded by the thermal load, computed from the flowrate and the enthalpy change from `T_in` to `T_set`.
         
         Parameters
         ----------
@@ -2134,7 +2145,7 @@ class DemandProfile:
             which the demand conditions are needed.
             If this argument is not a
             `pd.DatetimeIndex <https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html>`_
-            instance, it is assumed that a signle instant in time is being specified.
+            instance, it is assumed that a single instant in time is being specified.
             Hence, it is expected that this argument has the attributes
             `month`, `day`, `hour` and `minute`.
         
@@ -2156,7 +2167,7 @@ class DemandProfile:
         Returns
         -------
         demand_conditions : `dict <https://docs.python.org/3/tutorial/datastructures.html#dictionaries>`_ or `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-            DESCRIPTION.
+            If a single instant it time is asked for, a dictionary with the .
 
         """
         
