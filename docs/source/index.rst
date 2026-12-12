@@ -4,6 +4,10 @@
    :width: 350px
    :align: left
 
+.. raw:: html
+
+   <div style="margin-bottom: 1.5em;"></div>
+
 Welcome to SERCpy's documentation!
 ===================================
 
