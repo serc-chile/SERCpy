@@ -1,6 +1,6 @@
 
 .. figure:: /images/serc_logo.png
-   :alt: Screenshot of the Profile App of SERCpy while being used
+   :alt: SERC Chile Logo
    :width: 350px
    :align: right
 
