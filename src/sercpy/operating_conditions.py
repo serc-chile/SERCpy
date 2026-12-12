@@ -57,7 +57,7 @@ class OperatingConditions:
         (`"zenith"`, `"apparent_zenith"`, and `"azimuth"`).
         This is not necessary for standard simulations carried
         out by **SERCpy**, and it may extend initialization
-        time of the object. Therefore, it defaults to False.
+        time of the object. Therefore, it defaults to `False`.
     
     Attributes
     ----------

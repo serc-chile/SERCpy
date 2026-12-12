@@ -268,7 +268,7 @@ class Device:
               (e.g. 0.01 °C for temperature, 50 J/kg for enthalpy).
             - By setting a "normalization range". The absolute
               tolerance is then determined with the result
-              `relative_tolerance * normalization_range`.
+              `relative_tolerance * normalization_range`.
               For instance, if the value of `relative_tolerance` has been
               set to `1e-3`, and the normalization range for temperature
               is set to `30` (°C) (which may be the difference between
