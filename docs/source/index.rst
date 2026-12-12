@@ -7,7 +7,7 @@
 
 .. raw:: html
 
-   <div style="clear: both; margin-bottom: 1.5em;"></div>
+   <div style="clear: both; margin-bottom: 1.0em;"></div>
 
 Welcome to SERCpy's documentation!
 ===================================
