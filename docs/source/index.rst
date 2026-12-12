@@ -1,7 +1,7 @@
 
 .. figure:: /images/serc_logo.png
    :alt: SERC Chile Logo
-   :width: 350px
+   :width: 600px
    :align: right
 
 Welcome to SERCpy's documentation!
