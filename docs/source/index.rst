@@ -3,6 +3,7 @@
    :alt: SERC Chile Logo
    :width: 350px
    :align: left
+   :target: https://sercchile.cl/en/
 
 .. raw:: html
 
