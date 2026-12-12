@@ -1,9 +1,16 @@
 Units
 =====
 
-**SERCpy** has its own unit management module, called "units", which has the feature that it can convert mass to volume and viceversa, and also mass flowrate to volumetric flowrate and viceversa, if the density of the substance involved is known.
+**SERCpy** has its own unit management module, called `sercpy.units`, which has the distinctive feature that it can convert mass-based quantities to volumetric-based quantities and viceversa (such as flowrate, specific heat capacity, calorific value, etc.) if the density of the substance involved is known. 
 
-Internally, classes and simulations work with SI units, except for temperature which is stored in °C. Furthermore, flowrates are internally treated as mass flowrates, although they can easily be converted to volumetric flowrates as just discussed. Nevertheless, the user can specify most variables with various possible units, and they are converted to the default system when processed. This section details all the possible units available to the user.
+**SERCpy's** default unit system is similar to the **International System of Units (SI)**, with the following exceptions:
+    
+    - The default unit for **temperature** is °C (degree Celsius).
+    - The default unit for **angles** is ° (degree).
+
+Quantities of substances are always measured in terms of mass, and not in terms of volume, though in many cases it is possible for the user to provide these quantities as volume, and the conversion to mass is done internally. The same happens with other mass- and volume-based quantities as already discussed.
+
+The next section discusses the different units available to the user. See also the function :ref:`convert_units <converting_units>` that is documented below.
 
 .. _available_units:
 
