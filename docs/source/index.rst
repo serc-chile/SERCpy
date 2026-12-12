@@ -1,8 +1,8 @@
 
 .. figure:: /images/serc_logo.png
    :alt: Screenshot of the Profile App of SERCpy while being used
-   :width: 600px
-   :align: center
+   :width: 350px
+   :align: right
 
 Welcome to SERCpy's documentation!
 ===================================
