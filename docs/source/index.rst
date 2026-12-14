@@ -16,7 +16,7 @@ Welcome to SERCpy's documentation!
 
 **SERCpy** is a Python library for advanced simulation of solar energy systems, developed by `Chilean organization Solar Energy Research Center (SERC) <https://sercchile.cl/en/>`_.
 
-Check out the :doc:`usage/usage` section for further information, including how to :ref:`install <installation>` the project.
+New to **SERCpy**? The :doc:`Getting started <getting_started/getting_started>` section walks you through your first steps, from how to :ref:`install <installation>` the library to :doc:`running your first simulation <simulation_tutorial/SimulationIn3Steps_tutorial>`.
 
 Contents
 --------
