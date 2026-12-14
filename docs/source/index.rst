@@ -25,7 +25,7 @@ Contents
    :maxdepth: 3
    :titlesonly:
 
-   usage/usage
+   getting_started/getting_started
    simulation_tutorial/SimulationIn3Steps_tutorial
    operating_conditions/system_operating_conditions
    devices/devices
