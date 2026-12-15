@@ -7,9 +7,9 @@
 
 **SERCpy** is a Python library for simulating solar thermal energy systems, developed by the [Solar Energy Research Center (SERC Chile)](https://sercchile.cl/en/). It models a solar heating system over a typical year and calculates how much of the heat demand can be covered by solar energy.
 
-**[Read the SERCpy documentation](https://sercpy.readthedocs.io/en/latest/)**
+**SERCpy is under active development, so its features and interface may still change.**
 
-> SERCpy is under active development, so its features and interface may still change.
+**[Read the SERCpy documentation](https://sercpy.readthedocs.io/en/latest/)**
 
 ![Solar heating system with a solar field, storage tank and auxiliary boiler, as simulated by SERCpy](https://raw.githubusercontent.com/serc-chile/SERCpy/main/docs/source/images/system_1_layout_no_frame.png)
 
