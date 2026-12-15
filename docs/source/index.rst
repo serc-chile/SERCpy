@@ -18,22 +18,6 @@ Welcome to SERCpy's documentation!
 
 New to **SERCpy**? The :doc:`Getting started <getting_started/getting_started>` section walks you through your first steps, from how to install the library to running your first simulation.
 
-Contents
---------
-
-.. toctree::
-   :maxdepth: 2
-   :titlesonly:
-   :includehidden:
-   
-   getting_started/getting_started
-   simulation_tutorial/SimulationIn3Steps_tutorial
-   operating_conditions/system_operating_conditions
-   devices/devices
-   simulation/simulation_class
-   fluids/fluids
-   units/units
-
 Features
 --------
 
@@ -72,6 +56,22 @@ Features
 
 .. figure:: /images/monthly_energy_distribution.png
    :alt: Solar power heat map
+
+Contents
+--------
+
+.. toctree::
+   :maxdepth: 2
+   :titlesonly:
+   :includehidden:
+   
+   getting_started/getting_started
+   simulation_tutorial/SimulationIn3Steps_tutorial
+   operating_conditions/system_operating_conditions
+   devices/devices
+   simulation/simulation_class
+   fluids/fluids
+   units/units
    :width: 600px
    :align: center
    
