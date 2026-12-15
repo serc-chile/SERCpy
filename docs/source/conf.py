@@ -108,7 +108,6 @@ def _write_docstring_section_css(app, exception):
     # Writes _static/docstring-sections.css into the built site; custom.css
     # reads the size from the --docstring-section-title-size variable.
     if exception is None and app.builder.format == 'html':
-        import os
         path = os.path.join(app.outdir, '_static', 'docstring-sections.css')
         with open(path, 'w') as f:
             f.write(':root {\n'
