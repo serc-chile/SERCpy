@@ -308,7 +308,7 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
     plt.ioff()
     fig, ax = plt.subplots(figsize = (13,8), dpi = 300)
     renderer = fig.canvas.get_renderer()
-    solar_bars = ax.bar(range(1,13), solar_monthly_energies, tick_label = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Ago', 'Sep', 'Oct', 'Nov', 'Dec'], color = 'gold', label = 'Solar')
+    solar_bars = ax.bar(range(1,13), solar_monthly_energies, tick_label = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], color = 'gold', label = 'Solar')
     boiler_bars = ax.bar(range(1,13), boiler_monthly_energies, bottom = solar_monthly_energies, color = 'dodgerblue', label = 'Conventional' )
     bar_sums = [ boiler_monthly_energies[i] + solar_monthly_energies[i] for i in range( len( boiler_monthly_energies ) ) ]
     ax.set_ylim([ 0, max( bar_sums )*1.04 ])

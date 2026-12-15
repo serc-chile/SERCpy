@@ -553,7 +553,7 @@ class SolarCollector:
         return value
     
     def compute_flowrate_correction_factor( self, fluid, flowrate ):
-        """
+        r"""
         Method to compute the
         flowrate correction factor.
         

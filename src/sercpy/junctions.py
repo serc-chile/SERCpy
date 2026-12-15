@@ -137,7 +137,8 @@ class FlowDiverter( Device ):
     ----------
     outlet_1_fraction : float, optional
         Fraction of the total incoming flow that will leave the device through
-        `outlet_1` (see the **Attributes** section). If not provided, the
+        `outlet_1` (see the **Attributes** section). Valid range:
+        `0 < outlet_1_fraction < 1`. If not provided, the
         splitting of the flows should be controlled by a :doc:`Controller
         </devices/controller/controller>`.
     
@@ -193,8 +194,8 @@ class FlowDiverter( Device ):
             except:
                 raise TypeError("FlowDiverter: Argument 'outlet_1_fraction' must be convertible to type 'float'.")
             
-            if not ( outlet_1_fraction >= 0 and outlet_1_fraction <= 1 ):
-                raise ValueError("FlowDiverter: Argument 'outlet_1_fraction' must be in the range: 0 <= outlet_1_fraction <= 1.")
+            if not ( outlet_1_fraction > 0 and outlet_1_fraction < 1 ):
+                raise ValueError("FlowDiverter: Argument 'outlet_1_fraction' must be in the range: 0 < outlet_1_fraction < 1.")
             
             self._outlet_1_fraction = outlet_1_fraction
         

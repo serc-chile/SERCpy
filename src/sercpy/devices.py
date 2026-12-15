@@ -212,7 +212,7 @@ class Device:
         
         self._convergence = True
         self.outlet = Outlet()
-        self.convergence_criteria_defined = False
+        self._convergence_criteria_defined = False
     
     @property
     def convergence(self):
@@ -243,12 +243,6 @@ class Device:
         if ( not hasattr( self, "_convergence_criteria_defined" ) ) or self._convergence_criteria_defined is False:
             return False
         return True
-    
-    @convergence_criteria_defined.setter
-    def convergence_criteria_defined( self, value ):
-        if not ( type( value ) is bool or value in [ 0, 1 ] ):
-            raise TypeError("Device: Attribute 'convergence_criteria_defined' must be a boolean value.")
-        self._convergence_criteria_defined = value
     
     def set_convergence_criteria( self, *,
                                   relative_tolerance,
@@ -403,6 +397,8 @@ class Device:
         
         if self._h_tolerance is not None and not ( self._h_tolerance >= 1e-2 and self._h_tolerance <= 10000 ):
             raise ValueError( f"{ class_name }.set_convergence_criteria: 'h_tolerance' value ( equal to {self._h_tolerance} ) is out of the allowed range: 1e-2 to 5000.")
+        
+        self._convergence_criteria_defined = True
 
     def compute_input_convergence( self, *, relative_inputs = None, state_inputs = None, prior = True ):
         """
