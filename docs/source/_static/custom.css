@@ -152,3 +152,15 @@ dl.field-list > dd li > p > a.reference:first-child {
 .wy-nav-content {
     max-width: 1100px;
 }
+
+/* Compact lists: add ".. rst-class:: compact-list" before a list to use it */
+.rst-content .compact-list li dl,
+.rst-content .compact-list li dt,
+.rst-content .compact-list li dd,
+.rst-content .compact-list li p {
+    margin-top: 0 !important;
+    margin-bottom: 0 !important;
+}
+.rst-content .compact-list li {
+    margin-bottom: 0.4em !important;   /* space between items */
+}
