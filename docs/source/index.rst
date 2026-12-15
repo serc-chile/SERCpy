@@ -56,6 +56,14 @@ Features
 
 .. figure:: /images/monthly_energy_distribution.png
    :alt: Solar power heat map
+   :width: 600px
+   :align: center
+   
+   Monthly contributions of solar and conventional thermal energy to the thermal load.
+
+.. raw:: html
+
+   <div style="clear: both; margin-bottom: 1.5em;"></div>
 
 Contents
 --------
@@ -72,7 +80,3 @@ Contents
    simulation/simulation_class
    fluids/fluids
    units/units
-   :width: 600px
-   :align: center
-   
-   Monthly contributions of solar and conventional thermal energy to the thermal load.
