@@ -1,6 +1,17 @@
 LoadTempController
 ==================
 
+.. figure:: /images/loadtempcontroller.png
+   :alt: Built-in system layout
+   :width: 600px
+   :align: center
+   
+   Illustration of a system where a `LoadTempController` instance is meant to be used.
+
+.. raw:: html
+
+   <div style="clear: both; margin-bottom: 1.5em;"></div>
+
 .. currentmodule:: sercpy.controller
 
 .. autoclass:: LoadTempController
