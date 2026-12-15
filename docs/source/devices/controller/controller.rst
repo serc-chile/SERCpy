@@ -11,6 +11,12 @@ This section discusses the base `Controller` class. See also the following deriv
 :doc:`ExcessTempShutDown <excesstempshutdown>`
     Controller that manages the operation of a solar field based on the irradiance levels.
 
+:doc:`LoadTempController <loadtempcontroller>`
+    Controller that manages the heating of a thermal load, assuming that the energy to heat the load comes from a storage tank.
+
+:doc:`TankChargeController <tankchargecontroller>`
+    Controller that manages the charging process of a thermal energy storage tank.
+
 
 .. toctree::
   :hidden:
