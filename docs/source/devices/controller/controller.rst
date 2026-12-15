@@ -9,7 +9,7 @@ This section discusses the base `Controller` class. See also the following deriv
     Controller that manages the operation of a solar field based on the irradiance level.
 
 :doc:`ExcessTempShutDown <excesstempshutdown>`
-    Controller that manages the operation of a solar field based on the irradiance levels.
+    Controller that shuts down an energy source (e.g. a solar field) to avoid overheating of an energy storage tank.
 
 :doc:`LoadTempController <loadtempcontroller>`
     Controller that manages the heating of a thermal load, assuming that the energy to heat the load comes from a storage tank.
