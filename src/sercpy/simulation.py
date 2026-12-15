@@ -206,6 +206,49 @@ class SimulationResult:
                 self._results_dict[ key ].append( kwargs[ key ] )
             else:
                 self._results_dict[ key ] = [ kwargs[ key ] ]
+                
+    def solar_field_power_heat_map( self, filepath ):
+        
+        if not hasattr( self, "solar_field_power" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
+            
+        if not hasattr( self, "timestamp" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'timestamp'.")
+        
+        from .plot import power_heat_map
+        
+        title = "Thermal power produced by the solar field"
+        
+        power_heat_map( pd.DatetimeIndex( self.timestamp ), self.solar_field_power, title, filepath, correct_time_change = False)
+
+    def power_to_load_heat_map( self, filepath ):
+        
+        if not hasattr( self, "useful_solar_power" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
+            
+        if not hasattr( self, "timestamp" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'timestamp'.")
+        
+        from .plot import power_heat_map
+        
+        title = "Power delivered to the thermal load"
+        
+        power_heat_map( pd.DatetimeIndex( self.timestamp ), self.useful_solar_power, title, filepath, correct_time_change = True )
+    
+    def monthly_energy_share( self, filepath ):
+        
+        if not hasattr( self, "useful_solar_power" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
+        
+        if not hasattr( self, "conventional_consumption_solar" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'conventional_consumption_solar'.")
+        
+        if not hasattr( self, "timestamp" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'timestamp'.")
+        
+        from .plot import monthly_energy_share
+        
+        monthly_energy_share( pd.DatetimeIndex( self.timestamp ), self.useful_solar_power, self.conventional_power_solar, filepath )
 
 class Simulation:
     """
@@ -217,17 +260,24 @@ class Simulation:
         Object that provides the operating conditions of the system (weather and thermal demand).
     
     devices_list : list of :doc:`Device </devices/device_class>`-derived objects
-        List of components of the thermal system. The components should be ready to be used
-        in a simulation; this implies:
-            
-            - The connections between them must already be established (see :doc:`Device.set_connections </devices/device_methods/set_connections>`).
-            - The convergence criteria of all components must already be set (see :doc:`Device.set_convergence_criteria </devices/device_methods/set_convergence_criteria>`).
+        List of components of the thermal system. The connections between them
+        must already be established. See :doc:`Device.set_connections
+        </devices/device_methods/set_connections>`.
     
     time_step_recording_function : func
         Function that takes an instance of SimulationResult, carries out the
         necessary calculations based on the results delivered by the components of the
         thermal system, and records those results in the SimulationResults instance
         by calling the method SimulationResult.record_result.
+    
+    max_iterations : int
+        Maximum number of allowed iterations per time step.
+    
+    relative_tolerance : float
+        Value used to set the convergence criteria of the devices that have not
+        been assigned this feature yet. See the method
+        :doc:`Device.set_convergence_criteria
+        </device/device_methods/set_convergence_criteria>`
         
     Attributes
     ----------
@@ -245,7 +295,9 @@ class Simulation:
     
     """
     
-    def __init__( self, operating_conditions, devices_list, time_step_recording_function, max_iterations ):
+    def __init__( self, operating_conditions, devices_list, time_step_recording_function, max_iterations, relative_tolerance = None ):
+        
+        class_name = self.__class__.__name__
         
         if not isinstance(operating_conditions, OperatingConditions):
             raise TypeError("Simulation: Argument 'operating_conditions' must be an instance of sercpy.operating_conditions.OperatingConditions.")
@@ -263,6 +315,17 @@ class Simulation:
             assert max_iterations.is_integer()
         except:
             raise TypeError("Simulation: Argument 'max_iterations' must be an integer value.")
+        
+        if relative_tolerance is None:
+            relative_tolerance = 1e-3
+        
+        try:
+            relative_tolerance = float( relative_tolerance )
+        except:
+            raise TypeError( f"{ class_name }.set_convergence_criteria: 'relative_tolerance' must be convertible to type 'float'." )
+            
+        if not ( relative_tolerance >= 1e-8 and relative_tolerance <= 5e-2 ):
+            raise ValueError( f"{ class_name }.set_convergence_criteria: Argument 'relative_tolerance' must be in the range 1e-8 <= relative_tolerance <= 5e-2." )
             
         max_iterations = int( max_iterations )
         
@@ -271,6 +334,12 @@ class Simulation:
         self.time_step_recording_function = time_step_recording_function
         self.max_iterations = max_iterations
         
+        for device in self.devices_list:
+            
+            if not device.convergence_criteria_defined:
+                
+                device.set_convergence_criteria( relative_tolerance = relative_tolerance, temp_normalization_range = self.operating_conditions.min_dT )
+                
     @property
     def operating_conditions(self):
         """
@@ -792,7 +861,6 @@ class HeatingSystem1( Simulation ):
             raise TypeError("HeatingSystem1: Argument 'operating_conditions' (class: OperatingConditions) does not have a conventional heater stored as attribute. Hence, the heater must be provided as argument to HeatingSystem1.")
         
         # Copy the heater to simulate the solar system and the control system  (boiler only) in parallel
-        
         auxiliary_heater = conventional_heater.copy()
         
         # Compute features of the storage tank if it was not provided by the user
@@ -824,15 +892,12 @@ class HeatingSystem1( Simulation ):
             
             tank_aspect_ratio = 1.5
             storage_tank = StorageTank(
-                
                 volume = tank_volume,
                 aspect_ratio = tank_aspect_ratio,
                 stored_fluid = tank_fluid )
             
         else:
-            
             tank_mode = 'manual'
-            
             if not isinstance(storage_tank, StorageTank):
                 raise TypeError("HeatingSystem1: Argument 'storage_tank' must be an instance of sercpy.storage.StorageTank.")
             
@@ -888,12 +953,10 @@ class HeatingSystem1( Simulation ):
             raise TypeError("HeatingSystem1: Argument 'solar_field_pump' must be an instance of sercpy.pump.Pump.")
         
         if tank_charge_pump is None:
-            
             tank_charge_rated_flowrate = solar_field_pump.rated_flowrate * solar_field_pump.fluid.cp_ref / storage_tank.stored_fluid.cp_ref
             tank_charge_pump = Pump( storage_tank.stored_fluid, tank_charge_rated_flowrate )
             
         else:
-            
             if tank_mode == 'auto':
                 raise TypeError("HeatingSystem1: It is not allowed to specify `tank_charge_pump` if `storage_tank` is not specified.")
         
@@ -911,9 +974,8 @@ class HeatingSystem1( Simulation ):
             tank_discharge_pump = Pump( storage_tank.stored_fluid, tank_discharge_rated_flowrate )
             
         else:
-            
             if tank_mode == 'auto':
-                raise TypeError("HeatingSystem1: It is not allowed to specify `tank_discharge_pump` if `storage_tank` is not specified.")
+                raise TypeError("HeatingSystem1: It is not possible to specify `tank_discharge_pump` if `storage_tank` is not specified.")
         
             if not isinstance( tank_discharge_pump, Pump ):
                 raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.pump.Pump.")

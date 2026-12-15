@@ -365,6 +365,7 @@ class LoadTempController( Controller ):
             
             `new_signal=last_signal*last_signal_weight+new_signal*(1-last_signal_weight)`
         
+        where `last_signal` corresponds to the signal value on the previous iteration.
         Thus, the parameter `last_signal_weight`, if larger than zero, is a stabilizer
         for the signal values produced by the controller in consecutive iterations.
         Allowed range: `0 <= last_signal_weight <= 0.999`. If not provided, its
@@ -811,6 +812,7 @@ class TankChargeController( Controller ):
             
             `new_signal=last_signal*last_signal_weight+new_signal*(1-last_signal_weight)`
         
+        where `last_signal` corresponds to the signal value on the previous iteration.
         Thus, the parameter `last_signal_weight`, if larger than zero, is a stabilizer
         for the signal values produced by the controller in consecutive iterations.
         Allowed range: `0 <= last_signal_weight <= 0.999`. If not provided, its

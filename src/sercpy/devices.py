@@ -159,6 +159,13 @@ class Device:
         method :doc:`Device.set_connections
         </devices/device_methods/set_connections>`.
     
+    convergence_criteria_defined : bool
+        Boolean value stating whether the
+        convergence criteria of the device
+        have already been set through the method
+        :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`
+    
     Attributes updated by compute_outputs
     -------------------------------------
     convergence : bool
@@ -205,6 +212,7 @@ class Device:
         
         self._convergence = True
         self.outlet = Outlet()
+        self.convergence_criteria_defined = False
     
     @property
     def convergence(self):
@@ -229,6 +237,18 @@ class Device:
             class_name = self.__class__.__name__
             raise TypeError(f"{class_name}: Attribute 'convergence' must be a boolean value (True or False).")
         self._convergence = bool( value )
+    
+    @property
+    def convergence_criteria_defined(self):
+        if ( not hasattr( self, "_convergence_criteria_defined" ) ) or self._convergence_criteria_defined is False:
+            return False
+        return True
+    
+    @convergence_criteria_defined.setter
+    def convergence_criteria_defined( self, value ):
+        if not ( type( value ) is bool or value in [ 0, 1 ] ):
+            raise TypeError("Device: Attribute 'convergence_criteria_defined' must be a boolean value.")
+        self._convergence_criteria_defined = value
     
     def set_convergence_criteria( self, *,
                                   relative_tolerance,
@@ -320,7 +340,7 @@ class Device:
             raise TypeError( f"{ class_name }.set_convergence_criteria: 'relative_tolerance' must be convertible to type 'float'." )
             
         if not ( relative_tolerance >= 1e-8 and relative_tolerance <= 5e-2 ):
-            raise ValueError( f"{ class_name }.set_convergence_criteria: Argument 'relative_tolerance' must be in the range 1e-8 <= relative_tolerance <= 1e-1." )
+            raise ValueError( f"{ class_name }.set_convergence_criteria: Argument 'relative_tolerance' must be in the range 1e-8 <= relative_tolerance <= 5e-2." )
         
         self._relative_tolerance = relative_tolerance
         
