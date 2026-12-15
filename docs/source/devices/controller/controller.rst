@@ -5,6 +5,8 @@ Controller
 
 This section discusses the base `Controller` class. See also the following derived `Controller` classes for specific purposes:
 
+.. rst-class:: compact-list
+
   - :doc:`SolarController <solarcontroller>`
       Controller that manages the operation of a solar field based on the irradiance level.
   - :doc:`ExcessTempShutDown <excesstempshutdown>`
