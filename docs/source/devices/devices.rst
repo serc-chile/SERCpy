@@ -12,6 +12,8 @@ The concept of "device", in the context of **SERCpy**, encompasses the classes t
 - :doc:`Controllers <controller/controller>`
 - :doc:`Pumps <pump/pump>`
 - :doc:`Boilers <boiler/automatic_boiler_class>`
+- :doc:`Flow diverters <junctions/flow_diverter>`
+- :doc:`Flow mixers <junctions/flow_mixer>`
 
 In addition to the devices listed above, another important component of **SERCpy's** simulations is the class :doc:`SystemInlet <system_inlet/system_inlet>`, which does not model an actual device of the system, but is necessary to provide the conditions of the thermal demand to the rest of the system's devices.
 
@@ -28,6 +30,8 @@ The base class for all devices is the class :doc:`Device </devices/device_class>
   pump/pump
   boiler/automatic_boiler_class
   system_inlet/system_inlet
+  junctions/flow_diverter
+  junctions/flow_mixer
 
 The two most essential features that any :doc:`Device </devices/device_class>` instance must have are:
 
