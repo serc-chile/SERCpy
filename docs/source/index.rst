@@ -26,7 +26,7 @@ Features
    :width: 600px
    :align: center
    
-   Built-in system layout that can be simulated with **SERCpy**
+   Built-in system layout that can be simulated with **SERCpy**.
 
 .. raw:: html
 
