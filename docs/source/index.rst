@@ -1,3 +1,6 @@
+.. meta::
+   :description: SERCpy is a Python library for simulating solar thermal energy systems, developed by SERC Chile.
+   :google-site-verification: 6R5fAyWNn8i0zVDU4_7Q34jGRzfwpwUUWFtJVOXYSOM
 
 .. figure:: /images/serc_logo.png
    :alt: SERC Chile Logo
