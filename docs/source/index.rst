@@ -21,7 +21,7 @@ New to **SERCpy**? The :doc:`Getting started <getting_started/getting_started>` 
 Features
 --------
 
-.. figure:: /images/system_1_layout.png
+.. figure:: /images/system_1_layout_no_frame.png
    :alt: Built-in system layout
    :width: 600px
    :align: center
