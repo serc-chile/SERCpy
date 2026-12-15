@@ -2431,7 +2431,7 @@ class SolarField( Device ):
             if type( operating_conditions ) is not dict:
                 raise TypeError("SolarField.compute_outputs: Argument 'operating_conditions' must be a dictionary.")
             if not ( type( iteration_number ) is int and iteration_number >= 0 ):
-                raise TypeError("SolarField.compute_outputs: Argument 'iteration_number' must be an 'int'. Its value msut be >= 0.")
+                raise TypeError("SolarField.compute_outputs: Argument 'iteration_number' must be an 'int'. Its value must be >= 0.")
                 
             if not hasattr( self, "inlet" ):
                 raise AttributeError( "SolarField.compute_outputs: inlet has not been defined. Use the method SolarField.set_connections." )
@@ -2590,9 +2590,7 @@ def example_solar_field( field_gross_area, latitude = None, ):
         coll_azimuth = coll_azimuth,
         total_colls = n_colls,
         non_shadeable_colls = int( n_colls*0.5 ),
-        ground_fraction_covered = 0.6,
-        
-        )
+        ground_fraction_covered = 0.6, )
     
     return solar_field
     

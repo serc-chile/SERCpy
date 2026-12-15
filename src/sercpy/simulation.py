@@ -223,7 +223,7 @@ class SimulationResult:
 
     def power_to_load_heat_map( self, filepath ):
         
-        if not hasattr( self, "useful_solar_power" ):
+        if not hasattr( self, "solar_power_to_load" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
             
         if not hasattr( self, "timestamp" ):
@@ -233,11 +233,11 @@ class SimulationResult:
         
         title = "Power delivered to the thermal load"
         
-        power_heat_map( pd.DatetimeIndex( self.timestamp ), self.useful_solar_power, title, filepath, correct_time_change = True )
+        power_heat_map( pd.DatetimeIndex( self.timestamp ), self.solar_power_to_load, title, filepath, correct_time_change = True )
     
     def monthly_energy_share( self, filepath ):
         
-        if not hasattr( self, "useful_solar_power" ):
+        if not hasattr( self, "solar_power_to_load" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
         
         if not hasattr( self, "conventional_consumption_solar" ):
@@ -248,7 +248,7 @@ class SimulationResult:
         
         from .plot import monthly_energy_share
         
-        monthly_energy_share( pd.DatetimeIndex( self.timestamp ), self.useful_solar_power, self.conventional_power_solar, filepath )
+        monthly_energy_share( pd.DatetimeIndex( self.timestamp ), self.solar_power_to_load, self.conventional_power_solar, filepath )
 
 class Simulation:
     """
@@ -1180,7 +1180,7 @@ class HeatingSystem1( Simulation ):
             simulation_result.record_results(
                 
                 solar_field_power = HX1.useful_power,
-                useful_solar_power = HX2.useful_power,
+                solar_power_to_load = HX2.useful_power,
                 conventional_power_solar = auxiliary_heater.useful_power,
                 conventional_power_control = conventional_heater.useful_power,
                 conventional_consumption_solar = auxiliary_heater.consumption_rate,
@@ -1237,9 +1237,9 @@ class HeatingSystem1( Simulation ):
     def run( self, pre_heating_days = 0, datetime_init = None, datetime_end = None ):
         
         simulation_result = super().run( pre_heating_days, datetime_init, datetime_end  )
-        simulation_result.solar_fraction = sum( simulation_result.useful_solar_power ) / sum( simulation_result.conventional_power_control )
+        simulation_result.solar_fraction = sum( simulation_result.solar_power_to_load ) / sum( simulation_result.conventional_power_control )
         time_step = ( simulation_result.timestamp[ 1 ]  - simulation_result.timestamp[ 0 ] ).total_seconds()
-        simulation_result.solar_contribution = time_step*sum( simulation_result.useful_solar_power )
+        simulation_result.solar_contribution = time_step*sum( simulation_result.solar_power_to_load )
         simulation_result.security_shutdown_time = time_step * sum( simulation_result.security_shutdown )
         
         return simulation_result

@@ -378,7 +378,7 @@ class Pump( Device ):
             raise TypeError("AutomaticBoiler.compute_outputs: Argument 'operating_conditions' must be a dictionary.")
         
         if not ( type( iteration_number ) is int and iteration_number >= 0 ):
-            raise TypeError("Pump.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value msut be >= 0.")
+            raise TypeError("Pump.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value must be >= 0.")
         
         if not hasattr( self, "inlet" ):
             raise AttributeError( "Pump.compute_outputs: 'inlet' has not been defined. Use the method Pump.set_connections." )

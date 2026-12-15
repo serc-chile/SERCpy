@@ -581,7 +581,7 @@ class HeatExchanger( Device ):
             if type( operating_conditions ) is not dict:
                 raise TypeError("HeatExchanger.compute_outputs: Parameter 'operating_conditions' must be a dictionary.")
             if not ( type( iteration_number ) is int and iteration_number >= 0 ):
-                raise TypeError("HeatExchanger.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value msut be >= 0.")
+                raise TypeError("HeatExchanger.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value must be >= 0.")
 
             if not hasattr( self, "inlet_source" ):
                 raise AttributeError( "HeatExchanger.compute_outputs: inlet_source has not been defined. Use the method HeatExchanger.set_connections." )

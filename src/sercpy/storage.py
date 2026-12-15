@@ -1521,7 +1521,7 @@ class StorageTank( Device ):
             if type( operating_conditions ) is not dict:
                 raise TypeError("StorageTank.compute_outputs: Parameter 'operating_conditions' must be a dictionary.")
             if not ( type( iteration_number ) is int and iteration_number >= 0 ):
-                raise TypeError("StorageTank.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value msut be >= 0.")
+                raise TypeError("StorageTank.compute_outputs: Parameter 'iteration_number' must be an 'int'. Its value must be >= 0.")
             
             inlet_flowrates = []
             inlet_states = []

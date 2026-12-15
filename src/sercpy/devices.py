@@ -695,6 +695,9 @@ class Device:
         
         for name in kwargs:
             
+            if kwargs[ name ] is None:
+                continue
+            
             if name.startswith( "inlet" ):
                 if not ( kwargs[ name ] is None or isinstance( kwargs[ name ], Outlet ) ):
                     raise TypeError(f"{class_name}.set_connections: Keyword arguments starting with 'inlet' are expected to be instances of sercpy.devices.Outlet.")
@@ -703,9 +706,6 @@ class Device:
                     raise TypeError(f"{class_name}.set_connections: Keyword argument 'controller' is expected to be an instance of sercpy.devices.Controller.")
             else:
                 raise TypeError(f"{class_name}.set_connections: Keyword arguments are expected to be 'controller' or to begin with 'inlet'.")
-                
-            if kwargs[ name ] is None:
-                continue
                 
             if hasattr( self, "_connections_dict" ):
                 self._connections_dict[ name ] = kwargs[ name ]
