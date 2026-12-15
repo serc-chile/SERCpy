@@ -33,3 +33,46 @@ Contents
    simulation/simulation_class
    fluids/fluids
    units/units
+
+Features
+--------
+
+.. figure:: /images/system_1_layout.png
+   :alt: Built-in system layout
+   :width: 600px
+   :align: center
+   
+   Built-in system layout that can be simulated with **SERCpy**
+
+.. raw:: html
+
+   <div style="clear: both; margin-bottom: 1.5em;"></div>
+
+.. figure:: /images/solar_power_heat_map.png
+   :alt: Solar power heat map
+   :width: 600px
+   :align: center
+   
+   Heat map of the thermal power produced by the solar field of a simulated system.
+
+.. raw:: html
+
+   <div style="clear: both; margin-bottom: 1.5em;"></div>
+
+.. figure:: /images/power_to_load_heat_map.png
+   :alt: Solar power heat map
+   :width: 600px
+   :align: center
+   
+   Heat map of the power delivered to the thermal load during a simulation.
+
+.. raw:: html
+
+   <div style="clear: both; margin-bottom: 1.5em;"></div>
+
+.. figure:: /images/monthly_energy_distribution.png
+   :alt: Solar power heat map
+   :width: 600px
+   :align: center
+   
+   Monthly contributions of solar and conventional thermal energy to the thermal load.
