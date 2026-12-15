@@ -589,6 +589,18 @@ class OperatingConditions:
         
         minute : int
             Minute of the hour. Valid range: `0` to `59`.
+            
+        Raises:
+            AttributeError
+                If the simulation time step
+                has not been defined by the user
+                yet.
+            
+            sercpy.operating_conditions.NonValidMinute
+                A `SERCpy` exception raised when the clock time provided
+                does not appear in the object's dataset. This can happen when
+                the time resolution of the dataset, which is defined by the
+                time step length specified by the user, is less than one minute.
         
         Returns
         -------
