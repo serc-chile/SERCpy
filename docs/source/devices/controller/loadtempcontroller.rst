@@ -12,6 +12,6 @@ LoadTempController
 
    <div style="clear: both; margin-bottom: 1.5em;"></div>
 
-.. currentmodule:: sercpy.controller
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: LoadTempController
