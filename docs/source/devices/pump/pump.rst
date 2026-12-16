@@ -1,6 +1,6 @@
 Pump
 ====
 
-.. currentmodule:: sercpy.pump
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: Pump
