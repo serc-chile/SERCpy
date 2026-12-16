@@ -1138,7 +1138,7 @@ class SolarField( Device ):
     @property
     def collector(self):
         """
-        Instance of the class sercpy.solar.Collector.
+        Instance of the class sercpy.solar.SolarCollector.
         It models the individual collectors
         used to build the solar field.
         """

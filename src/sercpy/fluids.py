@@ -1039,7 +1039,7 @@ class Fluid:
             return float( self.T_to_h( self._T_min + 1 ) - self.T_to_h( self._T_min ) )
         elif T > self._T_max:
             if abs( T - self._T_max ) > 0.005*( self._T_max - self._T_min ):
-                warnings.warn(f"Fluid.T_to_cp: A temperature value above the maximum available ({self._T_min} °C) was provided. Cp for maximum available temperature is returned.")
+                warnings.warn(f"Fluid.T_to_cp: A temperature value above the maximum available ({self._T_max} °C) was provided. Cp for maximum available temperature is returned.")
             return float( self.T_to_h( self._T_max ) - self.T_to_h( self._T_max - 1 ) )
         elif T - self._T_min < 1:
             return float( self.T_to_h( T + 1 ) - self.T_to_h( T ) )
@@ -1250,7 +1250,7 @@ class Fluid:
         
     def state( self, **kwargs ):
         """
-        Obtain a `sercpy.fluid.FluidState` instance from a temperature or enthalpy value.
+        Obtain a `sercpy.fluids.FluidState` instance from a temperature or enthalpy value.
 
         Parameters
         ----------
@@ -1259,7 +1259,7 @@ class Fluid:
 
         Returns
         -------
-        sercpy.fluid.FluidState instance
+        sercpy.fluids.FluidState instance
 
         """
         

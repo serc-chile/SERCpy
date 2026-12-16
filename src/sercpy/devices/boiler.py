@@ -293,7 +293,7 @@ class AutomaticBoiler( Device ):
     
     .. code-block:: python
         
-        from sercpy.boiler import AutomaticBoiler as Boiler
+        from sercpy.devices import AutomaticBoiler as Boiler
         
         boiler = Boiler( 
             
@@ -305,7 +305,7 @@ class AutomaticBoiler( Device ):
     
     .. code-block:: python
         
-        from sercpy.boiler import AutomaticBoiler as Boiler
+        from sercpy.devices import AutomaticBoiler as Boiler
         
         boiler = Boiler( 
             
@@ -334,7 +334,7 @@ class AutomaticBoiler( Device ):
     
     .. code-block:: python
         
-        from sercpy.boiler import AutomaticBoiler as Boiler
+        from sercpy.devices import AutomaticBoiler as Boiler
         
         # Using the default emission factor of a fuel
         
@@ -371,7 +371,7 @@ class AutomaticBoiler( Device ):
     
     .. code-block:: python
     
-        from sercpy.boiler import AutomaticBoiler as Boiler
+        from sercpy.devices import AutomaticBoiler as Boiler
         
         # Overriding the default heating value of a fuel
     

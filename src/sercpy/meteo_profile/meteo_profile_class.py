@@ -158,7 +158,7 @@ class MeteoProfile:
         Alias for tz.
     
     solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
-        Instance of `sercpy.solar.SolarField` that will be used to run a
+        Instance of `sercpy.devices.SolarField` that will be used to run a
         simulation with data from the `MeteoProfile` instance being initialized.
         This argument is used to compute the profiles corresponding to the
         irradiance on the collector's plane and the IAM (incidence angle modifier)
@@ -1297,7 +1297,7 @@ class MeteoProfile:
             from ..devices.solar_module import SolarField
             
             if not isinstance( value, SolarField ):
-                raise ValueError( "MeteoProfile: Argument 'solar_field' must be an instance of sercpy.solar.SolarField." )
+                raise ValueError( "MeteoProfile: Argument 'solar_field' must be an instance of sercpy.devices.SolarField." )
         
         return value
     

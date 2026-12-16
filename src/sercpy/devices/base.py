@@ -877,7 +877,7 @@ class SystemInlet( Device ):
     .. code-block:: python
         
         from sercpy.devices import SystemInlet
-        from sercpy.heat_exchanger import HeatExchanger
+        from sercpy.devices import HeatExchanger
         
         system_inlet = SystemInlet()
         

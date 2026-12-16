@@ -18,7 +18,7 @@ try:
 
 except:
     
-    raise TkinterImportError("sercpy.profile_app: Module 'tkinter' could not be imported. Check whether it is installed.")
+    raise TkinterImportError("sercpy.demand_profile.profile_app: Module 'tkinter' could not be imported. Check whether it is installed.")
 
 import warnings
 
@@ -204,8 +204,8 @@ class ProfileApp(tk.Tk):
             self.logo_image = None
             print(
                 f'Note: could not load the logo image at "{logo_path}" -- '
-                f'make sure "{self.LOGO_FILENAME}" is in the same folder as '
-                "profile_app.py."
+                f'make sure "{self.LOGO_FILENAME}" is in the "img" folder '
+                "of the sercpy package."
             )
 
         if self.logo_image is not None:
@@ -633,7 +633,7 @@ def launch():
     and paste the result back into a notebook cell as usual.
 
     Usage from a notebook cell:
-        import profile_app
+        from sercpy.demand_profile import profile_app
         profile_app.launch()
     """
     import subprocess

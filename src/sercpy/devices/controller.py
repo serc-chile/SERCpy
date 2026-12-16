@@ -229,14 +229,14 @@ class SolarController( Controller ):
         
         if controlled_pump is not None:
             if not isinstance(controlled_pump, Pump):
-                raise TypeError("SolarController: Argument 'controlled_pump' must be an instance of sercpy.pump.Pump.")
+                raise TypeError("SolarController: Argument 'controlled_pump' must be an instance of sercpy.devices.Pump.")
             controlled_pump.set_connections( controller = self )
         
         if security_shutdown is None:
             self._security_shutdown = Controller()
         else:
             if not isinstance(security_shutdown, Controller):
-                raise TypeError("SolarController: Argument 'security_shutdown' is expected to be a controller (i.e. an instance of sercpy.controller.Controller).")
+                raise TypeError("SolarController: Argument 'security_shutdown' is expected to be a controller (i.e. an instance of sercpy.devices.Controller).")
             self._security_shutdown = security_shutdown
             
         self._security_control_signal_last = 1
@@ -431,11 +431,11 @@ class LoadTempController( Controller ):
         from .storage import StorageTank
         
         if not isinstance(controlled_pump, Pump):
-            raise TypeError("LoadTempController: Argument 'controlled_pump' must be an instance of sercpy.pump.Pump.")
+            raise TypeError("LoadTempController: Argument 'controlled_pump' must be an instance of sercpy.devices.Pump.")
         if not isinstance(heat_exchanger, HeatExchanger):
-            raise TypeError("LoadTempController: Argument 'heat_exchanger' must be an instance of sercpy.pump.HeatExchanger.")
+            raise TypeError("LoadTempController: Argument 'heat_exchanger' must be an instance of sercpy.devices.HeatExchanger.")
         if not isinstance(tank, StorageTank):
-            raise TypeError("LoadTempController: Argument 'tank' must be an instance of sercpy.pump.StorageTank.")
+            raise TypeError("LoadTempController: Argument 'tank' must be an instance of sercpy.devices.StorageTank.")
             
         try:
             turn_on_dT = float( turn_on_dT )
@@ -686,7 +686,7 @@ class ExcessTempShutDown( Controller ):
         from .storage import StorageTank
         
         if not isinstance( tank, StorageTank ):
-            raise TypeError("ExcessTempShutDown: Argument 'tank' must be an instance of sercpy.storage.StorageTank.")
+            raise TypeError("ExcessTempShutDown: Argument 'tank' must be an instance of sercpy.devices.StorageTank.")
         
         try:
             tank_max_temp = float( tank_max_temp )
@@ -869,11 +869,11 @@ class TankChargeController( Controller ):
         from .heat_exchanger import HeatExchanger
         
         if not isinstance(controlled_pump, Pump):
-            raise TypeError("TankChargeController: Argument 'controlled_pump' must be an instance of sercpy.pump.Pump.")
+            raise TypeError("TankChargeController: Argument 'controlled_pump' must be an instance of sercpy.devices.Pump.")
         if not isinstance(heat_exchanger, HeatExchanger):
-            raise TypeError("TankChargeController: Argument 'heat_exchanger' must be an instance of sercpy.pump.HeatExchanger.")
+            raise TypeError("TankChargeController: Argument 'heat_exchanger' must be an instance of sercpy.devices.HeatExchanger.")
         if not isinstance(heat_source_controller, Controller):
-            raise TypeError("TankChargeController: Argument 'heat_source_controller' must be an instance of sercpy.pump.Controller.")
+            raise TypeError("TankChargeController: Argument 'heat_source_controller' must be an instance of sercpy.devices.Controller.")
         
         try:
             min_dT = float( min_dT )

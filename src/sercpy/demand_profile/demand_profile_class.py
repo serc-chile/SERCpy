@@ -242,7 +242,7 @@ class DemandProfile:
         If not provided, it defaults to
         `temp_units`/`T_units`. See :doc:`/units/units`.
         
-    meteo_profile : sercpy.meteo_profile.MeteoProfile instance
+    meteo_profile : sercpy.operating_conditions.MeteoProfile instance
         A `MeteoProfile` instance can be used to replace the
         argument `Tamb_profile`. If that argument is not provided
         and `meteo_profile` is provided instead, the ambient
@@ -291,7 +291,7 @@ class DemandProfile:
         Alias for `fluid`.
         
     heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
-        Instance of :doc:`sercpy.boiler.AutomaticBoiler </devices/boiler/automatic_boiler_class>`
+        Instance of :doc:`sercpy.devices.AutomaticBoiler </devices/boiler/automatic_boiler_class>`
         that was used to initialize the `DemandProfile` instance (parameter `heater`).
         This attribute will be `None` if no boiler
         was used to initialize the `DemandProfile` instance.
@@ -1451,12 +1451,12 @@ class DemandProfile:
         if argument_name == "meteo_profile":
             
             if not isinstance( value, MeteoProfile ):
-                raise TypeError("Class DemandProfile: Argument 'meteo_profile' must be a meteo_profile.MeteoProfile instance.")
+                raise TypeError("Class DemandProfile: Argument 'meteo_profile' must be a sercpy.operating_conditions.MeteoProfile instance.")
         
         if argument_name == "heater":
             from ..devices.boiler import AutomaticBoiler
             if not isinstance(value, AutomaticBoiler):
-                raise TypeError("Class DemandProfile: Argument 'heater' must be an instance of sercpy.boiler.AutomaticBoiler.")
+                raise TypeError("Class DemandProfile: Argument 'heater' must be an instance of sercpy.devices.AutomaticBoiler.")
         
         return value
         
@@ -1925,13 +1925,13 @@ class DemandProfile:
     @staticmethod
     def _Tin_from_meteo_profile( meteo_profile ):
         """
-        Private method that takes a meteo_profile.MeteoProfile instance and creates a list of 12 monthly values for mains water temperature.
+        Private method that takes a sercpy.operating_conditions.MeteoProfile instance and creates a list of 12 monthly values for mains water temperature.
         
         This is done when the user specifies that the heated water enters the heating system from the distribution network.
 
         Parameters
         ----------
-        meteo_profile : meteo_profile.MeteoProfile instance
+        meteo_profile : sercpy.operating_conditions.MeteoProfile instance
             Object from which the mains water temperature profile is extracted.
 
         Returns

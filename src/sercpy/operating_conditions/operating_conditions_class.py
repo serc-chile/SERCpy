@@ -110,7 +110,7 @@ class OperatingConditions:
         Alias for `fluid`.
     
     heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
-        Instance of :doc:`sercpy.boiler.AutomaticBoiler </devices/boiler/automatic_boiler_class>`
+        Instance of :doc:`sercpy.devices.AutomaticBoiler </devices/boiler/automatic_boiler_class>`
         that was used to initialize the `DemandProfile` instance
         from which the `OperatingConditions` instance was created.
         This attribute will be `None` if no boiler
@@ -156,9 +156,9 @@ class OperatingConditions:
         self._include_solar_position = include_solar_position
         
         if not isinstance(meteo_profile, MeteoProfile):
-            raise TypeError("OperatingConditions: Argument 'meteo_profile' must be a meteo_profile.MeteoProfile instance.")
+            raise TypeError("OperatingConditions: Argument 'meteo_profile' must be a sercpy.operating_conditions.MeteoProfile instance.")
         if not isinstance(demand_profile, DemandProfile):
-            raise TypeError("OperatingConditions: Argument 'demand_profile' must be a demand_profile.DemandProfile instance.")
+            raise TypeError("OperatingConditions: Argument 'demand_profile' must be a sercpy.operating_conditions.DemandProfile instance.")
         
         meteo_df = meteo_profile.get_conditions()
         
@@ -352,7 +352,7 @@ class OperatingConditions:
     @property
     def heater(self):
         """
-        Instance of sercpy.boiler.AutomaticBoiler
+        Instance of sercpy.devices.AutomaticBoiler
         Boiler that was used to initialize the DemandProfile instance
         from which the OperatingConditions instance was created.
         """

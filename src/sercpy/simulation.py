@@ -24,7 +24,7 @@ class SimulationResult:
     Class that stores the results of a solar thermal system simulation.
     
     Instances of this class are returned by the method Simulation.run of
-    the class sercpy.system_simulation.Simulation.
+    the class sercpy.simulation.Simulation.
     
     The parameter `time_step_recording_function`, which is used to initialize a
     Simulation instance, should be a function that receives an instance of
@@ -277,7 +277,7 @@ class Simulation:
         Value used to set the convergence criteria of the devices that have not
         been assigned this feature yet. See the method
         :doc:`Device.set_convergence_criteria
-        </device/device_methods/set_convergence_criteria>`
+        </devices/device_methods/set_convergence_criteria>`
         
     Attributes
     ----------
@@ -842,14 +842,14 @@ class HeatingSystem1( Simulation ):
         # Check that solar_field, operating_conditions, and conventional_heater have been correctly provided.
         
         if not isinstance(solar_field, SolarField):
-            raise TypeError("HeatingSystem1: Argument 'solar_field' must be an instance of sercpy.solar.SolarField'.")
+            raise TypeError("HeatingSystem1: Argument 'solar_field' must be an instance of sercpy.devices.SolarField.")
         
         if not isinstance( operating_conditions, OperatingConditions ):
-            raise TypeError("HeatingSystem1: Argument 'solar_field' must be an instance of sercpy.operating_conditions.OperatingConditions'.")
+            raise TypeError("HeatingSystem1: Argument 'operating_conditions' must be an instance of sercpy.operating_conditions.OperatingConditions.")
             
         if conventional_heater is not None:
             if not isinstance( conventional_heater, Boiler ):
-                raise TypeError("HeatingSystem1: Argument 'conventional_heater' must be an instance of sercpy.boiler.AutomaticBoiler.")
+                raise TypeError("HeatingSystem1: Argument 'conventional_heater' must be an instance of sercpy.devices.AutomaticBoiler.")
                 
             if operating_conditions.heater is not None and conventional_heater is not operating_conditions.heater:
                 warnings.warn( "HeatingSystem1: Conventional heater provided as initialization argument is different from the one used to construct the demand profile. The one provided as argument for HeatingSystem1 will be used for the simulation." )
@@ -899,7 +899,7 @@ class HeatingSystem1( Simulation ):
         else:
             tank_mode = 'manual'
             if not isinstance(storage_tank, StorageTank):
-                raise TypeError("HeatingSystem1: Argument 'storage_tank' must be an instance of sercpy.storage.StorageTank.")
+                raise TypeError("HeatingSystem1: Argument 'storage_tank' must be an instance of sercpy.devices.StorageTank.")
             
             if storage_tank.stored_fluid.can_boil:
                 tank_max_allowed_temp = storage_tank.stored_fluid.T_sat - 5
@@ -950,7 +950,7 @@ class HeatingSystem1( Simulation ):
             solar_field_pump = Pump( solar_field_fluid, solar_field_rated_flowrate )
             
         if not isinstance( solar_field_pump, Pump ):
-            raise TypeError("HeatingSystem1: Argument 'solar_field_pump' must be an instance of sercpy.pump.Pump.")
+            raise TypeError("HeatingSystem1: Argument 'solar_field_pump' must be an instance of sercpy.devices.Pump.")
         
         if tank_charge_pump is None:
             tank_charge_rated_flowrate = solar_field_pump.rated_flowrate * solar_field_pump.fluid.cp_ref / storage_tank.stored_fluid.cp_ref
@@ -961,7 +961,7 @@ class HeatingSystem1( Simulation ):
                 raise TypeError("HeatingSystem1: It is not allowed to specify `tank_charge_pump` if `storage_tank` is not specified.")
         
             if not isinstance( tank_charge_pump, Pump ):
-                raise TypeError("HeatingSystem1: Argument 'tank_charge_pump' must be an instance of sercpy.pump.Pump.")
+                raise TypeError("HeatingSystem1: Argument 'tank_charge_pump' must be an instance of sercpy.devices.Pump.")
                 
             if tank_charge_pump.fluid is not storage_tank.stored_fluid:
                 raise TypeError("HeatingSystem1: 'tank_charge_pump.fluid' and 'storage_tank.stored_fluid' must be the same instance of sercpy.fluids.Fluid.")
@@ -978,7 +978,7 @@ class HeatingSystem1( Simulation ):
                 raise TypeError("HeatingSystem1: It is not possible to specify `tank_discharge_pump` if `storage_tank` is not specified.")
         
             if not isinstance( tank_discharge_pump, Pump ):
-                raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.pump.Pump.")
+                raise TypeError("HeatingSystem1: Argument 'tank_discharge_pump' must be an instance of sercpy.devices.Pump.")
                 
             if tank_discharge_pump.fluid is not storage_tank.stored_fluid:
                 raise TypeError("HeatingSystem1: 'tank_discharge_pump.fluid' and 'storage_tank.stored_fluid' must be the same instance of sercpy.fluids.Fluid.")
@@ -992,7 +992,7 @@ class HeatingSystem1( Simulation ):
                 fluid_load = tank_charge_pump.fluid )
         
         if not isinstance(HX1, HeatExchanger):
-            raise TypeError("HeatingSystem1: Argument 'HX1' must be an instance of sercpy.heat_exchanger.HeatExchanger.")
+            raise TypeError("HeatingSystem1: Argument 'HX1' must be an instance of sercpy.devices.HeatExchanger.")
         
         if HX2 is None:
             HX2 = HeatExchanger(
@@ -1003,7 +1003,7 @@ class HeatingSystem1( Simulation ):
                 fluid_load = operating_conditions.fluid )
         
         if not isinstance(HX2, HeatExchanger):
-            raise TypeError("HeatingSystem1: Argument 'HX2' must be an instance of sercpy.heat_exchanger.HeatExchanger.")
+            raise TypeError("HeatingSystem1: Argument 'HX2' must be an instance of sercpy.devices.HeatExchanger.")
         
         # Initialize system inlet
         # One inlet is for the system operating with the solar installation
@@ -1195,7 +1195,7 @@ class HeatingSystem1( Simulation ):
     @property
     def solar_field(self):
         """
-        Instance of sercpy.solar.SolarField
+        Instance of sercpy.devices.SolarField
         that represents the solar field of the system.
         """
         return self.devices_list[ 3 ]
@@ -1203,7 +1203,7 @@ class HeatingSystem1( Simulation ):
     @property
     def storage_tank(self):
         """
-        Instance of sercpy.solar.StorageTank
+        Instance of sercpy.devices.StorageTank
         that represents the energy storage tank of the system.
         """
         return self.devices_list[ 7 ]
@@ -1211,7 +1211,7 @@ class HeatingSystem1( Simulation ):
     @property
     def conventional_heater(self):
         """
-        Instance of sercpy.solar.AutomaticBoiler
+        Instance of sercpy.devices.AutomaticBoiler
         that represents the auxiliary heater of the system.
         """
         return self.devices_list[ 12 ]
@@ -1219,7 +1219,7 @@ class HeatingSystem1( Simulation ):
     @property
     def HX1(self):
         """
-        Instance of sercpy.solar.HeatExchanger that represents the 
+        Instance of sercpy.devices.HeatExchanger that represents the 
         heat exchanger where energy gets
         passed from the solar field to the storage tank.
         """
@@ -1228,7 +1228,7 @@ class HeatingSystem1( Simulation ):
     @property
     def HX2(self):
         """
-        Instance of sercpy.solar.HeatExchanger that represents the
+        Instance of sercpy.devices.HeatExchanger that represents the
         heat exchanger where energy gets passed from
         the storage tank to the thermal load.
         """
