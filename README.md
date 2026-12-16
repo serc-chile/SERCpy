@@ -103,7 +103,13 @@ print(f"Solar fraction: {result.solar_fraction:.3f}")
 
 The [step-by-step tutorial](https://sercpy.readthedocs.io/en/latest/simulation_tutorial/SimulationIn3Steps_tutorial.html) explains each part and shows how to analyze the results.
 
-![Monthly contributions of solar and conventional energy to the heat demand](https://raw.githubusercontent.com/serc-chile/SERCpy/main/docs/source/images/monthly_energy_distribution.png)
+<br>
+
+<p align="center">
+  <img src="https://raw.githubusercontent.com/serc-chile/SERCpy/main/docs/source/images/monthly_energy_distribution.png" alt="Monthly contributions of solar and conventional energy to the heat demand" width="500">
+  <br>
+  <em>Monthly contributions of solar and conventional energy to the heat demand.</em>
+</p>
 
 ## Documentation
 
