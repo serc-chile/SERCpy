@@ -36,11 +36,14 @@ pip install sercpy
 This example simulates a system with 50 solar collectors in Santiago, Chile. It uses the weather file `MeteoData_Santiago.csv`, which is included in the [tutorial download](https://github.com/serc-chile/SERCpy/releases/download/simulation_tutorial/SimulationIn3Steps_tutorial.zip). Place it in your working folder before running the code.
 
 ```python
-from sercpy.solar import SolarCollector, SolarField
-from sercpy.meteo_profile import MeteoProfile
-from sercpy.boiler import AutomaticBoiler
-from sercpy.demand_profile import DemandProfile
-from sercpy.operating_conditions import OperatingConditions
+from sercpy.solar import SolarCollector
+from sercpy.devices import (
+    SolarField,
+    AutomaticBoiler, )
+from sercpy.operating_conditions import (
+    MeteoProfile,
+    DemandProfile,
+    OperatingConditions, )
 from sercpy.simulation import HeatingSystem1
 
 # 1. Solar field
