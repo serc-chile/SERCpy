@@ -20,7 +20,7 @@ The parameter `io_relative_heights` expresses the height of each port as a `floa
 
 .. code-block:: python
     
-    from sercpy.storage import StorageTank
+    from sercpy.devices import StorageTank
     from sercpy.fluids import Fluid
     
     # Define the fluid that will be stored in the tank
@@ -61,7 +61,7 @@ The inlet/outlet heights can be set after initialization by assigning the attrib
 .. code-block:: python
     
     # Same lines as in the previous example
-    from sercpy.storage import StorageTank
+    from sercpy.devices import StorageTank
     from sercpy.fluids import Fluid
     heat_storage_fluid = Fluid( "water", p = 600000, T_ref = 60 )
     inlet_1_height = 1
