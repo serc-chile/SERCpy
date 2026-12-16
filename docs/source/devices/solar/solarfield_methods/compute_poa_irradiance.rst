@@ -1,6 +1,6 @@
 SolarField.compute_poa_irradiance
 =================================
 
-.. currentmodule:: sercpy.solar
+.. currentmodule:: sercpy.devices
 
 .. automethod:: SolarField.compute_poa_irradiance
