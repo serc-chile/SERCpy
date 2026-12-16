@@ -12,7 +12,7 @@ Follow the :doc:`tutorial on the class <DemandProfile_tutorial>` to get familiar
 Class DemandProfile
 -------------------
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. autoclass:: DemandProfile
 
