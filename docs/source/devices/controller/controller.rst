@@ -1,7 +1,7 @@
 Controller
 ==========
 
-.. currentmodule:: sercpy.controller
+.. currentmodule:: sercpy.devices
 
 This section discusses the base `Controller` class. See also the following derived `Controller` classes for specific purposes:
 
