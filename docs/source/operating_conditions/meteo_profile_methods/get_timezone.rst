@@ -1,6 +1,6 @@
 MeteoProfile.get_timezone
 =========================
 
-.. currentmodule:: sercpy.meteo_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. automethod:: MeteoProfile.get_timezone
