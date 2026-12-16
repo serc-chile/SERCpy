@@ -1,6 +1,6 @@
 ExcessTempShutDown
 ==================
 
-.. currentmodule:: sercpy.controller
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: ExcessTempShutDown
