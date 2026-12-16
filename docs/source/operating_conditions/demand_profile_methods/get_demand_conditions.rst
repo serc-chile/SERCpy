@@ -1,6 +1,6 @@
 DemandProfile.get_demand_conditions
 ===================================
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. automethod:: DemandProfile.get_demand_conditions
