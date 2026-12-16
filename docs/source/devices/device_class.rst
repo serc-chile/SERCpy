@@ -5,9 +5,6 @@ Device (base class)
 
 .. autoclass:: Device
 
-Device methods
---------------
-
 .. toctree::
   :hidden:
   
