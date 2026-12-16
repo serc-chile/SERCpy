@@ -1747,6 +1747,13 @@ class MeteoProfile:
             
             - Plane-of-array irradiance
             - Incidence angle modifier (IAM) factors
+            - Angles of incidence of the solar
+              irradiance on the collectors' plane:
+              longitudinal angle (`aoi_l`),
+              transversal angle (`aoi_t`), and net angle (`aoi`).
+              See :doc:`SolarField.compute_poa_irradiance
+              </devices/solar/solarfield_methods/compute_poa_irradiance>`
+              for more details.
         
         Something worth remarking is that both results mentioned above
         are computed and stored separately for the non-shadeable collectors
@@ -1759,6 +1766,9 @@ class MeteoProfile:
             - `"irradiance_shadeable_rows"`
             - `"IAM_first_row"`
             - `"IAM_shadeable_rows"`
+            - `"aoi"`
+            - `"aoi_l"`
+            - `"aoi_t"`
             
         In both irradiance columns the data is expressed in W/m2.
         The data in the IAM columns is non-dimensional.
@@ -1797,7 +1807,7 @@ class MeteoProfile:
         
         doy = [ dt.day_of_year for dt in date_times ]
         
-        irradiance_first_row, IAM_first_row, irradiance_shadeable_rows, IAM_shadeable_rows = self.solar_field.compute_poa_irradiance(
+        irradiance_first_row, IAM_first_row, irradiance_shadeable_rows, IAM_shadeable_rows, aoi, longi, trans = self.solar_field.compute_poa_irradiance(
             
             GHI = self._df_tmy[ 'GHI' ].values,
             DNI = self._df_tmy[ 'DNI' ].values,
@@ -1810,6 +1820,9 @@ class MeteoProfile:
         self._df_tmy[ 'irradiance_shadeable_rows' ] = irradiance_shadeable_rows
         self._df_tmy[ 'IAM_first_row' ] = IAM_first_row
         self._df_tmy[ 'IAM_shadeable_rows' ] = IAM_shadeable_rows
+        self._df_tmy[ 'aoi' ] = aoi
+        self._df_tmy[ 'aoi_l' ] = longi
+        self._df_tmy[ 'aoi_t' ] = trans
         
     def _process_datetime( self, datetime, argument_name ):
         

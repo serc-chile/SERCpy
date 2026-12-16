@@ -1504,6 +1504,24 @@ class SolarField( Device ):
         IAM_shadeable_rows : float or np.array
             IAM correction factor for the
             collector rows that are subject to self-shading.
+        
+        aoi : float or np.array
+            Angle of incidence of the solar irradiance on the collector's
+            plane (degree, °). See :doc:`SolarField.compute_incidence_angles
+            </devices/solar/solarfield_methods/compute_incidence_angles>`
+            for more details.
+        
+        longi : float or np.array
+            Longitudinal angle of incidence of the solar irradiance on the collector's
+            plane (degree, °). See :doc:`SolarField.compute_incidence_angles
+            </devices/solar/solarfield_methods/compute_incidence_angles>`
+            for more details.
+        
+        trans : float or np.array
+            Transversal angle of incidence of the solar irradiance on the collector's
+            plane (degree, °). See :doc:`SolarField.compute_incidence_angles
+            </devices/solar/solarfield_methods/compute_incidence_angles>`
+            for more details.
 
         """
         if not hasattr(self, "_coll_tilt"):
@@ -1648,7 +1666,7 @@ class SolarField( Device ):
         else:
             iam_beam = self._collector.compute_IAM( aoi = aoi, longi = np.abs( longi ), trans = trans )
         
-        aoi, longi, trans = ( np.pi/180 )*aoi, ( np.pi/180 )*longi, ( np.pi/180 )*trans
+        aoi, longi, trans = ( np.pi / 180 ) * aoi, ( np.pi / 180 ) * longi, ( np.pi / 180 ) * trans
         
         beam = np.maximum( DNI + diff_circumsolar , 0 ) * np.cos( aoi )
         reflected = 0.5*( 1 - np.cos( coll_tilt ) )*ground_albedo*np.maximum( GHI, 0 )
@@ -1662,7 +1680,9 @@ class SolarField( Device ):
         
         if self._ground_fraction_covered is None:
             
-            return irradiance_first_row, IAM_first_row, irradiance_first_row.copy(), IAM_first_row.copy()
+            aoi, longi, trans = ( 180 / np.pi ) * aoi, ( 180 / np.pi ) * longi, ( 180 / np.pi ) * trans
+            
+            return irradiance_first_row, IAM_first_row, irradiance_first_row.copy(), IAM_first_row.copy(), aoi, longi, trans
         
         diff_isotropic_shadeable_rows = self._visible_sky_dome_fraction_shadeable_rows*diff_isotropic / ( 0.5*( 1 + np.cos( coll_tilt ) ) )
         
@@ -1681,7 +1701,9 @@ class SolarField( Device ):
         irradiance_shadeable_rows[ np.isnan(irradiance_shadeable_rows) ] = 0
         IAM_shadeable_rows[ np.isnan(IAM_shadeable_rows) ] = 0
         
-        return irradiance_first_row, IAM_first_row, irradiance_shadeable_rows, IAM_shadeable_rows
+        aoi, longi, trans = ( 180 / np.pi ) * aoi, ( 180 / np.pi ) * longi, ( 180 / np.pi ) * trans
+        
+        return irradiance_first_row, IAM_first_row, irradiance_shadeable_rows, IAM_shadeable_rows, aoi, longi, trans
         
     def _compute_shadeable_rows_visible_sky_dome_fraction( self ):
         """
@@ -1888,9 +1910,9 @@ class SolarField( Device ):
         assert len( aoi ) == len( longi )
         assert len( aoi ) == len( trans )
         
-        aoi = ( 180/np.pi )*aoi
-        longi = ( 180/np.pi )*longi
-        trans = ( 180/np.pi )*trans
+        aoi = ( 180 / np.pi ) * aoi
+        longi = ( 180 / np.pi ) * longi
+        trans = ( 180 / np.pi ) * trans
         
         if len( aoi ) == 1:
             aoi = float( aoi[0] )
