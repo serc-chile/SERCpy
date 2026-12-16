@@ -16,6 +16,6 @@ For more details on how to use this tool, see the :doc:`tutorial about the Deman
 
    Daily demand profile with a 1-hour time resolution being specified with the Profile App
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. automethod:: DemandProfile.open_profile_app
