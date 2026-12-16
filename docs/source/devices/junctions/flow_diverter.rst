@@ -1,6 +1,6 @@
 FlowDiverter
 ============
 
-.. currentmodule:: sercpy.junctions
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: FlowDiverter
