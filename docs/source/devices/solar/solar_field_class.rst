@@ -11,6 +11,6 @@ The class `sercpy.solar.SolarField` models how the thermal collectors that make 
   solarfield_methods/compute_poa_irradiance
   azimuthal_angle
 
-.. currentmodule:: sercpy.solar
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: SolarField
