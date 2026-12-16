@@ -10,7 +10,7 @@ Follow the :doc:`tutorial on the class <MeteoProfile_tutorial>` to get familiari
 Class MeteoProfile
 ------------------
 
-.. currentmodule:: sercpy.meteo_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. autoclass:: MeteoProfile
 
