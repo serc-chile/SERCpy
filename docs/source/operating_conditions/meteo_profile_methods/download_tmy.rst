@@ -1,6 +1,6 @@
 MeteoProfile.download_tmy
 =========================
 
-.. currentmodule:: sercpy.meteo_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. automethod:: MeteoProfile.download_tmy
