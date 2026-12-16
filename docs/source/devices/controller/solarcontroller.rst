@@ -1,6 +1,6 @@
 SolarController
 ===============
 
-.. currentmodule:: sercpy.controller
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: SolarController
