@@ -1328,7 +1328,7 @@ class MeteoProfile:
             If the latitude or longitude introduced
             cannot be interpreted as floating point values.
         
-        TimeZoneError
+        sercpy.operating_conditions.TimeZoneError
             If the time zone cannot be determined
             for the location introduced.
         
@@ -1371,7 +1371,7 @@ class MeteoProfile:
         ValueError
             If the latitude or longitude introduced
             cannot be interpreted as floating point values.
-        TimeZoneError
+        sercpy.operating_conditions.TimeZoneError
             If the time zone cannot be
             determined for the location introduced.
         
@@ -1433,10 +1433,10 @@ class MeteoProfile:
         TypeError
             If the arguments do not match the expected types
         
-        TMYError
+        sercpy.operating_conditions.TMYError
             Errors such as connection error, timeout error, incorrect API key, etc.
             
-        OutOfChileError
+        sercpy.operating_conditions.OutOfChileError
             If the location provided is not within the Chilean territory
             
         Returns
