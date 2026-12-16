@@ -1,6 +1,6 @@
 DemandProfile.from_loadcast
 ===========================
 
-.. currentmodule:: sercpy.demand_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. automethod:: DemandProfile.from_loadcast
