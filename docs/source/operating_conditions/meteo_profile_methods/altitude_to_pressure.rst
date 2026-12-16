@@ -1,6 +1,6 @@
 MeteoProfile.altitude_to_pressure
 =================================
 
-.. currentmodule:: sercpy.meteo_profile
+.. currentmodule:: sercpy.operating_conditions
 
 .. automethod:: MeteoProfile.altitude_to_pressure
