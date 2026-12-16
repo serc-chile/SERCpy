@@ -130,7 +130,7 @@ class SolarCollector:
     
     Although this class can be accessed as part of the module
     `sercpy.devices`, it is not properly a **"SERCpy device"** in the sense
-    that it not derived from the base class
+    that it is not derived from the base class
     :doc:`Device </devices/device_class>`, and cannot be used
     as part of a simulation to interact with other `Device` instances.
     Instead, it is meant to be used to initialize a
