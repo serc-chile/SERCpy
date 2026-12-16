@@ -18,11 +18,12 @@ The following code shows how the system layout shown in the image above should b
 
 .. code-block:: python
     
-    from sercpy.solar import SolarField
-    from sercpy.storage import StorageTank
-    from sercpy.heat_exchanger import HeatExchanger
-    from sercpy.pump import Pump
-
+    from sercpy.devices import (
+        SolarField,
+        StorageTank,
+        HeatExchanger,
+        Pump, )
+    
     solar_field = SolarField(
         
         # Parameters of the class SolarField
