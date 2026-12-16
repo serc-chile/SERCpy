@@ -11,6 +11,8 @@
 
 **[Read the SERCpy documentation](https://sercpy.readthedocs.io/en/latest/)**
 
+<br>
+
 <p align="center">
   <img src="https://raw.githubusercontent.com/serc-chile/SERCpy/main/docs/source/images/system_1_layout_no_frame.png" alt="Solar heating system with a solar field, storage tank and auxiliary boiler, as simulated by SERCpy" width="600">
 </p>
