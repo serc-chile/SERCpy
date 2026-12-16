@@ -1,6 +1,6 @@
 FlowMixer
 =========
 
-.. currentmodule:: sercpy.junctions
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: FlowMixer
