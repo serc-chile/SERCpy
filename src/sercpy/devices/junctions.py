@@ -252,10 +252,10 @@ class FlowDiverter( Device ):
             
             outlet_state = inlet_state.fluid.state( T = operating_conditions[ 'Tamb' ] )
             
-            self.outlet_1.flowrate = outlet_state
-            self.outlet_2.flowrate = outlet_state
+            self.outlet_1.state = outlet_state
+            self.outlet_2.state = outlet_state
             return
         
-        self.outlet_1.flowrate = inlet_state
-        self.outlet_2.flowrate = inlet_state
+        self.outlet_1.state = inlet_state
+        self.outlet_2.state = inlet_state
         

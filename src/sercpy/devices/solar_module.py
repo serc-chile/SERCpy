@@ -128,7 +128,7 @@ class SolarCollector:
     </devices/solar/collector_methods/compute_flowrate_correction_factor>`
     for more information.
     
-    Although this class can be accessed as part of the package
+    Although this class can be accessed as part of the module
     `sercpy.devices`, it is not properly a **"SERCpy device"** in the sense
     that it not derived from the base class
     :doc:`Device </devices/device_class>`, and cannot be used
