@@ -8,8 +8,8 @@ project = 'SERCpy'
 copyright = '2026, SERC Chile'
 author = 'Adrian Riebel'
 
-release = '0.4.0'
-version = '0.4'
+release = '0.5.0'
+version = '0.5'
 
 # -- General configuration
 
