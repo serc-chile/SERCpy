@@ -1,6 +1,6 @@
 AutomaticBoiler
 ===============
 
-.. currentmodule:: sercpy.boiler
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: AutomaticBoiler
