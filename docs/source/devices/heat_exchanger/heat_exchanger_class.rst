@@ -1,6 +1,6 @@
 HeatExchanger
 =============
 
-.. currentmodule:: sercpy.heat_exchanger
+.. currentmodule:: sercpy.devices
 
 .. autoclass:: HeatExchanger
