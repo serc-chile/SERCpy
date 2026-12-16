@@ -37,8 +37,8 @@ devices.ExcessTempShutDown = ExcessTempShutDown
 devices.AutomaticBoiler = AutomaticBoiler
 devices.Pump = Pump
 
-from meteo_profile import MeteoProfile
-from demand_profile import DemandProfile
+from .meteo_profile import MeteoProfile
+from .demand_profile import DemandProfile
 
 from . import operating_conditions
 
