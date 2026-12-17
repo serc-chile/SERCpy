@@ -8,7 +8,7 @@ HeatingSystem1 (built-in system layout)
    :width: 600px
    :align: center
    
-   Figure 1: Layout of the system represented by the class `HeatingSystem1`
+   Figure 1: Layout of the system modeled by the class `HeatingSystem1`
 
 Components of the system
 ------------------------
