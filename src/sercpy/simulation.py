@@ -39,13 +39,15 @@ class SimulationResult:
         Time taken by the simulation to run (in seconds).
     
     df : `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-        DataFrame containing all the data recorded in every simulation time step.
-        The columns' names are the same as the keyword arguments specified by the
-        user when calling the method SimulationResult.record_results.
+        DataFrame containing the results recorded in every simulation time step.
     
     solar_fraction : float
-        Number in the range 0 - 1 that expresses the fraction of the total energy
+        Number in the range 0 - 1 that
+        expresses the fraction of the total energy
         demand that is provided by the solar installation.
+        For this attribute to be available, the `SimulationResult`
+        instance must have profiles with the names `"solar_power_to_load"` and
+        `""`
     
     solar_contribution : float
         Total solar energy delivered to the thermal load during the year (J).
@@ -204,6 +206,19 @@ class SimulationResult:
         return self._results_dict[ name ]
         
     def record_results( self, **kwargs ):
+        """
+        FILL THIS DOCSTRING.
+
+        Parameters
+        ----------
+        **kwargs : TYPE
+            DESCRIPTION.
+
+        Returns
+        -------
+        None.
+
+        """
         for key in kwargs:
             if key in self._results_dict:
                 self._results_dict[ key ].append( kwargs[ key ] )
@@ -243,8 +258,8 @@ class SimulationResult:
         if not hasattr( self, "solar_power_to_load" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
         
-        if not hasattr( self, "conventional_consumption_solar" ):
-            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'conventional_consumption_solar'.")
+        if not hasattr( self, "conventional_power_solar" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'conventional_power_solar'.")
         
         if not hasattr( self, "timestamp" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'timestamp'.")
@@ -255,7 +270,26 @@ class SimulationResult:
 
 class Simulation:
     """
-    Class to simulate a thermal system operating during a whole year.
+    Class to simulate a thermal system operating throughout a whole year,
+    or during a certain part of the year.
+    
+    The most relevant variables needed to initialize an instance of this class are:
+        
+        - An instance of :doc:`sercpy.operating_conditions.Operating_Conditions
+          </operating_conditions/operating_conditions>` to provide the yearly profiles
+          of the conditions under which the system operates.
+        
+        - A `list <https://docs.python.org/3/builtins/stdtypes.html#list>`_
+          of :doc:`Device </devices/device_class>` instances that model the components
+          of the thermal system. The connections between the system's components
+          must already be established (see :doc:`Device.set_connections
+          </devices/device_methods/set_connections>`).
+        
+        - A function that defines how to compute the results of each simulation
+          time step, and stores these results in a :doc:`SimulationResult
+          </simulation/simulation_result>` instance by calling the method
+          :doc:`SimulationResult.record_results
+          </simulation/simulationresult_methods/record_results>`.
     
     Parameters
     ----------
@@ -295,6 +329,52 @@ class Simulation:
     
     max_iterations : int
         Maximum number of allowed iterations within a single time step.
+    
+    
+    Examples
+    --------
+    The code below shows the code of the the function that is provided as
+    `time_step_recording_function` for the built-in `Simulation`-derived class
+    `HeatingSystem1`.
+    
+    As discussed above, this function defines the names of the profiles that are
+    stored as attributes of the `SimulationResult` instance.
+    
+    .. code-block:: python
+    
+        def time_step_recording_function( simulation_result ):
+            '''
+            Function that computes the results of a simulation time step
+            and stores them in a `SimulationResult` instance.
+            
+            Parameters
+            ----------
+            simulation_result : SimulationResult
+                Instance of sercpy.simulation.SimulationResult.
+            
+            Returns
+            -------
+            None.
+            
+            '''
+            
+            simulation_result.record_results(
+                
+                solar_field_power = HX1.useful_power,
+                solar_power_to_load = HX2.useful_power,
+                
+                heater_consumption_with_solar = auxiliary_heater.consumption_rate,
+                heater_consumption_without_solar = conventional_heater.consumption_rate,
+                
+                heater_power_with_solar = auxiliary_heater.useful_power,
+                heater_power_without_solar = conventional_heater.useful_power,
+                
+                heater_emissions_with_solar = auxiliary_heater.emission_rate,
+                heater_emissions_without_solar = conventional_heater.emission_rate,
+                
+                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 ),
+                
+                convergence = all( [ device.convergence for device in devices_list ] ),  )
     
     """
     
@@ -1184,18 +1264,37 @@ class HeatingSystem1( Simulation ):
                 raise ValueError("HeatingSystem1: Argument 'max_iterations' must be in the range 10 <= max_iterations <= 1000.")
         
         def time_step_recording_function( simulation_result ):
+            """
+            Function that computes the results of a simulation time step
+            and stores them in a `SimulationResult` instance.
+            
+            Parameters
+            ----------
+            simulation_result : SimulationResult
+                Instance of sercpy.simulation.SimulationResult.
+            
+            Returns
+            -------
+            None.
+            
+            """
             
             simulation_result.record_results(
                 
                 solar_field_power = HX1.useful_power,
                 solar_power_to_load = HX2.useful_power,
-                conventional_power_solar = auxiliary_heater.useful_power,
-                conventional_power_control = conventional_heater.useful_power,
-                conventional_consumption_solar = auxiliary_heater.consumption_rate,
-                conventional_consumption_control = conventional_heater.consumption_rate,
-                emission_rate_solar = auxiliary_heater.emission_rate,
-                emission_rate_control = conventional_heater.emission_rate,
+                
+                heater_consumption_with_solar = auxiliary_heater.consumption_rate,
+                heater_consumption_without_solar = conventional_heater.consumption_rate,
+                
+                heater_power_with_solar = auxiliary_heater.useful_power,
+                heater_power_without_solar = conventional_heater.useful_power,
+                
+                heater_emissions_with_solar = auxiliary_heater.emission_rate,
+                heater_emissions_without_solar = conventional_heater.emission_rate,
+                
                 security_shutdown = 1*( security_shutdown_controller.control_signal == 0 ),
+                
                 convergence = all( [ device.convergence for device in devices_list ] ),  )
         
         super().__init__( operating_conditions, devices_list, time_step_recording_function, max_iterations )
@@ -1255,7 +1354,7 @@ class HeatingSystem1( Simulation ):
             datetime_end = datetime_end,
             pre_heating_days = pre_heating_days,
             include_right = None  )
-        simulation_result.solar_fraction = sum( simulation_result.solar_power_to_load ) / sum( simulation_result.conventional_power_control )
+        simulation_result.solar_fraction = sum( simulation_result.solar_power_to_load ) / sum( simulation_result.control_heater_power )
         time_step = ( simulation_result.timestamp[ 1 ]  - simulation_result.timestamp[ 0 ] ).total_seconds()
         simulation_result.solar_contribution = time_step*sum( simulation_result.solar_power_to_load )
         simulation_result.security_shutdown_time = time_step * sum( simulation_result.security_shutdown )
