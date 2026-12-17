@@ -25,7 +25,7 @@ class SimulationResult:
     
     Instances of this class are returned by the method
     :doc:`Simulation.run </simulation/simulation_methods/run>` of
-    the class `sercpy.simulation.Simulation </simulation/simulation_class>`.
+    the class :doc:`sercpy.simulation.Simulation </simulation/simulation_class>`.
     
     The data stored by an instance of this class is defined by
     the function provided as `time_step_recording_function` when initializing
