@@ -9,3 +9,4 @@ Simulation
   :hidden:
   
   heatingsystem1
+  simulation_methods/run
