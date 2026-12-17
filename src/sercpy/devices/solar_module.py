@@ -184,7 +184,7 @@ class SolarCollector:
     
     IAM : float, list, or dict
         Object defining the shape of the IAM (Incidence Angle Modifier)
-        curve of the collector. See the section :ref:`iam_argument`
+        curve of the collector. See the section :ref:`Providing the "Incidence Angle Modifier" curve <iam_argument>`
         for information on the possible formats of this argument.
     
     test_flowrate_per_m2 : float, optional

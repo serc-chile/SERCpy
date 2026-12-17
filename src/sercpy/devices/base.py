@@ -134,7 +134,7 @@ class Device:
     
     Attributes
     ----------
-    outlet : :ref:`class_outlet`
+    outlet : :ref:`Outlet <class_outlet>`
         The base `Device` class has
         an outlet by default, which can be used to
         store the device's outputs

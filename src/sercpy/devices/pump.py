@@ -44,7 +44,7 @@ class Pump( Device ):
         Flowrate units in which the rated_flowrate **and the minimum_flowrate**
         are being specified. If not provided, `"kg/s"` is assumed. Volumetric flowrate units
         are accepted as well; nevertheless, using volumetric flowrate units can slow down a
-        a simulation. See :doc:`/units/units`.
+        a simulation. See :doc:`Units </units/units>`.
     
     rated_power : float, optional
         Power used by the pump when it produces its rated flowrate. If not provided,
@@ -52,7 +52,7 @@ class Pump( Device ):
     
     power_units : str, optional
         Units in which `rated_power` is being specified. If not provided, `"W"`
-        is assumed. See :doc:`/units/units`.
+        is assumed. See :doc:`Units </units/units>`.
     
     minimum_flowrate : str, optional
         Minimum flowrate that the pump can produce. When the flowrate computed for a certain control

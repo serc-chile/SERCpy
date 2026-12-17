@@ -78,7 +78,7 @@ class DemandProfile:
     temp_units : str, optional
         Units in which `T_in` and `T_set` are
         being specified. If not provided, it
-        defaults to `"°C"`. See :doc:`/units/units`.
+        defaults to `"°C"`. See :doc:`Units </units/units>`.
         
     T_units : str, optional
         Alias for `temp_units`.
@@ -94,7 +94,7 @@ class DemandProfile:
     heat_demand_units : str, optional
         Energy units used for the list `monthly_heat_demand`.
         Only needed if that parameter is specified.
-        See :doc:`/units/units`
+        See :doc:`Units </units/units>`
         
     monthly_consumption : list of float, optional
         List of 12 values representing the consumption of thermal energy sources
@@ -109,7 +109,7 @@ class DemandProfile:
         Only needed if that parameter is provided. For heaters (parameter `heater`)
         that use electricity, energy units are required.
         For any other fuel, mass or volume units
-        are required. See :doc:`/units/units`.
+        are required. See :doc:`Units </units/units>`.
     
     heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
         Heater currently used to provide heat to the system. It is used to convert
@@ -240,7 +240,7 @@ class DemandProfile:
     Tamb_units : str, optional
         Units in which the `Tamb_profile` is being specified.
         If not provided, it defaults to
-        `temp_units`/`T_units`. See :doc:`/units/units`.
+        `temp_units`/`T_units`. See :doc:`Units </units/units>`.
         
     meteo_profile : sercpy.operating_conditions.MeteoProfile instance
         A `MeteoProfile` instance can be used to replace the

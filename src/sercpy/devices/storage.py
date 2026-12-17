@@ -97,7 +97,7 @@ class StorageTank( Device ):
     
     io_relative_heights : list of pairs, optional
         Object specifying the positions of the inlet- and outlet ports of the tank.
-        See :ref:`inlet_outlet_ports_definition` for
+        See :ref:`Setting the positions of the inlet/outlet ports <inlet_outlet_ports_definition>` for
         more details on the format of this parameter.
     
     initial_temperature : float or list of float
@@ -113,7 +113,7 @@ class StorageTank( Device ):
         String specifying how the flows that enter the tank through its
         inlets ports are modeled. Allowed
         values: `"fixed_inlets"`, `"temperature_seeking"`, `"AFD"`.
-        See :ref:`inlet_flow_modeling` for more details on what
+        See :ref:`Inlet flow modeling <inlet_flow_modeling>` for more details on what
         each value means. If not provided, it defaults to `"fixed_inlets"`.
     
     flow_alloc_coeff : float, optional
@@ -170,7 +170,7 @@ class StorageTank( Device ):
         List of pairs with values in the range 0 - 1
         defining the heights, with respect to the tank,
         where the inlet and outlet ports are located.
-        See :ref:`inlet_outlet_ports_definition`.
+        See :ref:`Setting the positions of the inlet/outlet ports <inlet_outlet_ports_definition>`.
         This attribute can be specified at initialization
         (parameter with the same name) and also thereafter.
         
@@ -514,7 +514,7 @@ class StorageTank( Device ):
         List of pairs with values in the range 0 - 1
         defining the heights, with respect to the tank,
         where the inlet and outlet ports are located.
-        See :ref:`inlet_outlet_ports_definition`.
+        See :ref:`Setting the positions of the inlet/outlet ports <inlet_outlet_ports_definition>`.
         This attribute can be specified at initialization
         (parameter with the same name) and also thereafter.
         """
@@ -528,7 +528,7 @@ class StorageTank( Device ):
         List of pairs with values in the range 0 - 1
         defining the heights, with respect to the tank,
         where the inlet and outlet ports are located.
-        See :ref:`inlet_outlet_ports_definition`.
+        See :ref:`Setting the positions of the inlet/outlet ports <inlet_outlet_ports_definition>`.
         This attribute can be specified at initialization
         (parameter with the same name) and also thereafter.
         """

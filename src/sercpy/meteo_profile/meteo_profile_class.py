@@ -124,13 +124,13 @@ class MeteoProfile:
         Units in which irradiance is expressed in the csv file.
         Only considered when a standard csv file is provided
         by the user. If not provided, 'W/m2' is assumed.
-        See :doc:`/units/units`.
+        See :doc:`Units </units/units>`.
     
     temp_units : str, optional
         Units in which ambient temperature is expressed in the
         csv file. Only considered when a standard csv file
         is provided by the user. If not provided, '°C'
-        is assumed. See :doc:`/units/units`.
+        is assumed. See :doc:`Units </units/units>`.
         
     T_units : str, optional
         Alias for `temp_units`.
@@ -145,7 +145,7 @@ class MeteoProfile:
         Units in which elevation is being provided.
         Only considered when a standard csv file
         is provided by the user.
-        If not provided, `"m"` is assumed. See :doc:`/units/units`.
+        If not provided, `"m"` is assumed. See :doc:`Units </units/units>`.
     
     tz : str, optional
         Name of the time zone corresponding to the location;
@@ -1644,12 +1644,12 @@ class MeteoProfile:
         altitude_units : str, optional
             Units with which the altitude is
             being provided. If not provided,
-            it defaults to `"m"`. See :doc:`/units/units`.
+            it defaults to `"m"`. See :doc:`Units </units/units>`.
         
         pressure_units : str, optional
             Units with which the pressure is meant to
             be returned. If not provided,
-            it defaults to `"Pa"`. See :doc:`/units/units`.
+            it defaults to `"Pa"`. See :doc:`Units </units/units>`.
 
         Returns
         -------
