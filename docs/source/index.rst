@@ -80,6 +80,6 @@ Contents
    simulation/SimulationIn3Steps_tutorial
    operating_conditions/system_operating_conditions
    devices/devices
-   simulation/simulation_class
+   simulation/system_simulations
    fluids/fluids
    units/units
