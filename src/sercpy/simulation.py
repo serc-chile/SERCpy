@@ -275,7 +275,7 @@ class Simulation:
     
     The most relevant variables needed to initialize an instance of this class are:
         
-        - An instance of :doc:`sercpy.operating_conditions.Operating_Conditions
+        - An instance of :doc:`sercpy.operating_conditions.OperatingConditions
           </operating_conditions/operating_conditions>` to provide the yearly profiles
           of the conditions under which the system operates.
         
@@ -290,6 +290,8 @@ class Simulation:
           </simulation/simulation_result>` instance by calling the method
           :doc:`SimulationResult.record_results
           </simulation/simulationresult_methods/record_results>`.
+          This parameter is hard to grasp; therefore, an example is provided
+          in the **Examples** section below.
     
     Parameters
     ----------
@@ -302,10 +304,14 @@ class Simulation:
         </devices/device_methods/set_connections>`.
     
     time_step_recording_function : func
-        Function that takes an instance of SimulationResult, carries out the
+        Function that takes a :doc:`SimulationResult
+        </simulation/simulation_result>`
+        instance as its only argument, carries out the
         necessary calculations based on the results delivered by the components of the
-        thermal system, and records those results in the SimulationResults instance
-        by calling the method SimulationResult.record_result.
+        thermal system, and records those results in the `SimulationResult` instance
+        by calling the method :doc:`SimulationResult.record_results
+        </simulation/simulationresult_methods/record_results>`. See the **Examples**
+        section for further clarification.
     
     max_iterations : int
         Maximum number of allowed iterations per time step.
@@ -337,15 +343,20 @@ class Simulation:
     `time_step_recording_function` for the built-in `Simulation`-derived class
     `HeatingSystem1`.
     
-    As discussed above, this function defines the names of the profiles that are
-    stored as attributes of the `SimulationResult` instance.
+    As discussed in the :doc:`documentation of the method
+    SimulationResult.record_results
+    </simulation/simulationresult_methods/record_results>`, this function
+    defines the names of the profiles that are
+    stored as attributes of the :doc:`SimulationResult
+    </simulation/simulation_result>` instance. This is done through the names
+    of the keyword arguments provided to that method.
     
     .. code-block:: python
     
         def time_step_recording_function( simulation_result ):
             '''
-            Function that computes the results of a simulation time step
-            and stores them in a `SimulationResult` instance.
+            Function that gathers the relevant results of a simulation time
+            step and stores them in a `SimulationResult` instance.
             
             Parameters
             ----------
