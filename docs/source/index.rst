@@ -13,7 +13,7 @@
    <div style="clear: both; margin-bottom: 0.75em;"></div>
 
 Welcome to SERCpy's documentation!
-===================================
+==================================
 
 **The library and the documentation are still under development**
 
