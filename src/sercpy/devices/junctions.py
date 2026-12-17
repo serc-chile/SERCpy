@@ -159,10 +159,13 @@ class FlowDiverter( Device ):
     Methods
     -------
     compute_outputs
-        Method to compute the outputs of the `FlowDiverter` instance.
-        Besides the flow conditions in the diverter's :ref:`outlets <class_outlet>`,
-        the attributes listed in the section **"Attributes updated by
-        compute_outputs"** are controlled by this method.
+        Method to compute the outputs
+        of the `FlowDiverter` instance.
+        Besides the flow conditions in
+        the diverter's :ref:`outlets <class_outlet>`,
+        the attributes listed in the section
+        **"Attributes updated by compute_outputs"**
+        are controlled by this method.
         See :doc:`Device.compute_outputs
         </devices/device_methods/compute_outputs>`
         for more details.
@@ -171,8 +174,8 @@ class FlowDiverter( Device ):
         Establish the devices to which the flow diverter is connected.
         Keyword arguments expected: `inlet` and `controller`.
         The argument `controller` is **only** expected if no
-        parameter was specified at initialization (see the main documentation
-        of the class).
+        parameter was specified at initialization
+        (see the main documentation of the class).
         See :doc:`Device.set_connections
         </devices/device_methods/set_connections>`
         for more details.

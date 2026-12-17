@@ -666,7 +666,7 @@ class Device:
                   :doc:`heat exchangers
                   </devices/heat_exchanger/heat_exchanger_class>`
                   only expect the keyword arguments
-                  `inlet_source` and `inlet_load` in this method.
+                  `inlet_source` and `inlet_load` for this method.
                   
                 - :doc:`Controller </devices/controller/controller>`
                   instances should always

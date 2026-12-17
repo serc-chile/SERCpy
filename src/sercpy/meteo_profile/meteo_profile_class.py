@@ -1801,13 +1801,21 @@ class MeteoProfile:
         else:
             coll_azimuth_auto = 0
         
-        self._solar_field.set_auto_attributes( coll_tilt = coll_tilt_auto, coll_azimuth = coll_azimuth_auto, ground_albedo = self._ground_albedo )
+        self._solar_field.set_auto_attributes(
+            
+            coll_tilt = coll_tilt_auto,
+            coll_azimuth = coll_azimuth_auto,
+            ground_albedo = self._ground_albedo )
         
         date_times = pd.DatetimeIndex( self._df_tmy[ 'timestamp' ] )
         
         doy = [ dt.day_of_year for dt in date_times ]
         
-        irradiance_first_row, IAM_first_row, irradiance_shadeable_rows, IAM_shadeable_rows, aoi, longi, trans = self.solar_field.compute_poa_irradiance(
+        ( irradiance_first_row,
+          IAM_first_row,
+          irradiance_shadeable_rows,
+          IAM_shadeable_rows,
+          aoi, longi, trans ) = self.solar_field.compute_poa_irradiance(
             
             GHI = self._df_tmy[ 'GHI' ].values,
             DNI = self._df_tmy[ 'DNI' ].values,

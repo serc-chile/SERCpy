@@ -2,7 +2,7 @@
 """
 Created on Tue Dec 15 22:27:56 2026
 
-@author: adria
+@author: Adrian Riebel Brummer
 """
 
 from ..devices.solar_module import SolarCollector, SolarField, example_solar_field

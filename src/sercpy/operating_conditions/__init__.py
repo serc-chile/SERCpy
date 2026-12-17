@@ -2,7 +2,7 @@
 """
 Created on Tue Dec 15 22:13:01 2026
 
-@author: adria
+@author: Adrian Riebel Brummer
 """
 
 from ..meteo_profile.meteo_profile_class import (

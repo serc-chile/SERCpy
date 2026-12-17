@@ -23,12 +23,14 @@ class SimulationResult:
     """
     Class that stores the results of a solar thermal system simulation.
     
-    Instances of this class are returned by the method Simulation.run of
-    the class sercpy.simulation.Simulation.
+    Instances of this class are returned by the method `Simulation.run` of
+    the class `sercpy.simulation.Simulation`.
     
-    The parameter `time_step_recording_function`, which is used to initialize a
-    Simulation instance, should be a function that receives an instance of
-    SimulationResult as parameter and call the method SimulationResult.record_results.
+    The data stored by an instance of this class is defined by
+    the function provided as `time_step_recording_function` when initializing
+    a `Simulation` instance. See the `main documentation of that class
+    </simulation/simulation_class>` for more details on the expected structure of
+    that function.
     
     Attributes
     ----------
@@ -562,9 +564,14 @@ class Simulation:
         
         return month, day, hour, minute
                 
-    def run( self, pre_heating_days = None, datetime_init = None, datetime_end = None, include_right = None ):
+    def run( self, *,
+            
+            datetime_init = None,
+            datetime_end = None,
+            pre_heating_days = None,
+            include_right = None ):
         """
-        
+        Method to simulate the system in operation.
         
         Parameters
         ----------
@@ -1234,9 +1241,19 @@ class HeatingSystem1( Simulation ):
         """
         return self.devices_list[ 9 ]
     
-    def run( self, pre_heating_days = 0, datetime_init = None, datetime_end = None ):
+    def run( self, *,
+            
+             datetime_init = None,
+             datetime_end = None,
+             pre_heating_days = 0,
+             include_right = None ):
         
-        simulation_result = super().run( pre_heating_days, datetime_init, datetime_end  )
+        simulation_result = super().run(
+            
+            datetime_init = datetime_init,
+            datetime_end = datetime_end,
+            pre_heating_days = pre_heating_days,
+            include_right = None  )
         simulation_result.solar_fraction = sum( simulation_result.solar_power_to_load ) / sum( simulation_result.conventional_power_control )
         time_step = ( simulation_result.timestamp[ 1 ]  - simulation_result.timestamp[ 0 ] ).total_seconds()
         simulation_result.solar_contribution = time_step*sum( simulation_result.solar_power_to_load )

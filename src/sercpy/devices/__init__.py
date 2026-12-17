@@ -2,7 +2,7 @@
 """
 Created on Tue Dec 15 21:58:22 2026
 
-@author: adria
+@author: Adrian Riebel Brummer
 """
 
 from .base import Device, Outlet, SystemInlet
