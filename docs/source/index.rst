@@ -77,7 +77,7 @@ Contents
    :includehidden:
    
    getting_started/getting_started
-   simulation_tutorial/SimulationIn3Steps_tutorial
+   simulation/SimulationIn3Steps_tutorial
    operating_conditions/system_operating_conditions
    devices/devices
    simulation/simulation_class
