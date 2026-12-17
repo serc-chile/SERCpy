@@ -23,8 +23,9 @@ class SimulationResult:
     """
     Class that stores the results of a solar thermal system simulation.
     
-    Instances of this class are returned by the method `Simulation.run` of
-    the class `sercpy.simulation.Simulation`.
+    Instances of this class are returned by the method
+    :doc:`Simulation.run </simulation/simulation_methods/run>` of
+    the class `sercpy.simulation.Simulation </simulation/simulation_class>`.
     
     The data stored by an instance of this class is defined by
     the function provided as `time_step_recording_function` when initializing
