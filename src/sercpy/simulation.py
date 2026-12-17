@@ -38,7 +38,7 @@ class SimulationResult:
     simulation_time : float
         Time taken by the simulation to run (in seconds).
     
-    df : `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`
+    df : `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
         DataFrame containing all the data recorded in every simulation time step.
         The columns' names are the same as the keyword arguments specified by the
         user when calling the method SimulationResult.record_results.
