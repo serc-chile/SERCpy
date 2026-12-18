@@ -409,7 +409,7 @@ class SimulationResult:
                     # to the thermal load
                     solar_power_to_load = HX2.useful_power,
                     
-                    # Heater consumption (electricity ot fuel)
+                    # Heater consumption (electricity or fuel)
                     heater_consumption_with_solar = auxiliary_heater.consumption_rate,
                     heater_consumption_without_solar = conventional_heater.consumption_rate,
                     
@@ -646,10 +646,6 @@ class Simulation:
     attributes of the `SimulationResult`, with the same names as the
     keyword arguments provided to that method.
     
-    See the :doc:`main documentation of the class SimulationResult
-    </simulation/simulation_class>` for more details on the meaning of each
-    recorded result.
-    
     .. code-block:: python
     
         def time_step_recording_function( simulation_result ):
@@ -685,7 +681,7 @@ class Simulation:
                 # to the thermal load
                 solar_power_to_load = HX2.useful_power,
                 
-                # Heater consumption (electricity ot fuel)
+                # Heater consumption (electricity or fuel)
                 heater_consumption_with_solar = auxiliary_heater.consumption_rate,
                 heater_consumption_without_solar = conventional_heater.consumption_rate,
                 
@@ -1661,7 +1657,7 @@ class HeatingSystem1( Simulation ):
                 # to the thermal load
                 solar_power_to_load = HX2.useful_power,
                 
-                # Heater consumption (electricity ot fuel)
+                # Heater consumption (electricity or fuel)
                 heater_consumption_with_solar = auxiliary_heater.consumption_rate,
                 heater_consumption_without_solar = conventional_heater.consumption_rate,
                 
