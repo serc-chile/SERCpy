@@ -161,7 +161,7 @@ class SimulationResult:
         in which convergence was achieved. Convergence is reached if all
         the :doc:`Device </devices/device_class>` instances
         that make up the system reach convergence during a time step.
-        
+    
     Methods
     -------
     :doc:`record_results </simulation/simulationresult_methods/record_results>`
@@ -562,7 +562,7 @@ class SimulationResult:
 class Simulation:
     """
     Class to simulate a thermal system operating throughout a whole year,
-    or during a certain part of the year.
+    or during a certain period of the year.
     
     The most relevant variables needed to initialize an instance of this class are:
         
@@ -632,9 +632,6 @@ class Simulation:
     -------
     :doc:`run </simulation/simulation_methods/run>`
         Method to simulate the system in operation.
-    
-    :doc:`compute_time_step </simulation/simulation_methods/compute_time_step>`
-        Method to compute the results for a single time step.
     
     Examples
     --------
@@ -850,7 +847,7 @@ class Simulation:
         value = int( value )
         self._max_iterations = value
     
-    def compute_time_step( self , time_step_number, simulation_result, record_results ):
+    def _compute_time_step( self , time_step_number, simulation_result, record_results ):
         """
         Method to compute the results for a single time step.
         
@@ -1086,7 +1083,7 @@ class Simulation:
         
         for time_step_number in range( time_step_init - pre_heating_time_steps, time_step_end ):
             
-            self.compute_time_step( time_step_number, simulation_result, time_step_number >= time_step_init )
+            self._compute_time_step( time_step_number, simulation_result, time_step_number >= time_step_init )
         
         simulation_result.finish_simulation()
         
