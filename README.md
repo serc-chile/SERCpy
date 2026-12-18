@@ -31,7 +31,7 @@
 
 ## Installation
 
-SERCpy requires Python 3.11 or later.
+SERCpy requires Python 3.12 or later.
 
 ```console
 pip install sercpy
