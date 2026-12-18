@@ -377,20 +377,37 @@ class SimulationResult:
                 
                 '''
                 
+                # All variables with the suffix 'with_solar' refer to the case
+                # in which a solar thermal system is used along with a conventional heater
+                
+                # All variables with the suffix 'with_solar' refer to the case
+                # in which only a conventional heater is used as energy source
+                
+                # The term "heater" is used for the conventional heater
+                
                 simulation_result.record_results(
                     
+                    # Power produced by the solar field
                     solar_field_power = HX1.useful_power,
+                    
+                    # Power coming from the solar thermal system being delivered
+                    # to the thermal load
                     solar_power_to_load = HX2.useful_power,
                     
+                    # Heater consumption (electricity ot fuel)
                     heater_consumption_with_solar = auxiliary_heater.consumption_rate,
                     heater_consumption_without_solar = conventional_heater.consumption_rate,
                     
+                    # Heater useful power (i.e. thermal power delivered to the flow)
                     heater_power_with_solar = auxiliary_heater.useful_power,
                     heater_power_without_solar = conventional_heater.useful_power,
                     
+                    # Emissions produced by the conventional heater
                     heater_emissions_with_solar = auxiliary_heater.emission_rate,
                     heater_emissions_without_solar = conventional_heater.emission_rate,
                     
+                    # Whether the solar thermal system is out of operation to avoid
+                    # overheating of the system
                     safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
                     
                     )
@@ -530,7 +547,7 @@ class Simulation:
     --------
     The code below shows the function used as
     `time_step_recording_function` for the built-in `Simulation`-derived class
-    :doc:`HeatingSystem1 <simulation/heatingsystem1>`.
+    :doc:`HeatingSystem1 </simulation/heatingsystem1>`.
     
     As discussed in the :doc:`documentation of the method
     SimulationResult.record_results
@@ -561,20 +578,37 @@ class Simulation:
             
             '''
             
+            # All variables with the suffix 'with_solar' refer to the case
+            # in which a solar thermal system is used along with a conventional heater
+            
+            # All variables with the suffix 'with_solar' refer to the case
+            # in which only a conventional heater is used as energy source
+            
+            # The term "heater" is used for the conventional heater
+            
             simulation_result.record_results(
                 
+                # Power produced by the solar field
                 solar_field_power = HX1.useful_power,
+                
+                # Power coming from the solar thermal system being delivered
+                # to the thermal load
                 solar_power_to_load = HX2.useful_power,
                 
+                # Heater consumption (electricity ot fuel)
                 heater_consumption_with_solar = auxiliary_heater.consumption_rate,
                 heater_consumption_without_solar = conventional_heater.consumption_rate,
                 
+                # Heater useful power (i.e. thermal power delivered to the flow)
                 heater_power_with_solar = auxiliary_heater.useful_power,
                 heater_power_without_solar = conventional_heater.useful_power,
                 
+                # Emissions produced by the conventional heater
                 heater_emissions_with_solar = auxiliary_heater.emission_rate,
                 heater_emissions_without_solar = conventional_heater.emission_rate,
                 
+                # Whether the solar thermal system is out of operation to avoid
+                # overheating of the system
                 safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
                 
                 )
@@ -1469,9 +1503,9 @@ class HeatingSystem1( Simulation ):
                 raise ValueError("HeatingSystem1: Argument 'max_iterations' must be in the range 10 <= max_iterations <= 1000.")
         
         def time_step_recording_function( simulation_result ):
-            """
-            Function that computes the results of a simulation time step
-            and stores them in a `SimulationResult` instance.
+            '''
+            Function that gathers the relevant results of a simulation time
+            step and stores them in a `SimulationResult` instance.
             
             Parameters
             ----------
@@ -1482,22 +1516,39 @@ class HeatingSystem1( Simulation ):
             -------
             None.
             
-            """
+            '''
+            
+            # All variables with the suffix 'with_solar' refer to the case
+            # in which a solar thermal system is used along with a conventional heater
+            
+            # All variables with the suffix 'with_solar' refer to the case
+            # in which only a conventional heater is used as energy source
+            
+            # The term "heater" is used for the conventional heater
             
             simulation_result.record_results(
                 
+                # Power produced by the solar field
                 solar_field_power = HX1.useful_power,
+                
+                # Power coming from the solar thermal system being delivered
+                # to the thermal load
                 solar_power_to_load = HX2.useful_power,
                 
+                # Heater consumption (electricity ot fuel)
                 heater_consumption_with_solar = auxiliary_heater.consumption_rate,
                 heater_consumption_without_solar = conventional_heater.consumption_rate,
                 
+                # Heater useful power (i.e. thermal power delivered to the flow)
                 heater_power_with_solar = auxiliary_heater.useful_power,
                 heater_power_without_solar = conventional_heater.useful_power,
                 
+                # Emissions produced by the conventional heater
                 heater_emissions_with_solar = auxiliary_heater.emission_rate,
                 heater_emissions_without_solar = conventional_heater.emission_rate,
                 
+                # Whether the solar thermal system is out of operation to avoid
+                # overheating of the system
                 safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
                 
                 )

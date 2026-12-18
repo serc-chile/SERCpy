@@ -80,7 +80,7 @@ class OperatingConditions:
         with a 6-minute time step, this value would be `10`.
     
     max_flowrate : float
-        Maximum flowrate value during the
+        Maximum flowrate of the thermal load flow during the
         whole year (kg/s). This value might slightly differ
         from the actual value obtained when
         carrying out a simulation, since it is obtained from the
@@ -135,7 +135,7 @@ class OperatingConditions:
         
     :doc:`to_df </operating_conditions/operating_conditions_methods/to_df>`
         Get a `pandas.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-        the whole dataset store by the object, encompassing an entire year.
+        with the whole dataset stored by the object, encompassing an entire year.
         
     :doc:`find_time_step </operating_conditions/operating_conditions_methods/find_time_step>`
         Get the time step number from date and time.
