@@ -1,5 +1,5 @@
-Simulation class
-================
+Simulation
+==========
 
 .. currentmodule:: sercpy.simulation
 
