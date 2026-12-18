@@ -36,9 +36,10 @@ class SimulationResult:
     after the computations for a simulation time step have finished.
     These **profiles** can be accessed as attributes of the `SimulationResult`
     instance after the simulation has finished,
-    and their names are defined by the keyword
-    arguments provided to the method :doc:`SimulationResult.record_results
-    </simulation/simulationresult_methods/record_results>`. This method should,
+    with the same names as the keyword arguments provided
+    to the method :doc:`SimulationResult.record_results
+    </simulation/simulationresult_methods/record_results>`
+    during the simulation. This method should,
     on the other hand, be called inside a function that is provided to a
     `Simulation` instance at initialization, with the paramter name
     `time_step_recording_function`. See the :doc:`documentation of that class
