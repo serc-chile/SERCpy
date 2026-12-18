@@ -433,6 +433,9 @@ class SimulationResult:
                 
     def solar_field_power_heat_map( self, filepath ):
         
+        if not self._year_through:
+            raise ValueError("SimulaationResult.solar_field_power_heat_map: This plot can only be produced with simulations run from the beginning to the end of the year.")
+        
         if not hasattr( self, "solar_field_power" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
             
@@ -446,6 +449,9 @@ class SimulationResult:
         power_heat_map( pd.DatetimeIndex( self.timestamp ), self.solar_field_power, title, filepath, correct_time_change = False)
 
     def power_to_load_heat_map( self, filepath ):
+        
+        if not self._year_through:
+            raise ValueError("SimulaationResult.power_to_load_heat_map: This plot can only be produced with simulations run from the beginning to the end of the year.")
         
         if not hasattr( self, "solar_power_to_load" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
@@ -768,7 +774,7 @@ class Simulation:
         Parameters
         ----------
         time_step_number : int
-            Time step number of the year.
+            Time step number within the year.
         
         simulation_result : SimulationResult
             Instance of sercpy.simulation.SimulationResult where the results
@@ -890,9 +896,9 @@ class Simulation:
                 
     def run( self, *,
             
+            pre_heating_days = None,
             datetime_init = None,
             datetime_end = None,
-            pre_heating_days = None,
             include_right = None ):
         """
         Method to simulate the system in operation.
@@ -900,32 +906,39 @@ class Simulation:
         Parameters
         ----------
         pre_heating_days : int, optional
-            DESCRIPTION. The default is None.
+            Number of days previous to the
+            actual beginning of the simulation that are simulated in order for
+            devices with thermal inertia (e.g. storage tanks) to reach
+            an internal state consistent with the operating conditions of the
+            system. This period is **not**
+            recorded as part of the simulation results.
+            If not provided, it defaults to `0`
+            (i.e. no overheating period).
         
-        datetime_init : TYPE, optional
-            DESCRIPTION. The default is None.
+        datetime_init : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_ or similar, optional
+            Object specifying the date and time at which the simulation begins.
+            The year is ignored.
+            If not provided, it defaults to January 1st at 00:00.
         
-        datetime_end : TYPE, optional
-            DESCRIPTION. The default is None.
+        datetime_end : `datetime.datetime <https://docs.python.org/3/library/datetime.html#datetime.datetime>`_ or similar, optional
+            Object specifying the date and time at which the simulation ends.
+            The year is ignored.
+            See also the parameter `include_right`.
+            If not provided, it defaults to the end of the year.
         
-        include_right : TYPE, optional
-            DESCRIPTION. The default is None.
-        
-        Raises
-        ------
-        TypeError
-            DESCRIPTION.
-        ValueError
-            DESCRIPTION.
-        Exception
-            DESCRIPTION.
-        AttributeError
-            DESCRIPTION.
+        include_right : bool, optional
+            Whether to compute the time step corresponding to the instant defined
+            by `datetime_end`. If this parameter is set to `False`, the time step
+            just before that instant is the last one simulated. If not provided,
+            it defaults to `True`.
         
         Returns
         -------
-        simulation_result : TYPE
-            DESCRIPTION.
+        simulation_result : :doc:`SimulationResult </simulation/simulation_result>`
+            Instance of `sercpy.Simulation.SimulationResult` that contains the
+            results of the simulation, recorded according to the function
+            `time_step_recording_function` provided at :doc:`initialization
+            </simulation/simulation_class>`.
         
         """
         
@@ -974,6 +987,11 @@ class Simulation:
             time_step_end = time_step_end - 1
         
         simulation_result = SimulationResult()
+        
+        if time_step_init == 0 and time_step_end == self._operating_conditions.time_steps_per_year:
+            simulation_result._year_through = True
+        else:
+            simulation_result._year_through = False
         
         for attribute_name in [
                 
