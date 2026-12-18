@@ -39,20 +39,29 @@ class SimulationResult:
     and their names are defined by the keyword
     arguments provided to the method :doc:`SimulationResult.record_results
     </simulation/simulationresult_methods/record_results>`. This method should,
-    on the other hand, be called as part of the function
-    `time_step_recording_function`, which is provided to a
-    :doc:`Simulation </simulation/simulation_class>` instance at initialization.
+    on the other hand, be called as part a function
+    that is provided to a :doc:`Simulation </simulation/simulation_class>`
+    instance at initialization, with the paramter name
+    `time_step_recording_function`. See the :doc:`documentation of that class
+    </simulation/simulation_class>` for an example of that function.
     
-    In order for instances of this class to be able to compute some of the
-    results listed in the **Attributes** section, they should contain the
-    following **profiles**:
+    Although the names of the profiles stored by the `SimulationResult`
+    instance can be defined freely by the user
+    (except for the two exceptions specified below),
+    there is a set of profiles that should be defined in order for the
+    `SimulationResult` instance to be able to compute some of the results
+    listed in the **Attributes** section. It is **not mandatory** to define this
+    profiles though; the only effect of not doing it is that the results that depend
+    on them cannot be computed when the simulation finishes.
+    
+    This set of expected profiles is as follows:
         
     .. rst-class:: compact-list
         
         - `solar_field_power`
-            Power produced by the solar field (W).
+            Power produced by the solar field (W) (or solar fields).
         - `solar_power_to_load`
-            Power coming from the solar installation that
+            Power coming from the solar installation
             that is delivered to the thermal load (W).
         - `heater_consumption_with_solar`
             Consumption by the conventional heater
@@ -156,8 +165,8 @@ class SimulationResult:
     Methods
     -------
     :doc:`record_results </simulation/simulationresult_methods/record_results>`
-        Add values to the profiles that store the results of each simulation
-        time step.
+        Method to add results to the data series stored by the `SimulationResults`
+        instance.
     
     """
     def __init__(self):
@@ -250,7 +259,7 @@ class SimulationResult:
         """
         DataFrame containing the data recorded in every simulation time step.
         The columns' names are the same as the keyword arguments specified by the
-        user when calling the method SimulationResult.record_results.
+        user when calling the method `SimulationResult.record_results`.
         """
         return pd.DataFrame.from_dict( self._results_dict )
     
@@ -319,23 +328,91 @@ class SimulationResult:
         
     def record_results( self, **kwargs ):
         """
-        FILL THIS DOCSTRING.
-
+        Method to add results to the data series stored by the `SimulationResults`
+        instance.
+        
+        As discussed in the :doc:`main documentation of the class
+        </simulation/simulation_result>`, a `SimulationResult` instance is meant
+        to store series of data (or **"profiles"**) of the results obtained in each
+        simulation time step.
+        
+        These results are added to the profiles by calling this method. The names
+        of the profiles are defined by the argument names provided to this method.
+        
+        Although the user can define the profiles' names freely, a set of profiles is
+        expected to be defined in order for the `SimulationResult` instance to
+        compute some of its results after the simulation finishes. These expected
+        profiles are listed in the :doc:`main documentation of the class
+        </simulation/simulation_result>`.
+        
+        See the example below for an example of a function that stores the
+        results of a simulation time step by calling this method.
+        
         Parameters
         ----------
-        **kwargs : TYPE
-            DESCRIPTION.
+        **kwargs : any
+            Values that will be added to the profiles.
 
         Returns
         -------
         None.
+        
+        Examples
+        --------
+        .. code-block:: python
+        
+            def time_step_recording_function( simulation_result ):
+                '''
+                Function that gathers the relevant results of a simulation time
+                step and stores them in a `SimulationResult` instance.
+                
+                Parameters
+                ----------
+                simulation_result : SimulationResult
+                    Instance of sercpy.simulation.SimulationResult.
+                
+                Returns
+                -------
+                None.
+                
+                '''
+                
+                simulation_result.record_results(
+                    
+                    solar_field_power = HX1.useful_power,
+                    solar_power_to_load = HX2.useful_power,
+                    
+                    heater_consumption_with_solar = auxiliary_heater.consumption_rate,
+                    heater_consumption_without_solar = conventional_heater.consumption_rate,
+                    
+                    heater_power_with_solar = auxiliary_heater.useful_power,
+                    heater_power_without_solar = conventional_heater.useful_power,
+                    
+                    heater_emissions_with_solar = auxiliary_heater.emission_rate,
+                    heater_emissions_without_solar = conventional_heater.emission_rate,
+                    
+                    safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
+                    
+                    )
 
         """
         for key in kwargs:
-            if key in self._results_dict:
-                self._results_dict[ key ].append( kwargs[ key ] )
+            
+            if key == "convergence":
+                raise ValueError("SimulationResults.record_results: 'convergence' is a reserved profile name.")
+            elif key == "timestamp":
+                raise ValueError("SimulationResults.record_results: 'timestamp' is a reserved profile name.")
+            elif key == "_convergence":
+                profile_name = "convergence"
+            elif key == "_timestamp":
+                profile_name = "timestamp"
             else:
-                self._results_dict[ key ] = [ kwargs[ key ] ]
+                profile_name = key
+            
+            if profile_name in self._results_dict:
+                self._results_dict[ key ].append( kwargs[ profile_name ] )
+            else:
+                self._results_dict[ key ] = [ kwargs[ profile_name ] ]
                 
     def solar_field_power_heat_map( self, filepath ):
         
@@ -700,8 +777,8 @@ class Simulation:
         if record_results:
             
             simulation_result.record_results(
-                timestamp = conditions[ 'timestamp' ],
-                convergence = convergence )
+                _timestamp = conditions[ 'timestamp' ],
+                _convergence = convergence )
             
             self._time_step_recording_function( simulation_result )
     
