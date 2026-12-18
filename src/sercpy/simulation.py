@@ -28,9 +28,10 @@ class SimulationResult:
     the class :doc:`sercpy.simulation.Simulation </simulation/simulation_class>`.
     
     Instances of this class are meant to store data series (which will be called
-    "profiles" from now on) that correspond to the results
+    **"profiles"** from now on) that correspond to the results
     recorded in each time step of the simulation
-    carried out. The names of these profiles are defined by the keyword
+    carried out. These **profiles** can be accessed as attributes of the `SimulationResult`
+    instance, and their names are defined by the keyword
     arguments provided to the method :doc:`SimulationResult.record_results
     </simulation/simulationresult_methods/record_results>`. This method should,
     on the other hand, be called as part of the function
@@ -39,8 +40,7 @@ class SimulationResult:
     
     In order for instances of this class to be able to compute some of the
     results listed in the **Attributes** section, they should contain the
-    following profiles, which must be constructed by the function
-    `time_step_recording_function` mentioned above:
+    following **profiles**:
         
     .. rst-class:: compact-list
         
@@ -73,7 +73,7 @@ class SimulationResult:
             (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
             and `0` otherwise.
     
-    Profiles that are added **automatically** when the simulation is run (and should
+    **Profiles** that are added **automatically** when the simulation is run (and should
     therefore **not** be added by the function `time_step_recording_function`) are:
         
     .. rst-class:: compact-list
@@ -114,12 +114,24 @@ class SimulationResult:
         instance must have a profile called `solar_power_to_load`,
         which represents the net solar power delivered to the thermal load.
     
+    emissions_reduction : float
+        Emissions avoided by the use of the solar thermal system
+        (CO2-equivalent kg). In order for this attribute to be available,
+        the `SimulationResult` instance must have profiles called
+        `heater_emissions_with_solar` and `heater_emissions_without_solar`,
+        which correspond to the emissions produced by the operation of the
+        conventional heater when a solar thermal system
+        is used, and when it is not used, respectively.
+    
     consumption_reduction : float
         Consumption of conventional energy sources avoided by the use of the
-        solar thermal system. In order for this attribute to be available,
+        solar thermal system. For systems with electric heaters,
+        it is returned in joules (J) of electric energy; for fuels, it
+        is returned in kg of fuel. In order for this attribute to be available,
         the `SimulationResult` instance must have profiles called
         `heater_consumption_with_solar` and `heater_consumption_without_solar`,
-        consumption of the conventional heater when a solar thermal system
+        which correspond to the consumption of the
+        conventional heater when a solar thermal system
         is used, and when it is not used, respectively.
     
     safety_shutdown_time : float
