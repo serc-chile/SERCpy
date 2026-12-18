@@ -5,26 +5,6 @@ Created on Tue Oct 27 15:44:20 2026
 @author: Adrian Riebel Brummer
 """
 
-        # - `solar_field_power` : Power produced by the solar field (W).
-        # - `solar_power_to_load` : Power coming from the solar installation that
-        #   that is delivered to the thermal load (W).
-        # - `heater_consumption_with_solar` : Consumption by the conventional heater
-        #   when using a solar thermal system as energy source.
-        # - `heater_consumption_without_solar` : Consumption by the conventional heater
-        #   when it is the only thermal energy source.
-        # - `heater_power_with_solar` : Thermal power provided by the conventional heater
-        #   when using a solar thermal system as energy source.
-        # - `heater_power_without_solar` : Thermal power provided by the conventional heater
-        #   when it is the only thermal energy source.
-        # - `heater_emissions_with_solar` : Emissions produced by the conventional heater's operation
-        #   when using a solar thermal system as energy source.
-        # - `heater_emissions_without_solar` : Emissions produced by the conventional heater's operation
-        #   when it is the only thermal energy source.
-        # - `safety_shutdown` : Values equal to `1` if the solar field's operation was
-        #   shut down to prevent overheating or any other detrimental effect
-        #   (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
-        #   and `0` otherwise.
-
 import pandas as pd
 from .operating_conditions.operating_conditions_class import OperatingConditions, NonValidMinute
 from .devices.base import SystemInlet, Device
@@ -47,8 +27,9 @@ class SimulationResult:
     :doc:`Simulation.run </simulation/simulation_methods/run>` of
     the class :doc:`sercpy.simulation.Simulation </simulation/simulation_class>`.
     
-    Instances of this class can (and should) store data profiles
-    that correspond to results recorded in each time step of the simulation
+    Instances of this class are meant to store data series (which will be called
+    "profiles" from now on) that correspond to the results
+    recorded in each time step of the simulation
     carried out. The names of these profiles are defined by the keyword
     arguments provided to the method :doc:`SimulationResult.record_results
     </simulation/simulationresult_methods/record_results>`. This method should,
