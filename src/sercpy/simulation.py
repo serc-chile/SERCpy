@@ -20,7 +20,7 @@ Created on Tue Oct 27 15:44:20 2026
         #   when using a solar thermal system as energy source.
         # - `heater_emissions_without_solar` : Emissions produced by the conventional heater's operation
         #   when it is the only thermal energy source.
-        # - `security_shutdown` : Values equal to `1` if the solar field's operation was
+        # - `safety_shutdown` : Values equal to `1` if the solar field's operation was
         #   shut down to prevent overheating or any other detrimental effect
         #   (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
         #   and `0` otherwise.
@@ -86,17 +86,27 @@ class SimulationResult:
         - `heater_emissions_without_solar`
             Emissions produced by the conventional heater's operation
             when it is the only thermal energy source.
-        - `security_shutdown`
+        - `safety_shutdown`
             Values equal to `1` if the solar field's operation was
             shut down to prevent overheating or any other detrimental effect
             (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
             and `0` otherwise.
     
     Profiles that are added **automatically** when the simulation is run (and should
-    therefore **not be added by the function `time_step_recording_function`) are:
+    therefore **not** be added by the function `time_step_recording_function`) are:
         
-        - `timestamp` : List of `pandas.Timestamp <https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html>`_
-          instances
+    .. rst-class:: compact-list
+        
+        - `timestamp`
+            List of `pandas.Timestamp
+            <https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html>`_
+            instances defining the instant in time to which each data sample
+            corresponds.
+        - `convergence`
+            List of boolean values stating whether convergence was achieved
+            in each simulation time step. Convergence is achieved when all
+            the :doc:`Device </devices/device_class>` instances
+            that make up the system reach convergence during a time step.
     
     Attributes
     ----------
@@ -104,22 +114,52 @@ class SimulationResult:
         Time taken by the simulation to run (in seconds).
     
     df : `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
-        DataFrame containing the results recorded in every simulation time step.
+        DataFrame containing all the profiles recorded during the simulation.
     
     solar_fraction : float
         Number in the range 0 - 1 that
-        expresses the fraction of the total energy
+        expresses the fraction of the total thermal
         demand that is provided by the solar installation.
         For this attribute to be available, the `SimulationResult`
-        instance must have profiles with the names `"solar_power_to_load"` and
-        `""`
+        instance must have profiles called
+        `solar_power_to_load` and `heater_power_without_solar`,
+        which represent the net solar power delivered to the thermal load,
+        and the thermal power produced by the conventional heater when no solar
+        energy system is used, respectively.
     
     solar_contribution : float
-        Total solar energy delivered to the thermal load during the year (J).
+        Total solar energy delivered to the thermal load during the simulation period (J).
+        In order for this attribute to be available, the `SimulationResult`
+        instance must have a profile called `solar_power_to_load`,
+        which represents the net solar power delivered to the thermal load.
     
-    security_shutdown_time : float
-        Time during which the operation of the solar thermal field was shut down
-        because the storage tank reached its maximum allowed temperature (s).
+    consumption_reduction : float
+        Consumption of conventional energy sources avoided by the use of the
+        solar thermal system. In order for this attribute to be available,
+        the `SimulationResult` instance must have profiles called
+        `heater_consumption_with_solar` and `heater_consumption_without_solar`,
+        consumption of the conventional heater when a solar thermal system
+        is used, and when it is not used, respectively.
+    
+    safety_shutdown_time : float
+        Time (in seconds) during which the operation of the solar thermal field was shut down
+        for safety reasons (e.g. to avoid overheating of the system).
+        In order for this attribute to be available, the `SimulationResult` instance
+        must have a profile called `safety_shutdown`, whose values must be `1`
+        when the solar thermal system was shut down for safety reasons, and `0`
+        otherwise.
+    
+    convergence_rate : float
+        Value in the range 0 - 1 that represents the fraction of the time steps
+        in which convergence was achieved. Convergence is reached if all
+        the :doc:`Device </devices/device_class>` instances
+        that make up the system reach convergence during a time step.
+        
+    Methods
+    -------
+    doc:`record_results </simulation/simulationresult_methods/record_results>`
+        Add values to the profiles that store the results of each simulation
+        time step.
     
     """
     def __init__(self):
@@ -160,19 +200,19 @@ class SimulationResult:
         return self._solar_contribution
     
     @property
-    def emission_reduction( self ):
+    def emissions_reduction( self ):
         """
         Emissions reduced by the use of the solar field throughout the
         period simulated. It is returned in CO2-equivalent kg.
         """
-        if not hasattr( self, "_emission_reduction" ):
+        if not hasattr( self, "_emissions_reduction" ):
             if not hasattr( self, "heater_emissions_with_solar" ):
-                raise AttributeError("SimulationResult.emission_reduction: A profile called 'heater_emissions_with_solar' must be recorded while simulating the system in order to compute this result.")
+                raise AttributeError("SimulationResult.emissions_reduction: A profile called 'heater_emissions_with_solar' must be recorded while simulating the system in order to compute this result.")
             if not hasattr( self, "heater_emissions_without_solar" ):
-                raise AttributeError("SimulationResult.emission_reduction: A profile called 'heater_emissions_without_solar' must be recorded while simulating the system in order to compute this result.")
+                raise AttributeError("SimulationResult.emissions_reduction: A profile called 'heater_emissions_without_solar' must be recorded while simulating the system in order to compute this result.")
             time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
-            self._emission_reduction = time_step * sum( [ emission_without_solar - emission_with_solar for emission_without_solar, emission_with_solar in zip( self.heater_emissions_without_solar, self.heater_emissions_with_solar ) ] )
-        return self._emission_reduction
+            self._emissions_reduction = time_step * sum( [ emission_without_solar - emission_with_solar for emission_without_solar, emission_with_solar in zip( self.heater_emissions_without_solar, self.heater_emissions_with_solar ) ] )
+        return self._emissions_reduction
     
     @property
     def consumption_reduction( self ):
@@ -193,19 +233,19 @@ class SimulationResult:
         return self._consumption_reduction
     
     @property
-    def security_shutdown_time(self):
+    def safety_shutdown_time(self):
         """
         Time during which the operation of the solar thermal field was shut down
         because the storage tank reached its maximum allowed temperature (s).
         """
-        if not hasattr(self, "_security_shutdown_time"):
-            if not hasattr( self, "security_shutdown" ):
-                raise AttributeError("SimulationResult.security_shutdown_time: A profile called 'security_shutdown' must be recorded while simulating the system in order to compute this result.")
-            if not all( [ value in [ 0, 1 ] or type( value )is bool for value in self.security_shutdown ] ):
-                raise ValueError("SimulationResult.security_shutdown_time: Values in the profile 'security_shutdown' are expected to be either 0 or 1 (or boolean).")
+        if not hasattr(self, "_safety_shutdown_time"):
+            if not hasattr( self, "safety_shutdown" ):
+                raise AttributeError("SimulationResult.safety_shutdown_time: A profile called 'safety_shutdown' must be recorded while simulating the system in order to compute this result.")
+            if not all( [ value in [ 0, 1 ] or type( value )is bool for value in self.safety_shutdown ] ):
+                raise ValueError("SimulationResult.safety_shutdown_time: Values in the profile 'safety_shutdown' are expected to be either 0 or 1 (or boolean).")
             time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
-            self._security_shutdown_time = time_step * sum( self.security_shutdown )
-        return self._security_shutdown_time
+            self._safety_shutdown_time = time_step * sum( self.safety_shutdown )
+        return self._safety_shutdown_time
     
     @property
     def df(self):
@@ -460,7 +500,7 @@ class Simulation:
                 heater_emissions_with_solar = auxiliary_heater.emission_rate,
                 heater_emissions_without_solar = conventional_heater.emission_rate,
                 
-                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 )
+                safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
                 
                 )
     
@@ -869,7 +909,7 @@ class HeatingSystem1( Simulation ):
     load flow, a controller automatically reduces the flowrate that is taken from the
     storage tank to heat that flow, so that the setpoint is not surpassed.
     
-    This system also has a "security shutdown controller". This controller
+    This system also has a "safety shutdown controller". This controller
     shuts down the solar field (actually, the pump that propels the heat transfer
     fluid through the solar field) when a certain maximum temperature has been
     reached inside the tank.
@@ -1210,7 +1250,7 @@ class HeatingSystem1( Simulation ):
             if not shutdown_hysteresis_dT > 0:
                 raise ValueError("HeatingSystem1: Argument 'shutdown_hysteresis_dT' must be larger than zero.")
         
-        security_shutdown_controller = ExcessTempShutDown(
+        safety_shutdown_controller = ExcessTempShutDown(
             
             tank = storage_tank,
             tank_max_temp = tank_max_temp,
@@ -1230,7 +1270,7 @@ class HeatingSystem1( Simulation ):
             
             min_irradiance = min_irradiance,
             controlled_pump = solar_field_pump,
-            security_shutdown = security_shutdown_controller )
+            safety_shutdown = safety_shutdown_controller )
         
         if tank_charge_controller is None:
             tank_charge_controller = False
@@ -1302,7 +1342,7 @@ class HeatingSystem1( Simulation ):
         devices_list = [
             
             system_inlet_solar, # 0
-            security_shutdown_controller, # 1
+            safety_shutdown_controller, # 1
             solar_controller, # 2 
             solar_field, # 3
             solar_field_pump, # 4
@@ -1383,7 +1423,7 @@ class HeatingSystem1( Simulation ):
                 heater_emissions_with_solar = auxiliary_heater.emission_rate,
                 heater_emissions_without_solar = conventional_heater.emission_rate,
                 
-                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 )
+                safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
                 
                 )
         
