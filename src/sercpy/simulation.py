@@ -36,7 +36,7 @@ class SimulationResult:
     </simulation/simulationresult_methods/record_results>`. This method should,
     on the other hand, be called as part of the function
     `time_step_recording_function`, which is provided to a
-    :doc:`Simulation </simulation/simulation_class>` at initialization.
+    :doc:`Simulation </simulation/simulation_class>` instance at initialization.
     
     In order for instances of this class to be able to compute some of the
     results listed in the **Attributes** section, they should contain the
@@ -150,7 +150,7 @@ class SimulationResult:
         
     Methods
     -------
-    doc:`record_results </simulation/simulationresult_methods/record_results>`
+    :doc:`record_results </simulation/simulationresult_methods/record_results>`
         Add values to the profiles that store the results of each simulation
         time step.
     
