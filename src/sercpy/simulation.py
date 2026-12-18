@@ -40,7 +40,7 @@ class SimulationResult:
     to the method :doc:`SimulationResult.record_results
     </simulation/simulationresult_methods/record_results>`
     during the simulation. This method should,
-    on the other hand, be called inside a function that is provided to a
+    on the other hand, be called inside a function that is provided to the
     `Simulation` instance at initialization, with the paramter name
     `time_step_recording_function`. See the :doc:`documentation of that class
     </simulation/simulation_class>` for an example of that function.
