@@ -61,6 +61,8 @@ class SimulationResult:
     following profiles, which must be constructed by the function
     `time_step_recording_function` mentioned above:
         
+    .. rst-class:: compact-list
+        
         - `solar_field_power`
             Power produced by the solar field (W).
         - `solar_power_to_load`
@@ -411,17 +413,20 @@ class Simulation:
     
     Examples
     --------
-    The code below shows the code of the the function that is provided as
+    The code below shows the function used as
     `time_step_recording_function` for the built-in `Simulation`-derived class
-    `HeatingSystem1`.
+    :doc:`HeatingSystem1 <simulation/heatingsystem1>`.
     
     As discussed in the :doc:`documentation of the method
     SimulationResult.record_results
-    </simulation/simulationresult_methods/record_results>`, this function
-    defines the names of the profiles that are
-    stored as attributes of the :doc:`SimulationResult
-    </simulation/simulation_result>` instance. This is done through the names
-    of the keyword arguments provided to that method.
+    </simulation/simulationresult_methods/record_results>`,
+    the profiles constructed during the simulation can then be accessed as
+    attributes of the `SimulationResult`, with the same names as the
+    keyword arguments provided to that method.
+    
+    See the :doc:`main documentation of the class SimulationResult
+    </simulation/simulation_class>` for more details on the meaning of each
+    recorded result.
     
     .. code-block:: python
     
@@ -455,9 +460,9 @@ class Simulation:
                 heater_emissions_with_solar = auxiliary_heater.emission_rate,
                 heater_emissions_without_solar = conventional_heater.emission_rate,
                 
-                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 ),
+                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 )
                 
-                convergence = all( [ device.convergence for device in devices_list ] ),  )
+                )
     
     """
     
@@ -1378,9 +1383,9 @@ class HeatingSystem1( Simulation ):
                 heater_emissions_with_solar = auxiliary_heater.emission_rate,
                 heater_emissions_without_solar = conventional_heater.emission_rate,
                 
-                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 ),
+                security_shutdown = 1*( security_shutdown_controller.control_signal == 0 )
                 
-                convergence = all( [ device.convergence for device in devices_list ] ),  )
+                )
         
         super().__init__( operating_conditions, devices_list, time_step_recording_function, max_iterations )
         
