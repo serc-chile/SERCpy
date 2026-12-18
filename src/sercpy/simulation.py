@@ -497,12 +497,13 @@ class Simulation:
           must already be established (see :doc:`Device.set_connections
           </devices/device_methods/set_connections>`).
         
-        - A function that defines how to compute the results of each simulation
-          time step, and stores these results in a :doc:`SimulationResult
+        - A function that defines how to retrieve the relevant results
+          of each simulation time step after the iterations have finished,
+          and stores these results in a :doc:`SimulationResult
           </simulation/simulation_result>` instance by calling the method
           :doc:`SimulationResult.record_results
           </simulation/simulationresult_methods/record_results>`.
-          This parameter is hard to grasp; therefore, an example is provided
+          This parameter may be hard to grasp; therefore, an example is provided
           in the **Examples** section below.
     
     Parameters
@@ -548,6 +549,13 @@ class Simulation:
     max_iterations : int
         Maximum number of allowed iterations within a single time step.
     
+    Methods
+    -------
+    :doc:`run </simulation/simulation_methods/run>`
+        Method to simulate the system in operation.
+    
+    :doc:`compute_time_step </simulation/simulation_methods/compute_time_step>`
+        Method to compute the results for a single time step.
     
     Examples
     --------
