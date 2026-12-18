@@ -5,6 +5,26 @@ Created on Tue Oct 27 15:44:20 2026
 @author: Adrian Riebel Brummer
 """
 
+        # - `solar_field_power` : Power produced by the solar field (W).
+        # - `solar_power_to_load` : Power coming from the solar installation that
+        #   that is delivered to the thermal load (W).
+        # - `heater_consumption_with_solar` : Consumption by the conventional heater
+        #   when using a solar thermal system as energy source.
+        # - `heater_consumption_without_solar` : Consumption by the conventional heater
+        #   when it is the only thermal energy source.
+        # - `heater_power_with_solar` : Thermal power provided by the conventional heater
+        #   when using a solar thermal system as energy source.
+        # - `heater_power_without_solar` : Thermal power provided by the conventional heater
+        #   when it is the only thermal energy source.
+        # - `heater_emissions_with_solar` : Emissions produced by the conventional heater's operation
+        #   when using a solar thermal system as energy source.
+        # - `heater_emissions_without_solar` : Emissions produced by the conventional heater's operation
+        #   when it is the only thermal energy source.
+        # - `security_shutdown` : Values equal to `1` if the solar field's operation was
+        #   shut down to prevent overheating or any other detrimental effect
+        #   (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
+        #   and `0` otherwise.
+
 import pandas as pd
 from .operating_conditions.operating_conditions_class import OperatingConditions, NonValidMinute
 from .devices.base import SystemInlet, Device
@@ -27,11 +47,54 @@ class SimulationResult:
     :doc:`Simulation.run </simulation/simulation_methods/run>` of
     the class :doc:`sercpy.simulation.Simulation </simulation/simulation_class>`.
     
-    The data stored by an instance of this class is defined by
-    the function provided as `time_step_recording_function` when initializing
-    a `Simulation` instance. See the `main documentation of that class
-    </simulation/simulation_class>` for more details on the expected structure of
-    that function.
+    Instances of this class can (and should) store data profiles
+    that correspond to results recorded in each time step of the simulation
+    carried out. The names of these profiles are defined by the keyword
+    arguments provided to the method :doc:`SimulationResult.record_results
+    </simulation/simulationresult_methods/record_results>`. This method should,
+    on the other hand, be called as part of the function
+    `time_step_recording_function`, which is provided to a
+    :doc:`Simulation </simulation/simulation_class>` at initialization.
+    
+    In order for instances of this class to be able to compute some of the
+    results listed in the **Attributes** section, they should contain the
+    following profiles, which must be constructed by the function
+    `time_step_recording_function` mentioned above:
+        
+        - `solar_field_power`
+            Power produced by the solar field (W).
+        - `solar_power_to_load`
+            Power coming from the solar installation that
+            that is delivered to the thermal load (W).
+        - `heater_consumption_with_solar`
+            Consumption by the conventional heater
+            when using a solar thermal system as energy source.
+        - `heater_consumption_without_solar`
+            Consumption by the conventional heater
+            when it is the only thermal energy source.
+        - `heater_power_with_solar`
+            Thermal power provided by the conventional heater
+            when using a solar thermal system as energy source.
+        - `heater_power_without_solar`
+            Thermal power provided by the conventional heater
+            when it is the only thermal energy source.
+        - `heater_emissions_with_solar`
+            Emissions produced by the conventional heater's operation
+            when using a solar thermal system as energy source.
+        - `heater_emissions_without_solar`
+            Emissions produced by the conventional heater's operation
+            when it is the only thermal energy source.
+        - `security_shutdown`
+            Values equal to `1` if the solar field's operation was
+            shut down to prevent overheating or any other detrimental effect
+            (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
+            and `0` otherwise.
+    
+    Profiles that are added **automatically** when the simulation is run (and should
+    therefore **not be added by the function `time_step_recording_function`) are:
+        
+        - `timestamp` : List of `pandas.Timestamp <https://pandas.pydata.org/docs/reference/api/pandas.Timestamp.html>`_
+          instances
     
     Attributes
     ----------
@@ -73,41 +136,59 @@ class SimulationResult:
         Number in the range 0 - 1 that expresses the fraction of the total energy
         demand that is provided by the solar installation.
         """
-        if not hasattr(self, "_solar_fraction"):
-            return None
+        if not hasattr( self, "_solar_fraction" ):
+            if not ( hasattr( self, "solar_power_to_load" ) ):
+                raise AttributeError("SimulationResult.solar_fraction: A profile called 'solar_power_to_load' must be recorded while simulating the system in order to compute this result.")
+            if not ( hasattr( self, "heater_power_without_solar" ) ):
+                raise AttributeError("SimulationResult.solar_fraction: A profile called 'heater_power_without_solar' must be recorded while simulating the system in order to compute this result.")
+            self._solar_fraction = sum( self.solar_power_to_load ) / sum( self.heater_power_without_solar )
         return self._solar_fraction
-    
-    @solar_fraction.setter
-    def solar_fraction(self, value):
-        """
-        Number in the range 0 - 1 that expresses the fraction of the total energy
-        demand that is provided by the solar installation.
-        """
-        try:
-            value = float(value)
-        except:
-            raise TypeError("SimulationResult: Attribute 'solar_fraction' must be a convertible to type 'float'.")
-        if not ( value >= 0 and value <= 1 ):
-            raise ValueError("SimulationResult: Attribute 'solar_fraction' must be a numeric value in the range: 0 <= solar_fraction <= 1.")
-        self._solar_fraction = value
     
     @property
     def solar_contribution(self):
-        "Total solar energy delivered to the thermal load during the year (J)."
-        if not hasattr(self, "_solar_contribution"):
-            return None
+        """
+        Total solar energy delivered
+        to the thermal load throughout the simulation (J).
+        """
+        if not hasattr( self, "_solar_contribution" ):
+            if not ( hasattr( self, "solar_power_to_load" ) ):
+                raise AttributeError("SimulationResult.solar_contribution: A profile called 'solar_power_to_load' must be recorded while simulating the system in order to compute this result.")
+            time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
+            self._solar_contribution = time_step*sum( self.solar_power_to_load )
         return self._solar_contribution
     
-    @solar_contribution.setter
-    def solar_contribution(self, value):
-        "Total solar energy delivered to the thermal load during the year (J)."
-        try:
-            value = float(value)
-        except:
-            raise TypeError("SimulationResult: Attribute 'solar_contribution' must be a convertible to type 'float'.")
-        if not value >= 0:
-            raise ValueError("SimulationResult: Attribute 'solar_contribution' must be >= 0.")
-        self._solar_contribution = value
+    @property
+    def emission_reduction( self ):
+        """
+        Emissions reduced by the use of the solar field throughout the
+        period simulated. It is returned in CO2-equivalent kg.
+        """
+        if not hasattr( self, "_emission_reduction" ):
+            if not hasattr( self, "heater_emissions_with_solar" ):
+                raise AttributeError("SimulationResult.emission_reduction: A profile called 'heater_emissions_with_solar' must be recorded while simulating the system in order to compute this result.")
+            if not hasattr( self, "heater_emissions_without_solar" ):
+                raise AttributeError("SimulationResult.emission_reduction: A profile called 'heater_emissions_without_solar' must be recorded while simulating the system in order to compute this result.")
+            time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
+            self._emission_reduction = time_step * sum( [ emission_without_solar - emission_with_solar for emission_without_solar, emission_with_solar in zip( self.heater_emissions_without_solar, self.heater_emissions_with_solar ) ] )
+        return self._emission_reduction
+    
+    @property
+    def consumption_reduction( self ):
+        """
+        Consumption of conventional energy sources
+        reduced by the use of solar energy throughout the
+        period simulated. For systems with electric heaters,
+        it is returned in joules (J) of electric energy; for fuels, it
+        is returned in kg of fuel.
+        """
+        if not hasattr( self, "_consumption_reduction" ):
+            if not hasattr( self, "heater_consumption_with_solar" ):
+                raise AttributeError("SimulationResult.consumption_reduction: A profile called 'heater_consumption_with_solar' must be recorded while simulating the system in order to compute this result.")
+            if not hasattr( self, "heater_consumption_without_solar" ):
+                raise AttributeError("SimulationResult.consumption_reduction: A profile called 'heater_consumption_without_solar' must be recorded while simulating the system in order to compute this result.")
+            time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
+            self._consumption_reduction = time_step * sum( [ consumption_without_solar - consumption_with_solar for consumption_without_solar, consumption_with_solar in zip( self.heater_consumption_without_solar, self.heater_consumption_with_solar ) ] )
+        return self._consumption_reduction
     
     @property
     def security_shutdown_time(self):
@@ -116,22 +197,13 @@ class SimulationResult:
         because the storage tank reached its maximum allowed temperature (s).
         """
         if not hasattr(self, "_security_shutdown_time"):
-            return None
+            if not hasattr( self, "security_shutdown" ):
+                raise AttributeError("SimulationResult.security_shutdown_time: A profile called 'security_shutdown' must be recorded while simulating the system in order to compute this result.")
+            if not all( [ value in [ 0, 1 ] or type( value )is bool for value in self.security_shutdown ] ):
+                raise ValueError("SimulationResult.security_shutdown_time: Values in the profile 'security_shutdown' are expected to be either 0 or 1 (or boolean).")
+            time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
+            self._security_shutdown_time = time_step * sum( self.security_shutdown )
         return self._security_shutdown_time
-    
-    @security_shutdown_time.setter
-    def security_shutdown_time(self, value):
-        """
-        Time during which the operation of the solar thermal field was shut down
-        because the storage tank reached its maximum allowed temperature (s).
-        """
-        try:
-            value = float(value)
-        except:
-            raise TypeError("SimulationResult: Attribute 'security_shutdown_time' must be a convertible to type 'float'.")
-        if not value >= 0:
-            raise ValueError("SimulationResult: Attribute 'security_shutdown_time' must be >= 0.")
-        self._security_shutdown_time = value
     
     @property
     def df(self):
@@ -433,7 +505,7 @@ class Simulation:
             if not device.convergence_criteria_defined:
                 
                 device.set_convergence_criteria( relative_tolerance = relative_tolerance, temp_normalization_range = self.operating_conditions.min_dT )
-                
+        
     @property
     def operating_conditions(self):
         """
@@ -572,17 +644,23 @@ class Simulation:
             it = it + 1
             
             if all([ device.convergence for device in self._devices_list ] ):
+                convergence = True
                 break
             
             if it == self._max_iterations:
+                convergence = False
                 break
             
         for device in self._devices_list:
             device.update_state()
         
         if record_results:
-            simulation_result.record_results( timestamp = conditions[ 'timestamp' ] )
-            self.record_time_step( simulation_result )
+            
+            simulation_result.record_results(
+                timestamp = conditions[ 'timestamp' ],
+                convergence = convergence )
+            
+            self._time_step_recording_function( simulation_result )
     
     def _validate_datetime( self, datetime, argument_name ):
         """
@@ -763,10 +841,6 @@ class Simulation:
         simulation_result.finish_simulation()
         
         return simulation_result
-    
-    def record_time_step( self, simulation_result ):
-        
-        self._time_step_recording_function( simulation_result )
 
 class HeatingSystem1( Simulation ):
     """
@@ -1351,24 +1425,3 @@ class HeatingSystem1( Simulation ):
         the storage tank to the thermal load.
         """
         return self.devices_list[ 9 ]
-    
-    def run( self, *,
-            
-             datetime_init = None,
-             datetime_end = None,
-             pre_heating_days = 0,
-             include_right = None ):
-        
-        simulation_result = super().run(
-            
-            datetime_init = datetime_init,
-            datetime_end = datetime_end,
-            pre_heating_days = pre_heating_days,
-            include_right = None  )
-        simulation_result.solar_fraction = sum( simulation_result.solar_power_to_load ) / sum( simulation_result.control_heater_power )
-        time_step = ( simulation_result.timestamp[ 1 ]  - simulation_result.timestamp[ 0 ] ).total_seconds()
-        simulation_result.solar_contribution = time_step*sum( simulation_result.solar_power_to_load )
-        simulation_result.security_shutdown_time = time_step * sum( simulation_result.security_shutdown )
-        
-        return simulation_result
-    
