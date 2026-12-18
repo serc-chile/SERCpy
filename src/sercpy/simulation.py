@@ -36,8 +36,8 @@ class SimulationResult:
            results, and provides these results to the `SimulationResult`
            instance by calling the method :doc:`SimulationResult.record_results
            </simulation/simulationresult_methods/record_results>`.
-           This function should accept the `SimulationResult` as its only
-           parameter.
+           This function should accept the `SimulationResult` instance
+           as its only parameter.
         
         2. Provide this function to the :doc:`Simulation
            </simulation/simulation_class>` instance at initialization,
@@ -65,12 +65,12 @@ class SimulationResult:
         
         def time_step_recording_function( simulation_result_instance ):
             
-            field_power = solar_field.useful_power
+            solar_field_power = solar_field.useful_power
             tank_losses = storage_tank.Q_loss
             
             simulation_result_instance.record_results(
                 
-                field_power = field_power,
+                solar_field_power = solar_field_power,
                 tank_losses = tank_losses, )
         
         system_simulation = Simulation(
@@ -83,7 +83,7 @@ class SimulationResult:
         
     With that code, the `SimulationResult` instance returned by the method
     :doc:`Simulation.run </simulation/simulation_methods/run>`
-    will have **profiles** called `field_power` and `tank_losses`. The names
+    will have **profiles** called `solar_field_power` and `tank_losses`. The names
     of the profiles are defined by the keyword arguments passed to the method
     :doc:`SimulationResult.record_results
     </simulation/simulationresult_methods/record_results>`. The profiles
