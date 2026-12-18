@@ -51,28 +51,34 @@ class SimulationResult:
         from sercpy.devices import StorageTank, SolarField
         from sercpy.simulation import Simulation
         
+        # Define a StorageTank instance
         storage_tank = StorageTank(
             
             # storage tank parameters
             
             )
         
+        # Define a SolarField instance
         solar_field = SolarField(
             
             # solar field parameters
             
             )
         
+        # Define the function time_step_recording_function
         def time_step_recording_function( simulation_result_instance ):
             
+            # Retrieve the relevant results
             solar_field_power = solar_field.useful_power
             tank_losses = storage_tank.Q_loss
             
+            # Provide the results to the SimulationResult instance
             simulation_result_instance.record_results(
                 
                 solar_field_power = solar_field_power,
                 tank_losses = tank_losses, )
         
+        # Initialize the Simulation instance
         system_simulation = Simulation(
             
             # other parameters of the Simulation instance
@@ -81,15 +87,29 @@ class SimulationResult:
             
             )
         
+        # Obtain a SimulationResult instance by running the simulation
+        simulation_result = system_simulation.run(
+            
+            # Simulation.run parameters
+            
+            )
+        
+    
+        
     With that code, the `SimulationResult` instance returned by the method
     :doc:`Simulation.run </simulation/simulation_methods/run>`
-    will have **profiles** called `solar_field_power` and `tank_losses`. The names
-    of the profiles are defined by the keyword arguments passed to the method
+    will have **profiles** called `solar_field_power` and `tank_losses`,
+    since those were the names of the keyword arguments provided to
     :doc:`SimulationResult.record_results
-    </simulation/simulationresult_methods/record_results>`. The profiles
-    can be accessed as attributes of the `SimulationResult` instance.
+    </simulation/simulationresult_methods/record_results>`. These **profiles**
+    can then be accessed as attributes of the `SimulationResult` instance:
     
-    Although the names of the profiles stored by the `SimulationResult`
+    .. code-block:: python
+        
+        solar_field_power_profile = simulation_result.solar_field_power
+        tank_losses_profile = simulation_result.tank_losses
+    
+    Although the names of the **profiles** stored by the `SimulationResult`
     instance can be defined freely by the user
     (except for the two exceptions specified below),
     there is a set of profiles that should be defined in order for the
