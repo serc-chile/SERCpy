@@ -197,7 +197,7 @@ class SolarController( Controller ):
         not provided, the same connection
         can be established manually by the user.
     
-    security_shutdown : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`, optional
+    safety_shutdown : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`, optional
         Controller that shuts down the
         solar energy supply when the system
         reaches excessive temperatures.
@@ -223,7 +223,7 @@ class SolarController( Controller ):
     
     """
     
-    def __init__(self, min_irradiance, controlled_pump = None, security_shutdown = None ):
+    def __init__(self, min_irradiance, controlled_pump = None, safety_shutdown = None ):
         
         from .pump import Pump
         
@@ -232,12 +232,12 @@ class SolarController( Controller ):
                 raise TypeError("SolarController: Argument 'controlled_pump' must be an instance of sercpy.devices.Pump.")
             controlled_pump.set_connections( controller = self )
         
-        if security_shutdown is None:
-            self._security_shutdown = Controller()
+        if safety_shutdown is None:
+            self._safety_shutdown = Controller()
         else:
-            if not isinstance(security_shutdown, Controller):
-                raise TypeError("SolarController: Argument 'security_shutdown' is expected to be a controller (i.e. an instance of sercpy.devices.Controller).")
-            self._security_shutdown = security_shutdown
+            if not isinstance(safety_shutdown, Controller):
+                raise TypeError("SolarController: Argument 'safety_shutdown' is expected to be a controller (i.e. an instance of sercpy.devices.Controller).")
+            self._safety_shutdown = safety_shutdown
             
         self._security_control_signal_last = 1
         
@@ -269,7 +269,7 @@ class SolarController( Controller ):
             convergence = True
         
         try:
-            security_control_signal = self._security_shutdown._control_signal
+            security_control_signal = self._safety_shutdown._control_signal
         except AttributeError:
             self._convergence = False
             self._control_signal = 1 * ( self._irradiance_last >= self._min_irradiance )

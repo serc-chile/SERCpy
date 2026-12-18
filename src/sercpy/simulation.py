@@ -168,6 +168,21 @@ class SimulationResult:
         Method to add results to the data series stored by the `SimulationResults`
         instance.
     
+    :doc:`solar_field_power_heat_map </simulation/simulationresult_methods/solar_field_power_heat_map>`
+        Generate an image with a heat map
+        showing the thermal power produced by the solar field
+        throughout the year.
+        
+    :doc:`power_to_load_heat_map </simulation/simulationresult_methods/power_to_load_heat_map>`
+        Generate an image with a heat map
+        showing the solar power delivered to the thermal load
+        throughout the year.
+    
+    :doc:`monthly_energy_share </simulation/simulationresult_methods/monthly_energy_share>`
+        Generate an image with a bar plot
+        showing the monthly thermal energy contributed by the
+        solar thermal system and by the conventional heater.
+    
     """
     def __init__(self):
         self._results_dict = {  }
@@ -427,11 +442,31 @@ class SimulationResult:
                 profile_name = key
             
             if profile_name in self._results_dict:
-                self._results_dict[ key ].append( kwargs[ profile_name ] )
+                self._results_dict[ profile_name ].append( kwargs[ key ] )
             else:
-                self._results_dict[ key ] = [ kwargs[ profile_name ] ]
+                self._results_dict[ profile_name ] = [ kwargs[ key ] ]
                 
     def solar_field_power_heat_map( self, filepath ):
+        """
+        Generate an image (png format) with a heat map
+        showing the thermal power produced by the solar field
+        throughout the year.
+        
+        In order for this method to work properly, the `SimulationResult`
+        instance must have a profile called `solar_field_power`. Moreover,
+        the simulation carried out must encompass an entire year from
+        January 1st to December 31st.
+        
+        Parameters
+        ----------
+        filepath : str or `pathlib.Path <https://docs.python.org/3/library/pathlib.html#pathlib.Path>`_
+            Name or path of the image that will be generated.
+        
+        Returns
+        -------
+        None.
+        
+        """
         
         if not self._year_through:
             raise ValueError("SimulaationResult.solar_field_power_heat_map: This plot can only be produced with simulations run from the beginning to the end of the year.")
@@ -449,12 +484,32 @@ class SimulationResult:
         power_heat_map( pd.DatetimeIndex( self.timestamp ), self.solar_field_power, title, filepath, correct_time_change = False)
 
     def power_to_load_heat_map( self, filepath ):
+        """
+        Generate an image (png format) with a heat map
+        showing the solar power delivered to the thermal load
+        throughout the year.
+        
+        In order for this method to work properly, the `SimulationResult`
+        instance must have a profile called `solar_power_to_load`. Moreover,
+        the simulation carried out must encompass an entire year from
+        January 1st to December 31st.
+        
+        Parameters
+        ----------
+        filepath : str or `pathlib.Path <https://docs.python.org/3/library/pathlib.html#pathlib.Path>`_
+            Name or path of the image that will be generated.
+        
+        Returns
+        -------
+        None.
+        
+        """
         
         if not self._year_through:
             raise ValueError("SimulaationResult.power_to_load_heat_map: This plot can only be produced with simulations run from the beginning to the end of the year.")
         
         if not hasattr( self, "solar_power_to_load" ):
-            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_power_to_load'.")
             
         if not hasattr( self, "timestamp" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'timestamp'.")
@@ -466,19 +521,43 @@ class SimulationResult:
         power_heat_map( pd.DatetimeIndex( self.timestamp ), self.solar_power_to_load, title, filepath, correct_time_change = True )
     
     def monthly_energy_share( self, filepath ):
+        """
+        Generate an image (png format) with a bar plot
+        showing the monthly thermal energy contributed by the
+        solar thermal system and by the conventional heater.
+        
+        In order for this method to work properly, the `SimulationResult`
+        instance must have profiles called `solar_power_to_load`
+        and `heater_power_with_solar`. Moreover,
+        the simulation carried out must encompass an entire year from
+        January 1st to December 31st.
+        
+        Parameters
+        ----------
+        filepath : str or `pathlib.Path <https://docs.python.org/3/library/pathlib.html#pathlib.Path>`_
+            Name or path of the image that will be generated.
+        
+        Returns
+        -------
+        None.
+        
+        """
+        
+        if not self._year_through:
+            raise ValueError("SimulaationResult.monthly_energy_share: This plot can only be produced with simulations run from the beginning to the end of the year.")
         
         if not hasattr( self, "solar_power_to_load" ):
-            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_field_power'.")
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'solar_power_to_load'.")
         
-        if not hasattr( self, "conventional_power_solar" ):
-            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'conventional_power_solar'.")
+        if not hasattr( self, "heater_power_with_solar" ):
+            raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'heater_power_with_solar'.")
         
         if not hasattr( self, "timestamp" ):
             raise AttributeError("SimulationResult.solar_field_power_heat_map: Object is expected to have an attribute called 'timestamp'.")
         
         from .plot import monthly_energy_share
         
-        monthly_energy_share( pd.DatetimeIndex( self.timestamp ), self.solar_power_to_load, self.conventional_power_solar, filepath )
+        monthly_energy_share( pd.DatetimeIndex( self.timestamp ), self.solar_power_to_load, self.heater_power_with_solar, filepath )
 
 class Simulation:
     """
@@ -893,7 +972,7 @@ class Simulation:
         
         return month, day, hour, minute
                 
-    def run( self, *,
+    def run( self,
             
             pre_heating_days = None,
             datetime_init = None,
@@ -1007,7 +1086,7 @@ class Simulation:
         
         for time_step_number in range( time_step_init - pre_heating_time_steps, time_step_end ):
             
-            self.compute_time_step( time_step_number, simulation_result, record_results = time_step_number >= time_step_init )
+            self.compute_time_step( time_step_number, simulation_result, time_step_number >= time_step_init )
         
         simulation_result.finish_simulation()
         
@@ -1157,6 +1236,54 @@ class HeatingSystem1( Simulation ):
         this value, iterations are interrupted and the simulation proceeds to the
         next time step. Allowed range: `10 <= max_iterations <= 1000`. If not provided,
         it defaults to `400`.
+        
+    Attributes
+    ----------
+    solar_field : :doc:`SolarField </devices/solar/solar_field_class>`
+        Instance of sercpy.devices.SolarField
+        that represents the solar field of the system.
+    
+    storage_tank : :doc:`StorageTank </devices/storage/storagetank_class>`
+        Instance of sercpy.devices.StorageTank
+        that represents the energy storage tank of the system.
+    
+    conventional_heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
+        Instance of sercpy.devices.AutomaticBoiler
+        that represents the auxiliary heater of the system.
+    
+    auxiliary_heater : :doc:`AutomaticBoiler </devices/boiler/automatic_boiler_class>`
+        Alias for `conventional_heater`.
+    
+    HX1 : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`
+        Instance of sercpy.devices.HeatExchanger that represents the 
+        heat exchanger where energy gets
+        passed from the solar field to the storage tank.
+    
+    HX2 : :doc:`HeatExchanger </devices/heat_exchanger/heat_exchanger_class>`
+        Instance of sercpy.devices.HeatExchanger that represents the
+        heat exchanger where energy gets passed from
+        the storage tank to the thermal load.
+    
+    solar_controller : :doc:`SolarController </devices/controller/solarcontroller>`
+        Controller that manages the operation of the solar field.
+    
+    load_temp_controller : :doc:`LoadTempController </devices/controller/loadtempcontroller>`
+        Controller that manages the flowrate that is extracted from the storage
+        tank to deliver energy to the thermal load flow.
+    
+    tank_charge_controller : :doc:`TankChargeController </devices/controller/tankchargecontroller>`
+        Controller that manages the flowrate that is extracted from the storage
+        tank to be heated by the solar field. If this controller is not being
+        used, this attribute is `None`.
+    
+    safety_shutdown_controller : :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`
+        Controller that shuts down the solar field to prevent the
+        storage tank from reaching excessive temperatures.
+    
+    Methods
+    -------
+    run
+        Inherited; see :doc:`Simulation.run </simulation/simulation_methods/run>`.
     
     """
     
@@ -1582,6 +1709,14 @@ class HeatingSystem1( Simulation ):
         return self.devices_list[ 12 ]
     
     @property
+    def auxiliary_heater(self):
+        """
+        Instance of sercpy.devices.AutomaticBoiler
+        that represents the auxiliary heater of the system.
+        """
+        return self.conventional_heater
+    
+    @property
     def HX1(self):
         """
         Instance of sercpy.devices.HeatExchanger that represents the 
@@ -1598,3 +1733,37 @@ class HeatingSystem1( Simulation ):
         the storage tank to the thermal load.
         """
         return self.devices_list[ 9 ]
+    
+    @property
+    def solar_controller(self):
+        """
+        Controller that manages the operation of the solar field.
+        """
+        return self.devices_list[ 2 ]
+    
+    @property
+    def load_temp_controller(self):
+        """
+        Controller that manages the flowrate that is extracted from the storage
+        tank to deliver energy to the thermal load flow.
+        """
+        return self.devices_list[ 13 ]
+    
+    @property
+    def tank_charge_controller(self):
+        """
+        Controller that manages the flowrate that is extracted from the storage
+        tank to be heated by the solar field. If this controller is not being
+        used, this attribute is `None`.
+        """
+        if len( self.devices_list ) == 15:
+            return self.devices_list[ 14 ]
+        return None
+    
+    @property
+    def safety_shutdown_controller(self):
+        """
+        Controller that shuts down the solar field to prevent the
+        storage tank from reaching excessive temperatures.
+        """
+        return self.devices_list[ 1 ]
