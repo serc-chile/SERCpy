@@ -93,9 +93,7 @@ class SimulationResult:
             # Simulation.run parameters
             
             )
-        
     
-        
     With that code, the `SimulationResult` instance returned by the method
     :doc:`Simulation.run </simulation/simulation_methods/run>`
     will have **profiles** called `solar_field_power` and `tank_losses`,
