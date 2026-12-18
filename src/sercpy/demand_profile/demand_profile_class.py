@@ -2184,6 +2184,7 @@ class DemandProfile:
             instance, it is assumed that a single instant in time is being specified.
             Hence, it is expected that this argument has the attributes
             `month`, `day`, `hour` and `minute`.
+            The year is ignored.
         
         flowrate_units : str, optional
             Units in which the flowrate should be returned.

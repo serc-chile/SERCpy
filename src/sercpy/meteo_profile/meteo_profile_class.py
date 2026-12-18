@@ -1874,7 +1874,7 @@ class MeteoProfile:
         try:
             assert day.is_integer()
         except:
-            raise TypeError(f"MeteoProfile.get_conditions: Attribute 'month' of the { argument_name.lower() } must be an integer value.")
+            raise TypeError(f"MeteoProfile.get_conditions: Attribute 'day' of the { argument_name.lower() } must be an integer value.")
         
         try:
             assert hour.is_integer()
@@ -2060,6 +2060,7 @@ class MeteoProfile:
             as positional arguments. In the first case, the data for a single instant
             is returned. In the second case, a time period is returned.
             In the third case, the dataset encompassing a whole year is returned.
+            The year is ignored.
         
         include_right : bool, optional
             Whether to include the instant given by the second `datetime.datetime`

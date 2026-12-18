@@ -648,10 +648,10 @@ class Simulation:
         try:
             relative_tolerance = float( relative_tolerance )
         except:
-            raise TypeError( f"{ class_name }.set_convergence_criteria: 'relative_tolerance' must be convertible to type 'float'." )
+            raise TypeError( f"{ class_name }: 'relative_tolerance' must be convertible to type 'float'." )
             
         if not ( relative_tolerance >= 1e-8 and relative_tolerance <= 5e-2 ):
-            raise ValueError( f"{ class_name }.set_convergence_criteria: Argument 'relative_tolerance' must be in the range 1e-8 <= relative_tolerance <= 5e-2." )
+            raise ValueError( f"{ class_name }: Argument 'relative_tolerance' must be in the range 1e-8 <= relative_tolerance <= 5e-2." )
             
         max_iterations = int( max_iterations )
         
@@ -822,32 +822,13 @@ class Simulation:
             
             self._time_step_recording_function( simulation_result )
     
-    def _validate_datetime( self, datetime, argument_name ):
+    def _process_datetime( self, datetime, argument_name ):
         """
-        Method that takes an argument received by the initializing method (`__init__`) and checks whether its type and value match the expected format.
-        
-        If necessary, this method modifies the value received to adjust it to the expected format, and returns the modified value.
-        
-        Parameters
-        ----------
-        argument_name : str
-            Name of the argument that is being processed.
-        value : Any
-            Value of the variable that is being processed.
-        
-        Raises
-        ------
-        TypeError
-            If the argument `argument_name` is not a string.
-        ValueError
-            Any discrepancy between the expected type or value of the argument and the value received.
-        
-        Returns
-        -------
-        value : Any
-            If any adjustment to the value received is necessary, the function returns the modified value.
-            Otherwise, the input value is returned as received.
-        
+        Method that tries to extract the attributes `month`, `day`, `hour`,
+        and `minute` of an object, checks whether they meet the conditions
+        to be interpreted as a date-time, and returns the four values as
+        'int' instances.
+
         """
         class_name = self.__class__.__name__
         try:
@@ -891,6 +872,16 @@ class Simulation:
             raise TypeError(f"{class_name}.run: Attribute 'minute' of argument '{argument_name}' is expected be an integer value.")
         
         month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )
+        
+        if not ( month >= 1 and month <= 12 ):
+            raise ValueError("{class_name}.run: Attribute 'month' of argument '{argument_name}' is not within the allowed range: 1 <= month <= 12.")
+        max_day = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 ][ month - 1 ]
+        if not ( day >= 1 and day <= max_day ):
+            raise ValueError(f"{class_name}.run: Attribute 'day' of argument '{argument_name}' is not within the allowed range for the month specified: 1 <= day <= {max_day}.")
+        if not ( hour >= 0 and hour <= 23 ):
+            raise ValueError("{class_name}.run: Attribute 'hour' of argument '{argument_name}' is not within the allowed range: 0 <= hour <= 23.")
+        if not ( minute >= 0 and minute <= 59 ):
+            raise ValueError("{class_name}.run: Attribute 'minute' of argument '{argument_name}' is not within the allowed range: 0 <= minute <= 59.")
         
         return month, day, hour, minute
                 
@@ -965,7 +956,7 @@ class Simulation:
         if datetime_init is None:
             time_step_init = 0
         else:
-            month_0, day_0, hour_0, minute_0 = self._validate_datetime( datetime_init, "datetime_init" )
+            month_0, day_0, hour_0, minute_0 = self._process_datetime( datetime_init, "datetime_init" )
             try:
                 time_step_init = self.operating_conditions.find_time_step( month_0, day_0, hour_0, minute_0 )
             except NonValidMinute:
@@ -974,7 +965,7 @@ class Simulation:
         if datetime_end is None:
             time_step_end = self._operating_conditions.time_steps_per_year
         else:
-            month_f, day_f, hour_f, minute_f = self._validate_datetime( datetime_end, "datetime_end" )
+            month_f, day_f, hour_f, minute_f = self._process_datetime( datetime_end, "datetime_end" )
             try:
                 time_step_end = self.operating_conditions.find_time_step( month_f, day_f, hour_f, minute_f ) + 1
             except NonValidMinute:
@@ -1480,34 +1471,19 @@ class HeatingSystem1( Simulation ):
             HX2, # 9
             auxiliary_heater, # 10
             system_inlet_control, # 11
-            conventional_heater ] # 12
+            conventional_heater, # 12
+            tank_to_load_controller, #13
+            
+            ]
         
         if tank_charge_controller:
             
             devices_list = devices_list + [
                 
-                tank_to_SF_controller, # 13
-                tank_to_load_controller ] # 14
-        
-        else:
-            devices_list = devices_list + [ tank_to_load_controller ]
-        
-        if relative_tolerance is None:
-            relative_tolerance = 1e-3
-        else:
-            try:
-                relative_tolerance = float( relative_tolerance )
-            except:
-                raise TypeError(f"HeatingSystem1: Argument 'relative_tolerance' must a numeric value, not {type(relative_tolerance)}.")
-            if not ( relative_tolerance >= 1e-8 and relative_tolerance <= 5e-2 ):
-                raise ValueError("HeatingSystem1: Argument 'relative_tolerance' must be in the range: 1e-8 <= relative_tolerance <= 5e-2.")
-        
-        for device in devices_list:
-            
-            device.set_convergence_criteria(
+                tank_to_SF_controller, # 14
                 
-                relative_tolerance = relative_tolerance,
-                temp_normalization_range = operating_conditions.min_dT )
+                 ]
+
         
         if max_iterations is None:
             max_iterations = 400
@@ -1571,7 +1547,7 @@ class HeatingSystem1( Simulation ):
                 
                 )
         
-        super().__init__( operating_conditions, devices_list, time_step_recording_function, max_iterations )
+        super().__init__( operating_conditions, devices_list, time_step_recording_function, max_iterations, relative_tolerance )
         
     @property
     def solar_field(self):

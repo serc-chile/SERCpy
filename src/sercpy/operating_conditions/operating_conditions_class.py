@@ -139,7 +139,6 @@ class OperatingConditions:
         
     :doc:`find_time_step </operating_conditions/operating_conditions_methods/find_time_step>`
         Get the time step number from date and time.
-        
     
     """
     def __init__(
@@ -617,8 +616,15 @@ class OperatingConditions:
         if not self._ready:
             raise AttributeError("OperatingConditions.find_time_step: Time step length must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         
-        if not all( [ type( variable ) is int for variable in [ month, day, hour, minute ] ] ):
-            raise TypeError("OperatingConditions.find_time_step: All arguments (month, day, hour, and minute) must be integers (type 'int').")
+        try:
+            assert all( [ variable.is_integer() for variable in [ month, day, hour, minute ] ] )
+        except:
+            raise TypeError("OperatingConditions.find_time_step: All arguments (month, day, hour, and minute) must be integers.")
+            
+        month = int( month )
+        day = int( day )
+        hour = int( hour )
+        minute = int( minute )
             
         if not ( month >= 1 and month <= 12 ):
             raise ValueError("OperatingConditions.find_time_step: Argument 'month' is not within the allowed range: 1 <= month <= 12.")
