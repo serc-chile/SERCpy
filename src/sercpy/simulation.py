@@ -41,7 +41,7 @@ class SimulationResult:
     </simulation/simulationresult_methods/record_results>`
     during the simulation. This method should,
     on the other hand, be called inside a function that is provided to the
-    `Simulation` instance at initialization, with the paramter name
+    `Simulation` instance at initialization, with the parameter name
     `time_step_recording_function`. See the :doc:`documentation of that class
     </simulation/simulation_class>` for an example of that function.
     
@@ -87,8 +87,9 @@ class SimulationResult:
             (see :doc:`ExcessTempShutDown </devices/controller/excesstempshutdown>`),
             and `0` otherwise.
     
-    **Profiles** that are added **automatically** when the simulation is run (and should
-    therefore **not** be added by the function `time_step_recording_function`) are:
+    **Profiles** that are generated **automatically** during the simulation
+    (and should therefore **not** be defined by the function
+    `time_step_recording_function`) are:
         
     .. rst-class:: compact-list
         
