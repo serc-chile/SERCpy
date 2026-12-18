@@ -30,8 +30,13 @@ class SimulationResult:
     Instances of this class are meant to store data series (which will be called
     **"profiles"** from now on) that correspond to the results
     recorded in each time step of the simulation
-    carried out. These **profiles** can be accessed as attributes of the `SimulationResult`
-    instance, and their names are defined by the keyword
+    carried out. They are constructed by calling the method
+    :doc:`SimulationResult.record_results
+    </simulation/simulationresult_methods/record_results>`
+    after the computations for a simulation time step have finished.
+    These **profiles** can be accessed as attributes of the `SimulationResult`
+    instance after the simulation has finished,
+    and their names are defined by the keyword
     arguments provided to the method :doc:`SimulationResult.record_results
     </simulation/simulationresult_methods/record_results>`. This method should,
     on the other hand, be called as part of the function
