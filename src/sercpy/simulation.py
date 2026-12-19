@@ -427,8 +427,8 @@ class SimulationResult:
         the recorded profiles, which can be retrieved as attributes of the 
         `SimulationResult` instance after the simulation.
         
-        See the :doc:`main documentation of the class </simulation/simulation_class>`
-        for further clarifiation and examples on how this method should be used.
+        See the :doc:`main documentation of the class </simulation/simulation_result>`
+        for further clarification and examples on how this method should be used.
         
         Parameters
         ----------
