@@ -67,6 +67,20 @@ class SimulationResult:
         
         # Define the function time_step_recording_function
         def time_step_recording_function( simulation_result_instance ):
+            '''
+            Function that gathers the relevant results of a simulation time
+            step and stores them in a `SimulationResult` instance.
+            
+            Parameters
+            ----------
+            simulation_result : SimulationResult
+                Instance of sercpy.simulation.SimulationResult.
+            
+            Returns
+            -------
+            None.
+            
+            '''
             
             # Retrieve the relevant results
             solar_field_power = solar_field.useful_power
@@ -228,8 +242,8 @@ class SimulationResult:
     Methods
     -------
     :doc:`record_results </simulation/simulationresult_methods/record_results>`
-        Method to add results to the data series stored by the `SimulationResults`
-        instance.
+        Method to add results to the data series (profiles)
+        that store the relevant results of each simulation time step.
     
     :doc:`solar_field_power_heat_map </simulation/simulationresult_methods/solar_field_power_heat_map>`
         Generate an image with a heat map
@@ -406,25 +420,15 @@ class SimulationResult:
         
     def record_results( self, **kwargs ):
         """
-        Method to add results to the data series stored by the `SimulationResults`
-        instance.
+        Method to add results to the data series (profiles)
+        that store the relevant results of each simulation time step.
         
-        As discussed in the :doc:`main documentation of the class
-        </simulation/simulation_result>`, a `SimulationResult` instance is meant
-        to store series of data (or **"profiles"**) of the results obtained in each
-        simulation time step.
+        The names of the keyword arguments provided define the names of
+        the recorded profiles, which can be retrieved as attributes of the 
+        `SimulationResult` instance after the simulation.
         
-        These results are added to the profiles by calling this method. The names
-        of the profiles are defined by the argument names provided to this method.
-        
-        Although the user can define the profiles' names freely, a set of profiles is
-        expected to be defined in order for the `SimulationResult` instance to
-        compute some of its results after the simulation finishes. These expected
-        profiles are listed in the :doc:`main documentation of the class
-        </simulation/simulation_result>`.
-        
-        See the example below for an example of a function that stores the
-        results of a simulation time step by calling this method.
+        See the :doc:`main documentation of the class </simulation/simulation_class>`
+        for further clarifiation and examples on how this method should be used.
         
         Parameters
         ----------
@@ -434,61 +438,6 @@ class SimulationResult:
         Returns
         -------
         None.
-        
-        Examples
-        --------
-        .. code-block:: python
-        
-            def time_step_recording_function( simulation_result ):
-                '''
-                Function that gathers the relevant results of a simulation time
-                step and stores them in a `SimulationResult` instance.
-                
-                Parameters
-                ----------
-                simulation_result : SimulationResult
-                    Instance of sercpy.simulation.SimulationResult.
-                
-                Returns
-                -------
-                None.
-                
-                '''
-                
-                # All variables with the suffix 'with_solar' refer to the case
-                # in which a solar thermal system is used along with a conventional heater
-                
-                # All variables with the suffix 'with_solar' refer to the case
-                # in which only a conventional heater is used as energy source
-                
-                # The term "heater" is used for the conventional heater
-                
-                simulation_result.record_results(
-                    
-                    # Power produced by the solar field
-                    solar_field_power = HX1.useful_power,
-                    
-                    # Power coming from the solar thermal system being delivered
-                    # to the thermal load
-                    solar_power_to_load = HX2.useful_power,
-                    
-                    # Heater consumption (electricity or fuel)
-                    heater_consumption_with_solar = auxiliary_heater.consumption_rate,
-                    heater_consumption_without_solar = conventional_heater.consumption_rate,
-                    
-                    # Heater useful power (i.e. thermal power delivered to the flow)
-                    heater_power_with_solar = auxiliary_heater.useful_power,
-                    heater_power_without_solar = conventional_heater.useful_power,
-                    
-                    # Emissions produced by the conventional heater
-                    heater_emissions_with_solar = auxiliary_heater.emission_rate,
-                    heater_emissions_without_solar = conventional_heater.emission_rate,
-                    
-                    # Whether the solar thermal system is out of operation to avoid
-                    # overheating of the system
-                    safety_shutdown = 1*( safety_shutdown_controller.control_signal == 0 )
-                    
-                    )
 
         """
         for key in kwargs:
