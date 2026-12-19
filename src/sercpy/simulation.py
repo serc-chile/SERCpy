@@ -264,6 +264,15 @@ class SimulationResult:
         self._results_dict = {  }
     
     @property
+    def df(self):
+        """
+        DataFrame containing the data recorded in every simulation time step.
+        The columns' names are the same as the keyword arguments specified by the
+        user when calling the method `SimulationResult.record_results`.
+        """
+        return pd.DataFrame.from_dict( self._results_dict )
+    
+    @property
     def simulation_time(self):
         "Time taken by the simulation to run (in seconds)"
         if not hasattr( self, "_simulation_time" ):
@@ -346,13 +355,14 @@ class SimulationResult:
         return self._safety_shutdown_time
     
     @property
-    def df(self):
+    def convergence_rate(self):
         """
-        DataFrame containing the data recorded in every simulation time step.
-        The columns' names are the same as the keyword arguments specified by the
-        user when calling the method `SimulationResult.record_results`.
+        Value in the range 0 - 1 that represents the fraction of the time steps
+        in which convergence was achieved. Convergence is reached if all
+        the :doc:`Device </devices/device_class>` instances
+        that make up the system reach convergence during a time step.
         """
-        return pd.DataFrame.from_dict( self._results_dict )
+        return sum( self.convergence ) / len( self.convergence )
     
     def start_simulation(self):
         """
@@ -1776,77 +1786,3 @@ class HeatingSystem1( Simulation ):
         storage tank from reaching excessive temperatures.
         """
         return self.devices_list[ 1 ]
-    
-    # Instances of this class are returned by the method
-    # :doc:`Simulation.run </simulation/simulation_methods/run>` of
-    # the class :doc:`sercpy.simulation.Simulation </simulation/simulation_class>`.
-    
-    # `SimulationResult` instances are meant to store data series
-    # (**"profiles"** from now on) that correspond
-    # to the results recorded in each time step of the simulation
-    # carried out.
-    
-    
-    
-    
-    
-    # These **profiles** are constructed by calling the method
-    # :doc:`SimulationResult.record_results
-    # </simulation/simulationresult_methods/record_results>`
-    # inside a function that retrieves and computes the time step's
-    # relevant results. 
-    
-    
-    
-    
-    
-    # when the iterations of a simulation time step have finished.
-    # They can be accessed as attributes of the `SimulationResult`
-    # instance after the simulation has finished,
-    # with the same names as the keyword arguments provided
-    # to the method :doc:`SimulationResult.record_results
-    # </simulation/simulationresult_methods/record_results>`
-    # during the simulation. This method should,
-    # on the other hand, be called inside a function that is provided to the
-    # `Simulation` instance at initialization, with the parameter name
-    # `time_step_recording_function`. See the :doc:`documentation of that class
-    # </simulation/simulation_class>` for an example of that function.
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    
-    # `SimulationResult` instances are meant to store data series
-    # (which will be called **"profiles"** from now on)
-    # that correspond to the results recorded in each time step of the simulation
-    # carried out. These **profiles** are constructed by calling the method
-    # :doc:`SimulationResult.record_results
-    # </simulation/simulationresult_methods/record_results>`
-    # after the iterations of a simulation time step have finished.
-    # They can be accessed as attributes of the `SimulationResult`
-    # instance after the simulation has finished,
-    # with the same names as the keyword arguments provided
-    # to the method :doc:`SimulationResult.record_results
-    # </simulation/simulationresult_methods/record_results>`
-    # during the simulation. This method should,
-    # on the other hand, be called inside a function that is provided to the
-    # `Simulation` instance at initialization, with the parameter name
-    # `time_step_recording_function`. See the :doc:`documentation of that class
-    # </simulation/simulation_class>` for an example of that function.
-    
-    # Although the names of the profiles stored by the `SimulationResult`
-    # instance can be defined freely by the user
-    # (except for the two exceptions specified below),
-    # there is a set of profiles that should be defined in order for the
-    # `SimulationResult` instance to be able to compute some of the results
-    # listed in the **Attributes** section. It is **not mandatory** to define this
-    # profiles though; the only effect of not doing it is that the results that depend
-    # on them cannot be computed when the simulation finishes.

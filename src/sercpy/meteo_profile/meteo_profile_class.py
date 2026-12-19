@@ -1886,10 +1886,7 @@ class MeteoProfile:
         except:
             raise TypeError(f"MeteoProfile.get_conditions: Attribute 'minute' of the { argument_name.lower() } must be an integer value.")
         
-        month = int( month )
-        day = int( day )
-        hour = int( hour )
-        minute = int( minute )
+        month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )
         
         if month == 2 and day == 29:
             warnings.warn("MeteoProfile.get_conditions: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")

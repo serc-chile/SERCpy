@@ -1075,8 +1075,7 @@ class DemandProfile:
             
             try:
                 assert type(time_string) is str and ":" in time_string
-                hours = int(time_string.split(":")[0])
-                minutes = int(time_string.split(":")[1])
+                hours, minutes = int(time_string.split(":")[0]), int(time_string.split(":")[1])
                 assert hours >= 0 and hours <= 24 and minutes in [0,30] and not ( hours == 24 and minutes == 30 )
                 result = 2*hours + 1*(minutes == 30)
             except:
@@ -1269,8 +1268,7 @@ class DemandProfile:
                               "op_end_sunday" ]:
             try:
                 assert type(value) is str and ':' in value
-                hour = int( value.split(':')[0] )
-                minute = int( value.split(':')[1] )
+                hour, minute = int( value.split(':')[0] ), int( value.split(':')[1] )
                 assert hour >= 0 and hour <= 24 and minute in [0, 30] and not (hour == 24 and minute == 30)
                 if argument_name.startswith( "op_start" ) and hour == 24:
                     value = "00:00"
@@ -2061,10 +2059,7 @@ class DemandProfile:
         except:
             raise TypeError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' must be an integer value.")
         
-        month = int( month )
-        day = int( day )
-        hour = int( hour )
-        minute = int( minute )
+        month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )
         
         if month == 2 and day == 29:
             warnings.warn("DemandProfile.get_demand_conditions: Data for February 29 was requested. Leap years are not supported. Data for February 28 is returned instead.")
