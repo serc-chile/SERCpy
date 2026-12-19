@@ -124,13 +124,12 @@ class SimulationResult:
     Although the names of the **profiles** stored by the `SimulationResult`
     instance can be defined freely by the user
     (except for the two exceptions specified below),
-    there is a set of profiles that should be defined in order for the
+    there are some profiles that should be defined in order for the
     `SimulationResult` instance to be able to compute some of the results
-    listed in the **Attributes** section. It is **not mandatory** to define this
+    listed in the **Attributes** section. It is **not mandatory** to define these
     profiles though; the only effect of not doing it is that the results that depend
-    on them cannot be computed when the simulation finishes.
-    
-    This set of expected profiles is as follows:
+    on them cannot be computed when the simulation finishes. These
+    expected profiles are the following:
         
     .. rst-class:: compact-list
         
@@ -140,10 +139,10 @@ class SimulationResult:
             Power coming from the solar installation
             that is delivered to the thermal load (W).
         - `heater_consumption_with_solar`
-            Consumption by the conventional heater
+            Consumption by the conventional heater (electric power or fuel)
             when using a solar thermal system as energy source.
         - `heater_consumption_without_solar`
-            Consumption by the conventional heater
+            Consumption by the conventional heater (electric power or fuel)
             when it is the only thermal energy source.
         - `heater_power_with_solar`
             Thermal power provided by the conventional heater
@@ -182,11 +181,11 @@ class SimulationResult:
     
     Attributes
     ----------
-    simulation_time : float
-        Time taken by the simulation to run (in seconds).
-    
     df : `pd.DataFrame <https://pandas.pydata.org/docs/reference/api/pandas.DataFrame.html>`_
         DataFrame containing all the profiles recorded during the simulation.
+    
+    simulation_time : float
+        Time taken by the simulation to run (in seconds).
     
     solar_fraction : float
         Number in the range 0 - 1 that
