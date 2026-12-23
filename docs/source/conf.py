@@ -119,9 +119,29 @@ def _write_docstring_section_css(app, exception):
                              docstring_section_title_gap,
                              docstring_section_title_space_above))
 
+def fix_home_canonical(app, pagename, templatename, context, doctree):
+    """Point the home page's canonical URL to the root instead of index.html.
+
+    Parameters
+    ----------
+    app : sphinx.application.Sphinx
+        The Sphinx application.
+    pagename : str
+        Name of the page being rendered.
+    templatename : str
+        Name of the template used to render the page.
+    context : dict
+        Template context, modified in place.
+    doctree : docutils.nodes.document or None
+        Doctree of the page, if it comes from a source file.
+    """
+    if pagename == "index" and context.get("pageurl"):
+        context["pageurl"] = context["pageurl"].removesuffix("index.html")
+
 def setup(app):
     app.add_css_file('docstring-sections.css')
     app.connect('build-finished', _write_docstring_section_css)
+    app.connect('html-page-context', fix_home_canonical)
 
 # -- Options for EPUB output
 epub_show_urls = 'footnote'
