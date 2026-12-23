@@ -12,8 +12,8 @@
 
    <div style="clear: both; margin-bottom: 0.75em;"></div>
 
-Welcome to SERCpy's documentation!
-==================================
+SERCpy: Solar thermal energy simulations in Python
+==================================================
 
 **The library and the documentation are still under development**
 
