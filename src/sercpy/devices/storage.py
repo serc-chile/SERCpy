@@ -165,6 +165,12 @@ class StorageTank( Device ):
     
     diameter : float
         Internal diameter of the tank (m).
+    
+    internal_tolerance : float
+        Discrepancy between the temperatures (°C) computed for each node of the
+        tank in consecutive **internal** iterations of the tank model,
+        so that the iterations are terminated because convergence has been
+        achieved.
         
     io_relative_heights : list of pairs
         List of pairs with values in the range 0 - 1
@@ -588,7 +594,16 @@ class StorageTank( Device ):
         or `n_nodes` is modified.
         """
         raise AttributeError( "StorageTank: Attribute 'io_nodes' cannot be set directly. This must be done through the attribute 'io_relative_heights'." )
-        
+    
+    @property
+    def internal_tolerance(self):
+        return self._internal_tolerance
+    
+    @internal_tolerance.setter
+    def internal_tolerance(self, value):
+        if value is None:
+            raise TypeError("StorageTank: Attribute 'internal_tolerance' cannot be None.")
+        self._internal_tolerance = self._validate_argument("internal_tolerance", value)
     
     def _update_temp_after_n_node_updating( self ):
         """
@@ -659,7 +674,6 @@ class StorageTank( Device ):
             for i in range( len( node_interfaces_new ) - 1 ):
                 new_temps_new.append( integrate_function( node_interfaces_new[ i ] , node_interfaces_new[ i + 1 ], self._new_temperatures ) )
             self._new_temperatures = new_temps_new
-            
     
     def change_geometry( self, *, 
                          volume = None,
@@ -758,11 +772,11 @@ class StorageTank( Device ):
         which are lists indicating the number of the node where the inlets and
         outlets are located. 0 corresponds to the top
         node; _n_nodes - 1 corresponds to the bottom node.
-
+        
         Returns
         -------
         None.
-
+        
         """
         
         if not hasattr( self, "_n_nodes" ):
@@ -1562,6 +1576,7 @@ class StorageTank( Device ):
         # The result of "iteration 0" is defined as the current nodes' temperatures
         T_avg_list_previous = self._T_avg_list_init
         T_final_list_previous = self._T_final_list_init
+        
         # Outputs are determined by using the Tank.iteration method iteratively
         it = 0
         while True:

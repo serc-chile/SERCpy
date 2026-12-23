@@ -19,6 +19,10 @@ import warnings
 from timeit import default_timer
 import numpy as np
 
+from pathlib import Path
+import matplotlib as mpl
+from matplotlib import pyplot as plt
+
 class SimulationResult:
     """
     Class that stores the results of a solar thermal system simulation.
@@ -1110,6 +1114,239 @@ class Simulation:
         simulation_result.finish_simulation()
         
         return simulation_result
+    
+accepted_grid_parameters = {
+    
+    "tank_volume": "Tank volume [m3]",
+    "tank_n_nodes": "Tank nodes",
+    "total_colls": "Total collectors",
+    "time_step_min": "Time step [min]", }
+
+def result_data( result_name, ref_amount, consumption_units = None ):
+
+    result_names = [
+        
+        "simulation_time",
+        "solar_fraction",
+        "solar_contribution" ,
+        "emissions_reduction" ,
+        "consumption_reduction" ,
+        "safety_shutdown_time" ,
+        "convergence_rate", ]
+    
+    assert result_name in result_names
+    
+    if result_name == "simulation_time":
+        return 1, "Simulation time [s]", "Simulation time"
+    if result_name == "solar_fraction":
+        return 100, "Solar fraction [%]", "Solar fraction"
+    if result_name == "solar_contribution":
+        factor_kWh = 1/3.6e6
+        if ref_amount < 5000:
+            factor = 1
+            units = 'kWh'
+        elif ref_amount >= 5000 and ref_amount < 5000000:
+            factor = 1e-3
+            units = 'MWh'
+        else:
+            factor = 1e-6
+            units = 'GWh'
+        return factor_kWh * factor, f"Solar contribution [{units}]", "Energy provided by the solar thermal system"
+    if result_name == "emissions_reduction":
+        if ref_amount < 5000:
+            return 1, "Emissions reduction [CO2 kg]", "Emissions mitigated by the solar thermal system"
+        else:
+            return 1/1000, "Emissions reduction [CO2 tonne]", "Emissions mitigated by the solar thermal system"
+    if result_name == "consumption_reduction":
+        assert consumption_units in [ "J", "kg" ]
+        if consumption_units == "J":
+            factor_kWh = 1/3.6e6
+            if ref_amount < 5000:
+                factor = 1
+                units = 'kWh'
+            elif ref_amount >= 5000 and ref_amount < 5000000:
+                factor = 1e-3
+                units = 'MWh'
+            else:
+                factor = 1e-6
+                units = 'GWh'
+            return factor_kWh * factor, f"Consumption reduction [{units}]", "Consumption reduction"
+        else:
+            if ref_amount < 5000:
+                return 1, "Consumption reduction [kg]", "Consumption reduction"
+            else:
+                return 1/1000, "Consumption reduction [tonne]", "Consumption reduction"
+    if result_name == "safety_shutdown_time":
+        return 1/3600, "Safety shutdown time [s]", "Safety shutdown time"
+    if result_name == "convergence_rate":
+        return 100, "Convergence rate [%]", "Convergence rate"
+
+class GridResult:
+    
+    def __init__(self, parameter_names, parameter_values, grid_values ):
+        
+        # Validate arguments
+        
+        if not type( parameter_names in [ str, list ] ):
+            raise TypeError(f"GridResult: Argument 'parameter_names' must be either a string or a list, not {type(parameter_names)}.")
+        
+        if type( parameter_names ) is str or len( parameter_names ) == 1:
+            if type( parameter_names ) is str:
+                parameter_names = [ parameter_names ]
+            self._n_dim = 1
+        else:
+            self._n_dim = 2
+        
+        if not all( [ type( parameter_name ) is str for parameter_name in parameter_names ] ):
+            raise TypeError("GridResult: Elements in 'parameter_names' must be strings.")
+            
+        for parameter_name in parameter_names:
+            if not parameter_name in accepted_grid_parameters:
+                raise ValueError(f"GridResult: Unrecognized parameter: {parameter_name}")
+        
+        if type( parameter_values ) is not list:
+            raise TypeError("GridResult: Argument 'parameter_values' must be a list.")
+        
+        if type( grid_values ) is not list:
+            raise TypeError("GridResult: Argument 'grid_values' must be a list.")
+        
+        if self._n_dim == 2:
+            if not ( len( parameter_values ) == 2 and type( parameter_values[0] ) is list and type( parameter_values[1] ) is list ):
+                raise ValueError("GridResult: Argument 'parameter_values' is expected to be a list of two lists.")
+            if not all( [ 
+                    
+                    type( grid_values ) is list,
+                    len( grid_values ) == len( parameter_values[ 0 ] ),
+                    all( [ type( value ) is list for value in grid_values ] ),
+                    all( [ len( value ) == len( parameter_values[ 1 ] ) for value in grid_values ] ),
+                    all( [ all( [ type( element ) is dict for element in grid_value_list ] ) for grid_value_list in grid_values ] ) ] ):
+                
+                raise ValueError("GridResult: Argument 'grid_values' must be a list of lists of dictionaries. The expected dimensions of the array are given by 'parameter_values'.")
+            
+            if not all( [ all( [ all( [ type( dictionary[ element ] ) in [ float, int ] for element in dictionary ] ) for dictionary in grid_value_list ] ) for grid_value_list in grid_values ] ):
+                raise TypeError("The values in the dictionaries contained in 'grid_values' must be 'float' or 'int'.")
+
+        else:
+            
+            if len( parameter_values ) != len( grid_values ):
+                raise ValueError("GridResult: Arguments 'parameter_values' and 'grid_values' must have the same length.")
+            if not all( [ type( element ) is dict for element in grid_values ] ):
+                raise ValueError("GridResult: Argument 'grid_values' must be a list of dictionaries. Its length must be equal to that of 'parameter_values'.")
+            if not all( [ all( [ type( dictionary[ element ] ) in [ float, int ] for element in dictionary ] ) for dictionary in grid_values ] ):
+                raise TypeError("The values in the dictionaries contained in 'grid_values' must be 'float' or 'int'.")
+                
+        self._parameter_names = parameter_names
+        self._parameter_values = parameter_values
+        self._grid_values = grid_values
+        
+    def get_result( self, result_name ):
+        
+        if self._n_dim == 2:
+            try:
+                result = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
+            except KeyError:
+                raise KeyError(f"GridResult.get_result: Result name not found: {result_name}.")
+        else:
+            try:
+                result = [  dictionary[ result_name ] for dictionary in self._grid_values ]
+            except KeyError:
+                raise KeyError(f"GridResult.get_result: Result name not found: {result_name}.")
+        
+        return result
+    
+    def plot_grid_2D(
+            
+            self,
+            result_name,
+            
+            *,
+            
+            ax = None,
+            filepath = None,
+            cmap = None,
+            
+            ):
+        
+        if self._n_dim != 2:
+            raise TypeError("GridResult: Method 'plot_grid_2D' is only available for two-dimensional GridResult instances.")
+        
+        if ax is not None and filepath is not None:
+            raise TypeError("GridResult.plot_grid_2D: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
+        
+        if ax is not None:
+            if not isinstance( ax, mpl.axes.Axes ):
+                raise TypeError("GridResult.plot_grid_2D: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+        
+        if filepath is not None:
+            if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+                raise TypeError("GridResult.plot_grid_2D: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+        
+        try:
+            grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
+        except KeyError:
+            raise KeyError( f"GridResult.plot_grid_2D: Result name not found: {result_name}." )
+            
+        def _format_value(value):
+            """Format a tick label, shortening floats such as 0.30000000000000004."""
+            return f"{value:.4g}" if isinstance( value, ( float, np.floating ) ) else str( value )
+        
+        ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
+        
+        factor, result_label, title = result_data( result_name, ref_amount )
+        
+        grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
+        
+        if cmap is None:
+            cmap = plt.get_cmap( "viridis" ).copy()
+        else:
+            if not ( type(cmap) is str or isinstance( cmap, mpl.colors.Colormap ) ):
+                raise TypeError("GridResult.plot_grid_2D: Argument 'cmap' must be a string or an instance of matplotlib.colors.Colormap.")
+            if type( cmap ) is str:
+                cmap = plt.get_cmap( cmap ).copy()
+        label_1 = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
+        label_2 = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
+        max_ticks = 12
+        
+        with plt.ioff():
+            
+            if filepath is not None:
+                # Save current matplotlib configuration
+                current_matplotlib_configuration = mpl.rcParams.copy()
+                # Set matplitlib to its default configuration
+                mpl.rcdefaults()
+            
+                _, ax = plt.subplots(figsize = (13,8), dpi = 300)
+            
+            elif ax is None:
+                _, ax = plt.subplots()
+                
+            
+            image = ax.matshow( grid, cmap = cmap, aspect = "auto" )
+            
+            cbar = ax.figure.colorbar( image, ax = ax )
+            cbar.set_label( result_label , size = 16 )
+            cbar.ax.tick_params( labelsize = 12 )
+            
+            # matshow labels the axes with indices; show the parameter values instead
+            rows = range(0, len( self._parameter_values[ 0 ] ), int( np.ceil( len( self._parameter_values[ 0 ] ) / max_ticks) ) )
+            cols = range(0, len( self._parameter_values[ 1 ] ), int( np.ceil( len( self._parameter_values[ 1 ] ) / max_ticks ) ) )
+            ax.set_yticks(rows, [ _format_value( self._parameter_values[ 0 ][ i ] ) for i in rows ], fontsize = 11 )
+            ax.set_xticks(cols, [ _format_value( self._parameter_values[ 1 ][ j ] ) for j in cols ], fontsize = 11, rotation = 90 )
+            ax.xaxis.set_ticks_position( "bottom" )
+            ax.set_ylabel( label_1 , fontsize = 16 )
+            ax.set_xlabel( label_2,  fontsize = 16 )
+            ax.set_title( title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
+            
+            if filepath is not None:
+                filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+                plt.savefig(filepath, bbox_inches='tight')
+                plt.close( ax.figure )
+                
+                # Restore matplotlib to its previous configuration
+                mpl.rcParams.update( current_matplotlib_configuration )
+            
+            else:
+                return ax
 
 class HeatingSystem1( Simulation ):
     """
@@ -1637,7 +1874,6 @@ class HeatingSystem1( Simulation ):
                 tank_to_SF_controller, # 14
                 
                  ]
-
         
         if max_iterations is None:
             max_iterations = 400
@@ -1772,8 +2008,8 @@ class HeatingSystem1( Simulation ):
     def tank_charge_controller(self):
         """
         Controller that manages the flowrate that is extracted from the storage
-        tank to be heated by the solar field. If this controller is not being
-        used, this attribute is `None`.
+        tank to be heated by the solar field. If this controller is
+        used in the system, this attribute is `None`.
         """
         if len( self.devices_list ) == 15:
             return self.devices_list[ 14 ]
@@ -1786,3 +2022,181 @@ class HeatingSystem1( Simulation ):
         storage tank from reaching excessive temperatures.
         """
         return self.devices_list[ 1 ]
+    
+    def _record_original_parameters(self, parameter_names):
+        
+        if "tank_volume" in parameter_names:
+            self._tank_volume_original = self.storage_tank.volume
+            self._tank_node_temperatures_original = self.storage_tank._node_temperatures.copy()
+            if hasattr( self.storage_tank, "_new_temperatures" ):
+                self._tank_new_temperatures_original = self.storage_tank._new_temperatures.copy()
+        
+        if "total_colls" in parameter_names:
+            self._total_colls_original = self.solar_field.total_colls
+        
+    def _recover_original_parameters(self, parameter_names):
+        
+        if "tank_volume" in parameter_names:
+            self.storage_tank.change_geometry(
+                volume = self._tank_volume_original,
+                keep_constant = "aspect_ratio" )
+            self.storage_tank._node_temperatures = self._tank_node_temperatures_original
+            
+            delattr( self, "_tank_volume_original" )
+            delattr( self, "_tank_node_temperatures_original" )
+            
+            if hasattr( self, "_tank_new_temperatures_original" ):
+                self.storage_tank._new_temperatures = self._tank_new_temperatures_original
+                delattr( self, "_tank_new_temperatures_original" )
+        
+        if "total_colls" in parameter_names:
+            self.solar_field.total_colls = self._total_colls_original
+            delattr( self, "_total_colls_original" )
+        
+    def _adjust_parameter( self, parameter_name, value ):
+        
+        if parameter_name in [ 
+                
+                "tank_volume",
+                
+                ]:
+            
+            try:
+                value = float(value)
+            except:
+                raise TypeError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be convertible to type 'float'.")
+            if not value > 0:
+                raise ValueError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be > 0.")
+                
+        if parameter_name in [
+                
+                "total_colls"
+                
+                ]:
+            
+            try:
+                assert value.is_integer()
+            except:
+                raise TypeError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be convertible to type 'float'.")
+            if not value > 0:
+                raise ValueError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be > 0.")
+        
+        if parameter_name == "tank_volume":
+            
+            self.storage_tank.change_geometry(
+                volume = value,
+                keep_constant = "aspect_ratio" )
+            
+        if parameter_name == "total_colls":
+            self.solar_field.total_colls = value
+    
+    def compute_grid(self, param_values, verbose = False, **run_params ):
+        
+        if type( param_values ) is not dict:
+            raise TypeError("HeatingSystem1.compute_grid: Argument 'param_values' is expected to be a dictionary.")
+        
+        if not len( param_values ) in [ 1, 2 ]:
+            raise ValueError("HeatingSystem1.compute_grid: Argument 'param_values' must have a length of 1 or 2.")
+        
+        for key in param_values:
+            if type( key ) is not str:
+                raise TypeError(f"HeatingSystem1.compute_grid: The keys in 'param_values' are expected to be strings. Type provided: {type(key)}")
+            if not key in accepted_grid_parameters:
+                raise ValueError(f"HeatingSystem1.compute_grid: Parameter name not recognized: {key}. Accepted paramter names are: {accepted_grid_parameters}")
+            if not type( param_values[ key ] ) in [ list, np.ndarray ]:
+                raise TypeError("HeatingSystem1.compute_grid: Objects inside the dictionary 'param_values' must be lists or np.ndarray.")
+        
+        parameter_names = list( param_values.keys() )
+        
+        self._record_original_parameters( parameter_names )
+        
+        parameter_values = [  ]
+        for parameter_name in parameter_names:
+            if isinstance( param_values[ parameter_name ], np.ndarray ):
+                if parameter_name in [
+                        
+                        "total_colls"
+                        
+                        ]:
+                    
+                    parameter_values.append( param_values[ parameter_name ].astype( int ).tolist() )
+                else:
+                    parameter_values.append( param_values[ parameter_name ].astype( float ).tolist() )
+            
+            else:
+                parameter_values.append( param_values[ parameter_name ] )
+        
+        # Test parameter values provided
+        for i in range( len( parameter_names ) ):
+            for value in parameter_values[ i ]:
+                self._adjust_parameter(parameter_names[ i ], value)
+        
+        result = []
+        
+        if len( parameter_names ) == 2:
+            
+            total_simulations = len( parameter_values[ 0 ] ) * len( parameter_values[ 1 ] )
+            sim_counter = 0
+            
+            for value_1 in parameter_values[0]:
+                
+                self._adjust_parameter( parameter_names[0] , value_1 )
+                
+                row = [  ]
+                
+                for value_2 in parameter_values[1]:
+                    
+                    self._adjust_parameter(  parameter_names[1] , value_2 )
+                    
+                    simulation_result = self.run( **run_params )
+                    
+                    row.append( {
+                        
+                        "simulation_time" : simulation_result.simulation_time,
+                        "solar_fraction" : simulation_result.solar_fraction,
+                        "solar_contribution" : simulation_result.solar_contribution,
+                        "emissions_reduction" : simulation_result.emissions_reduction,
+                        "consumption_reduction" : simulation_result.consumption_reduction,
+                        "safety_shutdown_time" : simulation_result.safety_shutdown_time,
+                        "convergence_rate" : simulation_result.convergence_rate } )
+                    
+                    sim_counter += 1
+                    
+                    if verbose:
+                        print( f"Simulation {sim_counter}/{total_simulations} ready." )
+                
+                result.append( row )
+                
+        else:
+            
+            parameter_values = parameter_values[ 0 ]
+            
+            total_simulations = len( parameter_values )
+            sim_counter = 0
+            
+            for value in parameter_values:
+                
+                self._adjust_parameter( parameter_names[0] , value )
+                
+                simulation_result = self.run( **run_params )
+                
+                result.append( {
+                    
+                    "simulation_time" : simulation_result.simulation_time,
+                    "solar_fraction" : simulation_result.solar_fraction,
+                    "solar_contribution" : simulation_result.solar_contribution,
+                    "emissions_reduction" : simulation_result.emissions_reduction,
+                    "consumption_reduction" : simulation_result.consumption_reduction,
+                    "safety_shutdown_time" : simulation_result.safety_shutdown_time,
+                    "convergence_rate" : simulation_result.convergence_rate } )
+                
+                sim_counter += 1
+                
+                if verbose:
+                    print( f"Simulation {sim_counter}/{total_simulations} ready." )
+                    
+        self._recover_original_parameters( parameter_names )
+        
+        return GridResult(parameter_names, parameter_values, result)
+                    
+                

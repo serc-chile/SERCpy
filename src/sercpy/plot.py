@@ -13,73 +13,63 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
-def find_utc_offset_changes( dates ):
+def power_heat_map(time, power, title, filepath, correct_time_change = False, show_time_changes = True, cmap = 'jet'):
     """
-    Find the days of the year on which the UTC offset changes.
-
-    Each ``pd.Timestamp`` in `dates` is compared with the one before it.
-    When its UTC offset differs, the change is reported on the local
-    calendar day of the first timestamp that has the new offset.
+    Function to generate a yearly heat
+    map of the power produced by a device or
+    delivered to a thermal load.
+    
+    The function works under some constraints:
+        
+        - The data provided must encompass an entire year.
+        - The number of data samples must be consistent with an 8760-hr year
+          with an integer number of data samples per hour.
+    
+    The function generates a .png file.
 
     Parameters
     ----------
-    dates : pd.DatetimeIndex
-        Time-zone-aware index, in chronological order (for example a full
-        year of hourly data).
+    time : `pd.DatetimeIndex https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html`_
+        Object defining the time to which
+        each data sample corresponds. It is used exclusively to check whether
+        the UTC offset of the local time changes during the year due to
+        daylight saving time.
+    
+    power : `list <https://docs.python.org/3/builtins/stdtypes.html#list>`_ or `np.ndarray <https://numpy.org/devdocs/reference/generated/numpy.ndarray.html>`_
+        1-dimensional yearly array of power values (in W). Its length must
+        must be consistent with an 8760-hr year with an integer number of
+        time steps per hour.
+    
+    title : str
+        Title of the plot.
+    
+    filepath : str or `pathlib.Path <https://docs.python.org/3/library/pathlib.html#pathlib.Path>`_
+        Name or path of the image that will be generated.
+    
+    correct_time_change : bool, optional
+        If `True`, the clock time of the data shown in the vertical axis of the
+        plot will be the local time. If `False`, all the data will be plotted
+        with the same UTC offset. The UTC offset used is the UTC offset
+        on January 1st. The default is `False`.
+    
+    show_time_changes : bool, optional
+        If `True`, two vertical dashed lines will be rendered to show the days
+        when time changes (i.e. changes in the UTC offset of the local) time
+        occur. The default is True.
+    
+    cmap : `matplotlib.colors.Colormap <https://matplotlib.org/stable/api/_as_gen/matplotlib.colors.Colormap.html>`_ or `str <https://docs.python.org/3.15/builtins/stdtypes.html#str>`_, optional
+        Either a Colormap or a valid string to generate one with the function
+        `matplotlib.pyplot.get_cmap <https://matplotlib.org/stable/api/_as_gen/matplotlib.pyplot.get_cmap.html>`_
+        See `Choosing Colormaps in Matplotlib
+        <https://matplotlib.org/stable/users/explain/colors/colormaps.html#choosing-colormaps-in-matplotlib>`_.
+        For more information on the colormaps available and their names.
+        The default is 'jet'.
 
     Returns
     -------
-    list of int
-        Zero-based days of the year (0 = 1 January, 364 = 31 December in a
-        non-leap year) on which the offset changes, in the order they
-        occur. With daylight saving time a full year usually gives two
-        values. Returns an empty list if the offset never changes.
+    None.
 
-    Raises
-    ------
-    TypeError
-        If `dates` is not a ``pd.DatetimeIndex``.
-    ValueError
-        If `dates` has no time zone, since naive timestamps have no
-        UTC offset.
-
-    Examples
-    --------
-    >>> idx = pd.date_range("2025-01-01", "2025-12-31 23:00", freq="h",
-    ...                     tz="Europe/Madrid")
-    >>> find_utc_offset_changes(idx)
-    [88, 298]
-    >>> utc = pd.date_range("2025-01-01", "2025-12-31 23:00", freq="h",
-    ...                     tz="UTC")
-    >>> find_utc_offset_changes(utc)
-    []
     """
-    if not isinstance(dates, pd.DatetimeIndex):
-        raise TypeError(f"`dates` must be a pd.DatetimeIndex, got {type(dates).__name__}")
-    if dates.tz is None:
-        raise ValueError("`dates` has no time zone, so it has no UTC offsets to compare")
-
-    changes = []
-    previous_offset = None
-    for ts in dates:
-        offset = ts.utcoffset()
-        if previous_offset is not None and offset != previous_offset:
-            changes.append(ts.dayofyear - 1)
-        previous_offset = offset
-    return changes
-
-def power_heat_map(time, power, title, filepath, correct_time_change = False, show_time_changes = True, cmap_name = 'jet', invert_cmap = False):
-    '''
-    Función para generar un "mapa" de alguna variable (con las horas del día en el eje vertical y los días del año en el eje horizontal)
-
-    Parámetros:
-        - Curve : Lista de datos de la variable a plotear. Debe ser de un largo divisible en 8760 (cantidad de horas en un año).
-        - title : Título de la figura
-        - filename : Nombre del archivo (imagen) con el que se guardará el plot.
-
-    Retorna:
-        - None
-    '''
     
     if not isinstance( time , pd.DatetimeIndex ):
         raise TypeError("heat_map: Argument 'time' must be an instance of pd.DatetimeIndex.")
@@ -98,7 +88,7 @@ def power_heat_map(time, power, title, filepath, correct_time_change = False, sh
     
     # Set matplitlib to its default configuration
     mpl.rcdefaults()
-        
+    
     first_time_stamp = time[0]
     
     if not ( first_time_stamp.month == 1 and first_time_stamp.day == 1 and first_time_stamp.hour == 0 and first_time_stamp.minute == 0 ):
@@ -146,77 +136,87 @@ def power_heat_map(time, power, title, filepath, correct_time_change = False, sh
         units = 'GW'
     power = [ factor*power[i] for i in range( len( power ) ) ]
     
-    plt.ioff()
-    yticks = [ 0, int(time_steps_per_day/6), int(time_steps_per_day/3),
-               int(time_steps_per_day/2), int(time_steps_per_day*2/3),
-               int(time_steps_per_day*5/6), time_steps_per_day ]
-    yticks = [ y - 0.5 for y in yticks ]
-    ylabels = [ '0:00' , '4:00' , '8:00' , '12:00' , '16:00' , '20:00' , '24:00' ]
-    
-    if not correct_time_change:
-        Matrix = [ power[ day_start : day_start + time_steps_per_day ] for day_start in range( 0, len( power ), time_steps_per_day ) ]
-    
-    else:
-        time_steps_shift = int( np.round( time_steps_per_hour * ( utc_offset_seconds[ 0 ] - utc_offset_seconds[ utc_offset_change_indexes[ 0 ] ] ) / 3600 ) )
+    with plt.ioff():
         
-        Matrix = []
-        day_list = []
-        for t, timestamp in enumerate( time ):
+        yticks = [ 0, int(time_steps_per_day/6), int(time_steps_per_day/3),
+                   int(time_steps_per_day/2), int(time_steps_per_day*2/3),
+                   int(time_steps_per_day*5/6), time_steps_per_day ]
+        yticks = [ y - 0.5 for y in yticks ]
+        ylabels = [ '0:00' , '4:00' , '8:00' , '12:00' , '16:00' , '20:00' , '24:00' ]
+        
+        if not correct_time_change:
+            Matrix = [ power[ day_start : day_start + time_steps_per_day ] for day_start in range( 0, len( power ), time_steps_per_day ) ]
+        
+        else:
+            time_steps_shift = int( np.round( time_steps_per_hour * ( utc_offset_seconds[ 0 ] - utc_offset_seconds[ utc_offset_change_indexes[ 0 ] ] ) / 3600 ) )
             
-            if t < utc_offset_change_indexes[0] or t >= utc_offset_change_indexes[1]:
-                day_list.append( power[ t ] )
-            else:
-                day_list.append( power[ t + time_steps_shift ] )
-            
-            if len( day_list ) == time_steps_per_day:
+            Matrix = []
+            day_list = []
+            for t, timestamp in enumerate( time ):
                 
-                Matrix.append( day_list )
-                day_list = []
-    
-    Matrix = np.array( Matrix )
-    Matrix = np.transpose( Matrix )
-    SortedMatrix = sorted( list( Matrix.flatten() ) )
-    vmax = SortedMatrix[ int( len(SortedMatrix)*0.99 ) ]
-    fig = plt.figure(figsize = (8,4.9), dpi = 200)
-    ax = plt.gca()
-    if invert_cmap:
-        cmap_name = cmap_name + '_r'
-    cmap = plt.get_cmap( cmap_name ).copy()
-    cmap.set_bad('white',1.)
-    im = ax.matshow(Matrix, aspect = 'auto', cmap = cmap, vmin = 0, vmax = vmax, origin = 'lower')
-    if show_time_changes and has_time_changes:
-        ax.axvline( utc_offset_change_indexes[0] / time_steps_per_day , color = "magenta", linestyle="--", linewidth = 1.7, label = 'Time changes' )
-        ax.axvline( utc_offset_change_indexes[1] / time_steps_per_day , color = "magenta", linestyle="--", linewidth = 1.7 )
-        ax.legend( bbox_to_anchor = ( 1.05 , 1.103 ) )
-    divider = make_axes_locatable(ax)
-    cax = divider.append_axes("right", size="5%", pad=0.2)
-    plt.colorbar(im, cax=cax).set_label( label = f'Power [{units}]', size = 12 )
-    ax.set_yticks(yticks, ylabels, fontsize = 10)
-    midpoints = [ ( monthly_cummulated_days[month]  + monthly_cummulated_days[ month + 1 ])/2 for month in range(12) ]
-    # Set month names at midpoints
-    month_names = [ 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' ]
-    ax.set_xticks( monthly_cummulated_days[ :-1 ] + [364] )
-    ax.set_xticks(midpoints, minor=True)
-    ax.set_xticklabels(month_names, minor=True, fontsize = 10)
-    ax.set_xticklabels([])
-    ax.tick_params(axis='x', which='major', length=6)
-    ax.tick_params(axis='x', which='minor', length=0)
-    ax.xaxis.set_ticks_position('bottom')
-    ax.xaxis.set_label_position('bottom')
-    ax.set_ylabel(y_axis_name, fontsize = 12)
-    ax.set_title(title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
-    
-    filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
-    
-    plt.savefig(filepath, bbox_inches='tight')
-    
-    plt.close(fig)
+                if t < utc_offset_change_indexes[0] or t >= utc_offset_change_indexes[1]:
+                    day_list.append( power[ t ] )
+                else:
+                    day_list.append( power[ t + time_steps_shift ] )
+                
+                if len( day_list ) == time_steps_per_day:
+                    
+                    Matrix.append( day_list )
+                    day_list = []
+        
+        Matrix = np.array( Matrix )
+        Matrix = np.transpose( Matrix )
+        SortedMatrix = sorted( list( Matrix.flatten() ) )
+        vmax = SortedMatrix[ int( len(SortedMatrix)*0.99 ) ]
+        fig = plt.figure(figsize = (8,4.9), dpi = 200)
+        ax = plt.gca()
+        
+        if not isinstance( cmap , mpl.colors.Colormap ):
+            if type( cmap ) is not str:
+                raise TypeError("power_heat_map: Argument 'cmap' must be either a string (type 'str') or an instance of matplotlib.colors.Colormap.")
+            cmap = plt.get_cmap( cmap ).copy()
+            cmap.set_bad('white',1.)
+        
+        im = ax.matshow(Matrix, aspect = 'auto', cmap = cmap, vmin = 0, vmax = vmax, origin = 'lower')
+        if show_time_changes and has_time_changes:
+            ax.axvline( utc_offset_change_indexes[0] / time_steps_per_day , color = "magenta", linestyle="--", linewidth = 1.7, label = 'Time changes' )
+            ax.axvline( utc_offset_change_indexes[1] / time_steps_per_day , color = "magenta", linestyle="--", linewidth = 1.7 )
+            ax.legend( bbox_to_anchor = ( 1.05 , 1.103 ) )
+        divider = make_axes_locatable(ax)
+        cax = divider.append_axes("right", size="5%", pad=0.2)
+        plt.colorbar(im, cax=cax).set_label( label = f'Power [{units}]', size = 12 )
+        ax.set_yticks(yticks, ylabels, fontsize = 10)
+        midpoints = [ ( monthly_cummulated_days[month]  + monthly_cummulated_days[ month + 1 ])/2 for month in range(12) ]
+        # Set month names at midpoints
+        month_names = [ 'Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec' ]
+        ax.set_xticks( monthly_cummulated_days[ :-1 ] + [364] )
+        ax.set_xticks(midpoints, minor=True)
+        ax.set_xticklabels(month_names, minor=True, fontsize = 10)
+        ax.set_xticklabels([])
+        ax.tick_params(axis='x', which='major', length=6)
+        ax.tick_params(axis='x', which='minor', length=0)
+        ax.xaxis.set_ticks_position('bottom')
+        ax.xaxis.set_label_position('bottom')
+        ax.set_ylabel(y_axis_name, fontsize = 12)
+        ax.set_title(title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
+        
+        filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+        
+        plt.savefig(filepath, bbox_inches='tight')
+        
+        plt.close(fig)
     
     # Restore matplotlib to its previous configuration
     mpl.rcParams.update( current_matplotlib_configuration )
 
 
 def text_size(text, ax, renderer):
+    """
+    Auxiliary function for `instert_bar_label`.
+    
+    It determines the size of a text.
+
+    """
     bbox_display = text.get_window_extent(renderer=renderer)
     bbox_data = bbox_display.transformed(ax.transData.inverted())
     width = bbox_data.width
@@ -224,6 +224,23 @@ def text_size(text, ax, renderer):
     return width, height
 
 def instert_bar_label(ax, bar, renderer, string, fontsize_wanted, min_fontsize, fontsize_step, color):
+    """
+    Auxiliary function for `monthly_energy_share`.
+    
+    It determines whether an individual bar in the bar plot produced by than
+    function is tall enough in order for the percentage label to fit in that bar.
+    
+    In the optimal case (the bar is taller than needed), the label is
+    written vertically.
+    
+    If the bar is not tall enough for this, the label is written horizontally.
+    In that case, the function determines the font size that fits the bar,
+    considering its height.
+    
+    If a minimum fontsize is reached and the label still does not fit the bar,
+    it is not written at all.
+
+    """
     x0, y0 = bar.get_xy()[0], bar.get_xy()[1]
     bar_width = bar.get_width()
     bar_height = bar.get_height()
@@ -250,6 +267,48 @@ def instert_bar_label(ax, bar, renderer, string, fontsize_wanted, min_fontsize, 
         ax.text( x0 + bar_width/2, y0 + bar_height/2, string, fontsize = fontsize, horizontalalignment = 'center', verticalalignment = 'center_baseline' , color = color )
 
 def monthly_energy_share(time, solar_power, conventional_power, filepath):
+    """
+    Function to generate a bar plot showing the monthly energy contributed
+    by the solar energy system and by the conventional heater.
+    
+    The function works under some constraints:
+        
+        - The data provided must encompass an entire year.
+        - The number of data samples must be consistent with an 8760-hr year
+          with an integer number of data samples per hour.
+    
+    The function generates a .png file.
+    
+    Parameters
+    ----------
+    time : `pd.DatetimeIndex https://pandas.pydata.org/docs/reference/api/pandas.DatetimeIndex.html`_
+        Object defining the time to which
+        each data sample corresponds. It is used exclusively to check whether
+        the UTC offset of the local time changes during the year due to
+        daylight saving time.
+    
+    solar_power : `list <https://docs.python.org/3/builtins/stdtypes.html#list>`_ or `np.ndarray <https://numpy.org/devdocs/reference/generated/numpy.ndarray.html>`_
+        1-dimensional yearly array of power (in W)
+        contributed by the solar energy system.
+        Its length must must be consistent with
+        an 8760-hr year with an integer number of
+        time steps per hour.
+    
+    conventional_power : `list <https://docs.python.org/3/builtins/stdtypes.html#list>`_ or `np.ndarray <https://numpy.org/devdocs/reference/generated/numpy.ndarray.html>`_
+        1-dimensional yearly array of power (in W)
+        contributed by the solar energy system.
+        Its length must must be consistent with
+        an 8760-hr year with an integer number of
+        time steps per hour.
+    
+    filepath : str or `pathlib.Path <https://docs.python.org/3/library/pathlib.html#pathlib.Path>`_
+        Name or path of the image that will be generated.
+
+    Returns
+    -------
+    None.
+
+    """
         
     if not isinstance( time , pd.DatetimeIndex ):
         raise TypeError("monthly_energy_share: Argument 'time' must be an instance of pd.DatetimeIndex.")
@@ -305,30 +364,32 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
         units = 'GWh'
     boiler_monthly_energies = [ factor * energy for energy in boiler_monthly_energies_kWh ]
     solar_monthly_energies = [ factor * energy for energy in solar_monthly_energies_kWh ]
-    plt.ioff()
-    fig, ax = plt.subplots(figsize = (13,8), dpi = 300)
-    renderer = fig.canvas.get_renderer()
-    solar_bars = ax.bar(range(1,13), solar_monthly_energies, tick_label = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], color = 'gold', label = 'Solar')
-    boiler_bars = ax.bar(range(1,13), boiler_monthly_energies, bottom = solar_monthly_energies, color = 'dodgerblue', label = 'Conventional' )
-    bar_sums = [ boiler_monthly_energies[i] + solar_monthly_energies[i] for i in range( len( boiler_monthly_energies ) ) ]
-    ax.set_ylim([ 0, max( bar_sums )*1.04 ])
-    solar_bar_labels = [ float( np.round( 100*( solar_monthly_energies[i]/( boiler_monthly_energies[i] + solar_monthly_energies[i] ) ) , 1 ) ) for i in range( len( solar_monthly_energies ) ) ]
-    boiler_bar_labels = [ float( np.round( 100*(1 - solar_bar_labels[i]/100) , 1 ) ) for i in range( len( solar_bar_labels ) ) ]
-    for i, bar in enumerate( boiler_bars ):
-        instert_bar_label( ax, bar, renderer, str(boiler_bar_labels[i]) + '%', fontsize_wanted = 14, min_fontsize = 8, fontsize_step = 0.1, color = 'white' )
-    for i, bar in enumerate( solar_bars ):
-        instert_bar_label( ax, bar, renderer, str(solar_bar_labels[i]) + '%', fontsize_wanted = 14, min_fontsize = 8, fontsize_step = 0.1, color = 'black' )
-    plt.xticks( fontsize = 18 )
-    plt.yticks( fontsize = 14 )
-    plt.title( 'Monthly energy contributions', horizontalalignment = 'left', x = 0, y = 1.01, fontsize = 20 )
-    plt.ylabel( f'Energy [{units}]', fontsize = 18 )
-    plt.legend(framealpha = 1, bbox_to_anchor = (1, 1.08), ncol = 2, fontsize = 14)
     
-    filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
-    
-    plt.savefig(filepath, bbox_inches='tight')
-    
-    plt.close(fig)
+    with plt.ioff():
+        
+        fig, ax = plt.subplots(figsize = (13,8), dpi = 300)
+        renderer = fig.canvas.get_renderer()
+        solar_bars = ax.bar(range(1,13), solar_monthly_energies, tick_label = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'], color = 'gold', label = 'Solar')
+        boiler_bars = ax.bar(range(1,13), boiler_monthly_energies, bottom = solar_monthly_energies, color = 'dodgerblue', label = 'Conventional' )
+        bar_sums = [ boiler_monthly_energies[i] + solar_monthly_energies[i] for i in range( len( boiler_monthly_energies ) ) ]
+        ax.set_ylim([ 0, max( bar_sums )*1.04 ])
+        solar_bar_labels = [ float( np.round( 100*( solar_monthly_energies[i]/( boiler_monthly_energies[i] + solar_monthly_energies[i] ) ) , 1 ) ) for i in range( len( solar_monthly_energies ) ) ]
+        boiler_bar_labels = [ float( np.round( 100*(1 - solar_bar_labels[i]/100) , 1 ) ) for i in range( len( solar_bar_labels ) ) ]
+        for i, bar in enumerate( boiler_bars ):
+            instert_bar_label( ax, bar, renderer, str(boiler_bar_labels[i]) + '%', fontsize_wanted = 14, min_fontsize = 8, fontsize_step = 0.1, color = 'white' )
+        for i, bar in enumerate( solar_bars ):
+            instert_bar_label( ax, bar, renderer, str(solar_bar_labels[i]) + '%', fontsize_wanted = 14, min_fontsize = 8, fontsize_step = 0.1, color = 'black' )
+        plt.xticks( fontsize = 18 )
+        plt.yticks( fontsize = 14 )
+        plt.title( 'Monthly energy contributions', horizontalalignment = 'left', x = 0, y = 1.01, fontsize = 20 )
+        plt.ylabel( f'Energy [{units}]', fontsize = 18 )
+        plt.legend(framealpha = 1, bbox_to_anchor = (1, 1.08), ncol = 2, fontsize = 14)
+        
+        filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+        
+        plt.savefig(filepath, bbox_inches='tight')
+        
+        plt.close(fig)
     
     # Restore matplotlib to its previous configuration
     mpl.rcParams.update( current_matplotlib_configuration )

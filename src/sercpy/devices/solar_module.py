@@ -1068,22 +1068,16 @@ class SolarField( Device ):
             self._colls_in_series = self._validate_argument("colls_in_series", colls_in_series)
         else:
             self._colls_in_series = 1
-            
-        if self._total_colls%self._colls_in_series != 0:
-            raise ValueError("SolarField: Argument 'colls_in_series' must be a divisor of 'total_colls'.")
-            
-        self._coll_rows = self._total_colls // self._colls_in_series
-        self._colls_per_row = self._colls_in_series
         
         if non_shadeable_colls is not None:
-            non_shadeable_colls = self._validate_argument("non_shadeable_colls", non_shadeable_colls)
-            if non_shadeable_colls%self._colls_in_series != 0:
-                raise ValueError("SolarField: Argument 'non_shadeable_colls' must be a multiple of 'colls_in_series'.")
-            self._non_shadeable_rows = non_shadeable_colls // self._colls_in_series
+            self._non_shadeable_colls = self._validate_argument("non_shadeable_colls", non_shadeable_colls)
         else:
-            self._non_shadeable_rows = max( [ int( self._coll_rows/3 ) , 1 ] )
-            
-        self._shadeable_rows = self._coll_rows - self._non_shadeable_rows
+            if self._total_colls <= 3:
+                self._non_shadeable_colls = self._total_colls
+            elif self._total_colls <= 9:
+                self._non_shadeable_colls = 3
+            else:
+                self._non_shadeable_colls = int( self._total_colls/3 )
         
         if tube_direction is not None:
             self._tube_direction = self._validate_argument( "tube_direction", tube_direction )
@@ -1149,6 +1143,13 @@ class SolarField( Device ):
     def total_colls(self):
         "Total number of collectors that make up the solar field."
         return self._total_colls
+    
+    @total_colls.setter
+    def total_colls(self, value):
+        "Total number of collectors that make up the solar field."
+        if value is None:
+            raise TypeError("SolarField: Attribute 'total_colls' cannot be None.")
+        self._total_colls = self._validate_argument("total_colls", value)
     
     @property
     def collection_area(self):
@@ -2217,7 +2218,7 @@ class SolarField( Device ):
             denominator = quad( function_to_integrate, 0, np.pi/2, args = ('denominator',), epsabs = 1e-3, limit = 200, epsrel = 1e-3 )[0]
             self._diffuse_IAM[ 'horizon' ] = numerator/denominator
             
-    def _compute_row( self, flowrate_in, state_in, Tmains, irradiance, IAM_factor, Tamb, flowrate_correction_factor ):
+    def _compute_row( self, colls_in_series, flowrate_in, state_in, Tmains, irradiance, IAM_factor, Tamb ):
         """
         Function that computes the power of a
         collector row and returns the
@@ -2225,6 +2226,12 @@ class SolarField( Device ):
         
         Parameters
         ----------
+        colls_in_series : int
+            Number of collectors arranged in series. When collectors are arranged
+            in series, the heat transfer fluid passes from one collector to 
+            the next one, thus entering a certain collector with the temperature
+            it left the previous one with.
+        
         flowrate_in : float
             Mass flowrate entering the collector row (kg/s).
         
@@ -2247,10 +2254,6 @@ class SolarField( Device ):
             
         Tamb : float
             Ambient temperature (°C).
-            
-        flowrate_correction_factor : float
-            Dimensionless quantity defining the
-            correction factor associated to the flowrate.
         
         Returns
         -------
@@ -2280,6 +2283,8 @@ class SolarField( Device ):
         """
         fluid = state_in.fluid
         
+        flowrate_correction_factor = self._collector.compute_flowrate_correction_factor( fluid, flowrate_in )
+        
         if self._release_vapor and fluid.can_boil:
             
             if Tmains is None:
@@ -2296,7 +2301,7 @@ class SolarField( Device ):
                 
                 mixture_state = fluid.state( h = h_mix_init )
                 
-                for i in range( self._colls_per_row ):
+                for i in range( colls_in_series ):
                     mixture_state = self._collector.compute_outlet_state(flowrate_mix, mixture_state, irradiance, IAM_factor, Tamb, flowrate_correction_factor)
                 
                 vapor_flowrate = mixture_state.Q*flowrate_mix
@@ -2325,7 +2330,7 @@ class SolarField( Device ):
             
             fluid_state = state_in
             
-            for i in range(self._colls_per_row):
+            for i in range( colls_in_series ):
                 fluid_state = self._collector.compute_outlet_state( flowrate_in, fluid_state, irradiance, IAM_factor, Tamb, flowrate_correction_factor )
 
             return fluid_state, 0, 0, 0, True
@@ -2506,59 +2511,114 @@ class SolarField( Device ):
         except:
             raise KeyError("Ambient temperature and mains water temperature could not be extracted from 'operating_conditions'.")
         
-        flowrate_each_row = flowrate / self._coll_rows
-        fluid = state_in.fluid
+        flow_per_coll = flowrate / self._total_colls
+        
+        non_shadeable_colls = min( [ self.total_colls , self._non_shadeable_colls ] )
+        shadeable_colls = self.total_colls - non_shadeable_colls
+        
+        non_shadeable_coll_rows = non_shadeable_colls // self._colls_in_series
+        shadeable_coll_rows = shadeable_colls // self._colls_in_series
+        
+        non_shadeable_colls_rem = non_shadeable_colls % self._colls_in_series
+        shadeable_colls_rem = shadeable_colls % self._colls_in_series
+        
+        assert non_shadeable_coll_rows * self._colls_in_series + shadeable_coll_rows * self._colls_in_series + non_shadeable_colls_rem + shadeable_colls_rem == self._total_colls
+        
+        Q_useful_total = 0
+        Q_waste_total = 0
+        vap_flow_total = 0
+        convergence_final = True
+        iterations_total = 0
+        
+        if non_shadeable_coll_rows > 0:
+            flowrate_in = flow_per_coll * self._colls_in_series
+            state_out, Q_waste, vap_flow, iterations, convergence = self._compute_row( self._colls_in_series, flowrate_in , state_in, Tmains, irradiance_first_row, IAM_first_row, Tamb )
+            Q_useful_total = Q_useful_total + non_shadeable_coll_rows * flowrate_in * ( state_out.h - state_in.h )
+            Q_waste_total = Q_waste_total + non_shadeable_coll_rows * Q_waste
+            vap_flow_total = vap_flow_total + non_shadeable_coll_rows * vap_flow
+            iterations_total = iterations_total + iterations
+            convergence_final = convergence_final and convergence
             
-        flowrate_correction_factor = self._collector.compute_flowrate_correction_factor( fluid, flowrate_each_row )
-        
-        # Suffix "NS" for NON-shadeable rows
-        if irradiance_first_row > 0:
-            state_out_NS, Q_waste_NS, vap_flow_NS, iterations_NS, convergence_NS = self._compute_row( flowrate_each_row, state_in, Tmains, irradiance_first_row, IAM_first_row, Tamb, flowrate_correction_factor )
+            state_out_1 = state_out
+            flowrate_1 = flowrate_in * non_shadeable_coll_rows
         else:
-            state_out_NS = state_in.h
-            Q_waste_NS = 0
-            vap_flow_NS = 0
-            iterations_NS = 1
-            convergence_NS = True
+            state_out_1 = state_in
+            flowrate_1 = 0
         
-        # Suffix "Sh" for shadeable rows
-        if irradiance_shadeable_rows > 0:
-            state_out_Sh, Q_waste_Sh, vap_flow_Sh, iterations_Sh, convergence_Sh = self._compute_row(flowrate_each_row, state_in, Tmains, irradiance_shadeable_rows, IAM_shadeable_rows, Tamb, flowrate_correction_factor)
+        if shadeable_coll_rows > 0:
+            flowrate_in = flow_per_coll * self._colls_in_series
+            state_out, Q_waste, vap_flow, iterations, convergence = self._compute_row( self._colls_in_series, flowrate_in , state_in, Tmains, irradiance_shadeable_rows, IAM_first_row, Tamb )
+            Q_useful_total = Q_useful_total + shadeable_coll_rows * flowrate_in * ( state_out.h - state_in.h )
+            Q_waste_total = Q_waste_total + shadeable_coll_rows * Q_waste
+            vap_flow_total = vap_flow_total + shadeable_coll_rows * vap_flow
+            iterations_total = iterations_total + iterations
+            convergence_final = convergence_final and convergence
+            
+            state_out_2 = state_out
+            flowrate_2 = flowrate_in * shadeable_coll_rows
         else:
-            state_out_Sh = state_in.h
-            Q_waste_Sh = 0
-            vap_flow_Sh = 0
-            iterations_Sh = 1
-            convergence_Sh = True
+            state_out_2 = state_in
+            flowrate_2 = 0
         
-        h_out = ( state_out_NS.h*self._non_shadeable_rows + state_out_Sh.h*self._shadeable_rows ) / self._coll_rows
-        
-        if fluid.can_boil:
-            state_out = fluid.state( h = min ( [ h_out, fluid.h_sat_liq ] ) )
+        if non_shadeable_colls_rem > 0:
+            flowrate_in = flow_per_coll * non_shadeable_colls_rem
+            state_out, Q_waste, vap_flow, iterations, convergence = self._compute_row( non_shadeable_colls_rem, flowrate_in , state_in, Tmains, irradiance_first_row, IAM_first_row, Tamb )
+            Q_useful_total = Q_useful_total + flowrate_in * ( state_out.h - state_in.h )
+            Q_waste_total = Q_waste_total + Q_waste
+            vap_flow_total = vap_flow_total + vap_flow
+            iterations_total = iterations_total + iterations
+            convergence_final = convergence_final and convergence
+            
+            state_out_3 = state_out
+            flowrate_3 = flowrate_in
         else:
-            state_out = fluid.state( h = h_out )
+            state_out_3 = state_in
+            flowrate_3 = 0
+
+        if shadeable_colls_rem > 0:
+            flowrate_in = flow_per_coll * shadeable_colls_rem
+            state_out, Q_waste, vap_flow, iterations, convergence = self._compute_row( shadeable_colls_rem, flowrate_in , state_in, Tmains, irradiance_shadeable_rows, IAM_first_row, Tamb )
+            Q_useful_total = Q_useful_total + flowrate_in * ( state_out.h - state_in.h )
+            Q_waste_total = Q_waste_total + Q_waste
+            vap_flow_total = vap_flow_total + vap_flow
+            iterations_total = iterations_total + iterations
+            convergence_final = convergence_final and convergence
+            
+            state_out_4 = state_out
+            flowrate_4 = flowrate_in
+        else:
+            state_out_4 = state_in
+            flowrate_4 = 0
+            
+        assert abs( flowrate - sum( [ flowrate_1, flowrate_2, flowrate_3, flowrate_4 ] ) ) / flowrate < 1e-5
         
-        Q_useful = max( [ flowrate*( h_out - state_in.h ) , 0 ] )
-        Q_waste  = max( [ Q_waste_NS*self._non_shadeable_rows + Q_waste_Sh*self._shadeable_rows , 0 ] )
-        vapor_flowrate = vap_flow_NS*self._non_shadeable_rows + vap_flow_Sh*self._shadeable_rows
+        h_out = ( state_out_1.h * flowrate_1 + state_out_2.h * flowrate_2 + state_out_3.h * flowrate_3 + state_out_4.h * flowrate_4 ) / flowrate
+        
+        if self._release_vapor and state_in.fluid.can_boil:
+            h_out = min( [ h_out, state_in.fluid.h_sat_liq ] )
+        
+        Q_useful_control = flowrate * ( h_out - state_in.h )
+        try:
+            assert abs( Q_useful_total - Q_useful_control ) / Q_useful_control < 1e-5
+        except:
+            assert abs( Q_useful_total - Q_useful_control ) < 1e-5
+        
+        state_out = state_in.fluid.state( h = h_out )
         
         if irradiance_first_row <= 0:
             efficiency = np.nan
         else:
-            efficiency = Q_useful/( irradiance_first_row*self._collector.area*self._coll_rows*self._colls_per_row )
-        
-        total_iterations = iterations_NS + iterations_Sh
-        vapor_release_convergence = convergence_NS and convergence_Sh
+            efficiency = Q_useful_total/( irradiance_first_row*self._collector.area*self._total_colls )
         
         self.outlet.state = state_out
         self.outlet.flowrate = flowrate
         
-        self._useful_power = Q_useful
-        self._wasted_power = Q_waste
-        self._vapor_flowrate = vapor_flowrate
+        self._useful_power = Q_useful_total
+        self._wasted_power = Q_waste_total
+        self._vapor_flowrate = vap_flow_total
         self._efficiency = efficiency
-        self._iterations = total_iterations
-        self._vapor_release_convergence = vapor_release_convergence
+        self._iterations = iterations_total
+        self._vapor_release_convergence = convergence_final
     
 def example_solar_field( field_gross_area, latitude = None, ):
     """
