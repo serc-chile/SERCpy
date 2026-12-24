@@ -1183,6 +1183,31 @@ def result_data( result_name, ref_amount, consumption_units = None ):
     if result_name == "convergence_rate":
         return 100, "Convergence rate [%]", "Convergence rate"
 
+def _legend_covers_bars( ax, legend ):
+    """
+    Determine whether a legend overlaps any of the bars of a bar plot.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes that contain the bars.
+    
+    legend : matplotlib.legend.Legend
+        Legend to be checked.
+
+    Returns
+    -------
+    bool
+        `True` if the legend overlaps at least one bar.
+    """
+    # The positions are only known after the figure is laid out
+    ax.figure.draw_without_rendering()
+    
+    legend_box = legend.get_window_extent()
+    bar_boxes = [ bar.get_window_extent() for bar in ax.patches ]
+    
+    return legend_box.count_overlaps( bar_boxes ) > 0
+
 class GridResult:
     
     def __init__(self, parameter_names, parameter_values, grid_values ):
@@ -1288,18 +1313,15 @@ class GridResult:
             grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
         except KeyError:
             raise KeyError( f"GridResult.grid_2D_plot: Result name not found: {result_name}." )
+            
+        factor, y_label_name, fig_title = result_data(result_name, 10)
+        
+        grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
         
         if self._parameter_names.index( grouping_parameter ) == 0:
             
             groups = [ f"{parameter_value:.4g}" for parameter_value in self._parameter_values[ 0 ] ]
-            
-            # series = {
-            #     "B = 10": [4.1, 5.3, 6.0, 6.8, 7.2],
-            #     "B = 20": [3.2, 4.8, 7.1, 7.9, 8.4],
-            #     "B = 30": [2.5, 5.9, 6.6, 8.3, 9.1],
-            #     "B = 40": [2.1, 4.2, 6.9, 8.8, 9.7],
-            #     "B = 50": [1.8, 3.7, 5.8, 8.1, 10.2],
-            # }
+
             x_axis_title = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
             legend_title = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
             series = { f"{self._parameter_values[ 1 ][ j ]:.4g}" : [ grid[ i ][ j ] for i in range( len( self._parameter_values[ 0 ] ) ) ] for j in range( len( self._parameter_values[ 1 ] ) ) }
@@ -1307,20 +1329,48 @@ class GridResult:
         else:
             
             groups = [ f"{parameter_value:.4g}" for parameter_value in self._parameter_values[ 1 ] ]
-            
-            # series = {
-            #     "B = 10": [4.1, 5.3, 6.0, 6.8, 7.2],
-            #     "B = 20": [3.2, 4.8, 7.1, 7.9, 8.4],
-            #     "B = 30": [2.5, 5.9, 6.6, 8.3, 9.1],
-            #     "B = 40": [2.1, 4.2, 6.9, 8.8, 9.7],
-            #     "B = 50": [1.8, 3.7, 5.8, 8.1, 10.2],
-            # }
+
             x_axis_title = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
             legend_title = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
             series = { f"{self._parameter_values[ 0 ][ j ]:.4g}" : [ grid[ j ][ i ] for i in range( len( self._parameter_values[ 1 ] ) ) ] for j in range( len( self._parameter_values[ 0 ] ) ) }
         
         if len( series ) > 12:
             raise ValueError("The maximum number of colors available (12) was surpassed. Do not provide the argument 'grouping_parameter'.")
+            
+        def _bar_plot_figsize( n_groups, bars_per_group, group_width = 0.7 ):
+            """
+            Compute the figure size of a grouped bar plot.
+            
+            The width grows with the number of bars, so that the bars keep a readable
+            thickness and the group labels do not overlap. The height is constant.
+        
+            Parameters
+            ----------
+            n_groups : int
+                Number of bar groups.
+            
+            bars_per_group : int
+                Number of bars in each group.
+            
+            group_width : float, optional
+                Share of the space available for each group that is actually occupied
+                by its bars. The default is 0.7.
+        
+            Returns
+            -------
+            tuple of float
+                Width and height of the figure, in inches.
+            """
+            bar_pitch = 0.12                  # distance between bar centres [in]
+            min_group_space = 0.45            # space required by a group label [in]
+            margins = 2.2                     # y-axis labels and legend [in]
+            min_width, max_width = 8, 16      # [in]
+            height = 4.9                      # [in]
+            
+            group_space = max( bars_per_group * bar_pitch / group_width, min_group_space )
+            width = margins + n_groups * group_space
+            
+            return min( max( width, min_width ), max_width ), height
         
         x = np.arange(len(groups))
         group_width = 0.7                         # share of each slot used by a group
@@ -1334,6 +1384,9 @@ class GridResult:
                 current_matplotlib_configuration = mpl.rcParams.copy()
                 # Set matplitlib to its default configuration
                 mpl.rcdefaults()
+                
+                figsize = _bar_plot_figsize( len(groups), len(series), group_width )
+                _, ax = plt.subplots( figsize = figsize, dpi = 200, layout = "constrained" )
             
             if ax is None:
                 _, ax = plt.subplots()
@@ -1348,8 +1401,18 @@ class GridResult:
             
             ax.set_xticks(x, groups)
             ax.set_xlabel(x_axis_title, fontsize = 12)
-            ax.set_ylabel( result_data(result_name, 10)[1] )
-            ax.legend( title = legend_title )
+            ax.set_ylabel( y_label_name )
+            
+            if filepath is not None:
+                
+                plot_legend = ax.legend( title = legend_title, alignment = "left" , loc = "best" )
+                
+                if _legend_covers_bars( ax, plot_legend ):
+                    
+                    ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+                
+            else:
+                ax.legend( title = legend_title )
             
             if filepath is not None:
                 filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
