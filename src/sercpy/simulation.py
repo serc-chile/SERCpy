@@ -1140,6 +1140,7 @@ def result_data( result_name, ref_amount, consumption_units = None ):
         return 100, "Solar fraction [%]", "Solar fraction"
     if result_name == "solar_contribution":
         factor_kWh = 1/3.6e6
+        ref_amount = ref_amount * factor_kWh
         if ref_amount < 5000:
             factor = 1
             units = 'kWh'
@@ -1159,6 +1160,7 @@ def result_data( result_name, ref_amount, consumption_units = None ):
         assert consumption_units in [ "J", "kg" ]
         if consumption_units == "J":
             factor_kWh = 1/3.6e6
+            ref_amount = ref_amount * factor_kWh
             if ref_amount < 5000:
                 factor = 1
                 units = 'kWh'
