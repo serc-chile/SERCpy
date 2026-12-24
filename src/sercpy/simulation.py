@@ -1277,7 +1277,7 @@ class GridResult:
             try:
                 grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
             except KeyError:
-                raise KeyError( f"GridResult.grid_2D_plot: Result name not found: {result_name}." )
+                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
             
             ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
                 
