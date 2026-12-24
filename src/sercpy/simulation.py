@@ -1208,6 +1208,33 @@ def _legend_covers_bars( ax, legend ):
     
     return legend_box.count_overlaps( bar_boxes ) > 0
 
+def _x_labels_overlap( ax, min_gap = 2 ):
+    """
+    Determine whether any of the x-axis tick labels of a plot overlap.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes that contain the labels.
+    
+    min_gap : float, optional
+        Minimum separation required between two consecutive labels, in points
+        (1/72 in). The default is 2.
+
+    Returns
+    -------
+    bool
+        `True` if at least two consecutive labels are closer than `min_gap`.
+    """
+    # The positions are only known after the figure is laid out
+    ax.figure.draw_without_rendering()
+    
+    boxes = [ label.get_window_extent() for label in ax.get_xticklabels() if label.get_text() ]
+    boxes.sort( key = lambda box : box.x0 )
+    min_gap_pixels = min_gap * ax.figure.dpi / 72
+    
+    return any( right.x0 - left.x1 < min_gap_pixels for left, right in zip( boxes, boxes[ 1: ] ) )
+
 class GridResult:
     
     def __init__(self, parameter_names, parameter_values, grid_values ):
@@ -1287,7 +1314,9 @@ class GridResult:
             result_name,
             filepath,
             ax,
-            grouping_parameter ):
+            grouping_parameter,
+            legend_loc,
+            legend_bbox_to_anchor ):
         
         if self._n_dim != 2:
             raise TypeError("GridResult: Method '_bar_plot_2D' is only available for two-dimensional GridResult instances.")
@@ -1300,15 +1329,21 @@ class GridResult:
         
         if grouping_parameter is None:
             
-            if len( self._parameter_values[ 0 ] ) <= len( self._parameter_values[ 1 ] ) and len( self._parameter_values[ 1 ] ) <= 12:
-                grouping_parameter = self._parameter_names[ 0 ]
+            if len( self._parameter_values[ 0 ] ) <= len( self._parameter_values[ 1 ] ):
+                if len( self._parameter_values[ 1 ] ) <= 12:
+                    grouping_parameter = self._parameter_names[ 0 ]
+                else:
+                    grouping_parameter = self._parameter_names[ 1 ]
             else:
-                grouping_parameter = self._parameter_names[ 1 ]
+                if len( self._parameter_values[ 0 ] ) <= 12:
+                    grouping_parameter = self._parameter_names[ 1 ]
+                else:
+                    grouping_parameter = self._parameter_names[ 0 ]
         
         else:
             if not grouping_parameter in self._parameter_names:
-                raise ValueError( "GridResult.bar_plot: Argument 'grouping_parameter' must be the name of one of the parameters varied during the grid computation." )
-            
+                raise ValueError( f"GridResult.bar_plot: Argument 'grouping_parameter' must be the name of one of the parameters varied during the grid computation: '{self._parameter_names[0]}' and '{self._parameter_names[1]}'." )
+        
         try:
             grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
         except KeyError:
@@ -1337,38 +1372,27 @@ class GridResult:
         if len( series ) > 12:
             raise ValueError("The maximum number of colors available (12) was surpassed. Do not provide the argument 'grouping_parameter'.")
             
-        def _bar_plot_figsize( n_groups, bars_per_group, group_width = 0.7 ):
+        def _bar_plot_figsize( groups, bars_per_group, group_width, bar_fill ):
             """
-            Compute the figure size of a grouped bar plot.
             
-            The width grows with the number of bars, so that the bars keep a readable
-            thickness and the group labels do not overlap. The height is constant.
-        
-            Parameters
-            ----------
-            n_groups : int
-                Number of bar groups.
-            
-            bars_per_group : int
-                Number of bars in each group.
-            
-            group_width : float, optional
-                Share of the space available for each group that is actually occupied
-                by its bars. The default is 0.7.
-        
-            Returns
-            -------
-            tuple of float
-                Width and height of the figure, in inches.
+            Function that determines an appropiate size for the figure
+            given the number of bars to be plotted.
+
             """
-            bar_pitch = 0.12                  # distance between bar centres [in]
-            min_group_space = 0.45            # space required by a group label [in]
+            
+            
+            min_bar_width = 0.1               # thickness of the bars [in]
+            char_width = 0.09                 # width of a label character at 10 pt [in]
+            label_gap = 0.1                   # separation between group labels [in]
             margins = 2.2                     # y-axis labels and legend [in]
             min_width, max_width = 8, 16      # [in]
             height = 4.9                      # [in]
             
-            group_space = max( bars_per_group * bar_pitch / group_width, min_group_space )
-            width = margins + n_groups * group_space
+            bar_pitch = min_bar_width / bar_fill
+            label_space = max( len( group ) for group in groups ) * char_width + label_gap
+            
+            group_space = max( bars_per_group * bar_pitch / group_width, label_space )
+            width = margins + len( groups ) * group_space
             
             return min( max( width, min_width ), max_width ), height
         
@@ -1385,7 +1409,7 @@ class GridResult:
                 # Set matplitlib to its default configuration
                 mpl.rcdefaults()
                 
-                figsize = _bar_plot_figsize( len(groups), len(series), group_width )
+                figsize = _bar_plot_figsize( groups, len( series ), group_width, bar_fill )
                 _, ax = plt.subplots( figsize = figsize, dpi = 200, layout = "constrained" )
             
             if ax is None:
@@ -1401,18 +1425,22 @@ class GridResult:
             
             ax.set_xticks(x, groups)
             ax.set_xlabel(x_axis_title, fontsize = 12)
-            ax.set_ylabel( y_label_name )
+            ax.set_ylabel( y_label_name, fontsize = 12 )
+            ax.tick_params( axis = 'both', labelsize = 10 )
+            ax.set_title(fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
             
             if filepath is not None:
                 
                 plot_legend = ax.legend( title = legend_title, alignment = "left" , loc = "best" )
                 
                 if _legend_covers_bars( ax, plot_legend ):
-                    
                     ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
                 
+                if _x_labels_overlap( ax ):
+                    ax.tick_params( axis = "x", labelrotation = 90 )
+                
             else:
-                ax.legend( title = legend_title )
+                ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
             
             if filepath is not None:
                 filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
@@ -1435,7 +1463,9 @@ class GridResult:
             
             filepath = None,
             ax = None,
-            grouping_parameter = None ):
+            grouping_parameter = None,
+            legend_loc = None,
+            legend_bbox_to_anchor = None ):
         
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.bar_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
@@ -1449,7 +1479,7 @@ class GridResult:
                 raise TypeError("GridResult.bar_plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
         
         if self._n_dim == 2:
-            return self._bar_plot_2D( result_name, filepath, ax, grouping_parameter )
+            return self._bar_plot_2D( result_name, filepath, ax, grouping_parameter, legend_loc, legend_bbox_to_anchor )
     
     def grid_2D_plot(
             
