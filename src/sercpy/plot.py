@@ -657,13 +657,27 @@ def _bar_plot_2D(
         
         if filepath is not None:
             
-            plot_legend = ax.legend( title = legend_title, alignment = "left" , loc = "best" )
+            if _x_labels_overlap( ax ):
+                ax.tick_params( axis = "x", labelrotation = 90 )
+            
+            plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
             
             if _legend_covers_bars( ax, plot_legend ):
                 ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+                
+                # The legend makes the axes narrower, so the labels must be checked again
+                if _x_labels_overlap( ax ):
+                    ax.tick_params( axis = "x", labelrotation = 90 )
             
-            if _x_labels_overlap( ax ):
-                ax.tick_params( axis = "x", labelrotation = 90 )
+            # OLD VERSION
+            
+            # plot_legend = ax.legend( title = legend_title, alignment = "left" , loc = "best" )
+            
+            # if _legend_covers_bars( ax, plot_legend ):
+            #     ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+            
+            # if _x_labels_overlap( ax ):
+            #     ax.tick_params( axis = "x", labelrotation = 90 )
             
             filepath = _png_path( filepath )
             
