@@ -197,7 +197,7 @@ class SimulationResult:
         demand that is provided by the solar installation.
         For this attribute to be available, the `SimulationResult`
         instance must have profiles called
-        `solar_power_to_load` and `heater_power_without_solar`,
+        `heater_power_with_solar` and `heater_power_without_solar`,
         which represent the net solar power delivered to the thermal load,
         and the thermal power produced by the conventional heater when no solar
         energy system is used, respectively.
@@ -291,10 +291,12 @@ class SimulationResult:
         """
         if not hasattr( self, "_solar_fraction" ):
             if not ( hasattr( self, "solar_power_to_load" ) ):
-                raise AttributeError("SimulationResult.solar_fraction: A profile called 'solar_power_to_load' must be recorded while simulating the system in order to compute this result.")
+                raise AttributeError("SimulationResult.solar_fraction: A profile called 'heater_power_with_solar' must be recorded while simulating the system in order to compute this result.")
             if not ( hasattr( self, "heater_power_without_solar" ) ):
                 raise AttributeError("SimulationResult.solar_fraction: A profile called 'heater_power_without_solar' must be recorded while simulating the system in order to compute this result.")
-            self._solar_fraction = sum( self.solar_power_to_load ) / sum( self.heater_power_without_solar )
+            conventional_energy_with_solar = sum( self.heater_power_with_solar )
+            conventional_energy_without_solar = sum( self.heater_power_without_solar )
+            self._solar_fraction = ( conventional_energy_without_solar - conventional_energy_with_solar ) / conventional_energy_without_solar
         return self._solar_fraction
     
     @property
@@ -1254,7 +1256,139 @@ class GridResult:
         
         return result
     
-    def plot_grid_2D(
+    def _bar_plot_2D( 
+            
+            self,
+            result_name,
+            filepath,
+            ax,
+            grouping_parameter ):
+        
+        if self._n_dim != 2:
+            raise TypeError("GridResult: Method '_bar_plot_2D' is only available for two-dimensional GridResult instances.")
+        
+        if len( self._parameter_values[ 0 ] ) * len( self._parameter_values[ 1 ] ) > 60:
+            raise ValueError("GridResult.bar_plot: The grid must have at most 60 elements to draw a bar plot. Use the method 'grid_2D_plot'.")
+        
+        if not ( grouping_parameter is None or type( grouping_parameter ) is str ):
+            raise TypeError("GridResult.bar_plot: Argument 'grouping_parameter' must be a string.")
+        
+        if grouping_parameter is None:
+            
+            if len( self._parameter_values[ 0 ] ) <= len( self._parameter_values[ 1 ] ) and len( self._parameter_values[ 1 ] ) <= 12:
+                grouping_parameter = self._parameter_names[ 0 ]
+            else:
+                grouping_parameter = self._parameter_names[ 1 ]
+        
+        else:
+            if not grouping_parameter in self._parameter_names:
+                raise ValueError( "GridResult.bar_plot: Argument 'grouping_parameter' must be the name of one of the parameters varied during the grid computation." )
+            
+        try:
+            grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
+        except KeyError:
+            raise KeyError( f"GridResult.grid_2D_plot: Result name not found: {result_name}." )
+        
+        if self._parameter_names.index( grouping_parameter ) == 0:
+            
+            groups = [ f"{parameter_value:.4g}" for parameter_value in self._parameter_values[ 0 ] ]
+            
+            # series = {
+            #     "B = 10": [4.1, 5.3, 6.0, 6.8, 7.2],
+            #     "B = 20": [3.2, 4.8, 7.1, 7.9, 8.4],
+            #     "B = 30": [2.5, 5.9, 6.6, 8.3, 9.1],
+            #     "B = 40": [2.1, 4.2, 6.9, 8.8, 9.7],
+            #     "B = 50": [1.8, 3.7, 5.8, 8.1, 10.2],
+            # }
+            x_axis_title = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
+            legend_title = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
+            series = { f"{self._parameter_values[ 1 ][ j ]:.4g}" : [ grid[ i ][ j ] for i in range( len( self._parameter_values[ 0 ] ) ) ] for j in range( len( self._parameter_values[ 1 ] ) ) }
+        
+        else:
+            
+            groups = [ f"{parameter_value:.4g}" for parameter_value in self._parameter_values[ 1 ] ]
+            
+            # series = {
+            #     "B = 10": [4.1, 5.3, 6.0, 6.8, 7.2],
+            #     "B = 20": [3.2, 4.8, 7.1, 7.9, 8.4],
+            #     "B = 30": [2.5, 5.9, 6.6, 8.3, 9.1],
+            #     "B = 40": [2.1, 4.2, 6.9, 8.8, 9.7],
+            #     "B = 50": [1.8, 3.7, 5.8, 8.1, 10.2],
+            # }
+            x_axis_title = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
+            legend_title = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
+            series = { f"{self._parameter_values[ 0 ][ j ]:.4g}" : [ grid[ j ][ i ] for i in range( len( self._parameter_values[ 1 ] ) ) ] for j in range( len( self._parameter_values[ 0 ] ) ) }
+        
+        if len( series ) > 12:
+            raise ValueError("The maximum number of colors available (12) was surpassed. Do not provide the argument 'grouping_parameter'.")
+        
+        x = np.arange(len(groups))
+        group_width = 0.7                         # share of each slot used by a group
+        bar_fill = 0.85                           # share of each bar's space that is filled
+        step = group_width / len(series)          # distance between bar centres
+        
+        with plt.ioff():
+            
+            if filepath is not None:
+                # Save current matplotlib configuration
+                current_matplotlib_configuration = mpl.rcParams.copy()
+                # Set matplitlib to its default configuration
+                mpl.rcdefaults()
+            
+            if ax is None:
+                _, ax = plt.subplots()
+            
+            colors = list(plt.cm.tab10.colors) + ["gold", "#1b3a5c"]
+            
+            ax.set_prop_cycle(color=colors)
+            
+            for i, (label, values) in enumerate(series.items()):
+                offset = (i - (len(series) - 1) / 2) * step
+                ax.bar(x + offset, values, step * bar_fill, label=label)
+            
+            ax.set_xticks(x, groups)
+            ax.set_xlabel(x_axis_title, fontsize = 12)
+            ax.set_ylabel( result_data(result_name, 10)[1] )
+            ax.legend( title = legend_title )
+            
+            if filepath is not None:
+                filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+                plt.savefig(filepath, bbox_inches='tight')
+                plt.close( ax.figure )
+                
+                # Restore matplotlib to its previous configuration
+                mpl.rcParams.update( current_matplotlib_configuration )
+            
+            else:
+                return ax
+            
+        
+    def bar_plot( 
+            
+            self,
+            result_name,
+            
+            *,
+            
+            filepath = None,
+            ax = None,
+            grouping_parameter = None ):
+        
+        if ax is not None and filepath is not None:
+            raise TypeError("GridResult.bar_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
+        
+        if ax is not None:
+            if not isinstance( ax, mpl.axes.Axes ):
+                raise TypeError("GridResult.bar_plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+        
+        if filepath is not None:
+            if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+                raise TypeError("GridResult.bar_plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+        
+        if self._n_dim == 2:
+            return self._bar_plot_2D( result_name, filepath, ax, grouping_parameter )
+    
+    def grid_2D_plot(
             
             self,
             result_name,
@@ -1268,27 +1402,23 @@ class GridResult:
             ):
         
         if self._n_dim != 2:
-            raise TypeError("GridResult: Method 'plot_grid_2D' is only available for two-dimensional GridResult instances.")
+            raise TypeError("GridResult: Method 'grid_2D_plot' is only available for two-dimensional GridResult instances.")
         
         if ax is not None and filepath is not None:
-            raise TypeError("GridResult.plot_grid_2D: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
+            raise TypeError("GridResult.grid_2D_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
         
         if ax is not None:
             if not isinstance( ax, mpl.axes.Axes ):
-                raise TypeError("GridResult.plot_grid_2D: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+                raise TypeError("GridResult.grid_2D_plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
         
         if filepath is not None:
             if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
-                raise TypeError("GridResult.plot_grid_2D: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+                raise TypeError("GridResult.grid_2D_plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
         
         try:
             grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
         except KeyError:
-            raise KeyError( f"GridResult.plot_grid_2D: Result name not found: {result_name}." )
-            
-        def _format_value(value):
-            """Format a tick label, shortening floats such as 0.30000000000000004."""
-            return f"{value:.4g}" if isinstance( value, ( float, np.floating ) ) else str( value )
+            raise KeyError( f"GridResult.grid_2D_plot: Result name not found: {result_name}." )
         
         ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
         
@@ -1300,7 +1430,7 @@ class GridResult:
             cmap = plt.get_cmap( "viridis" ).copy()
         else:
             if not ( type(cmap) is str or isinstance( cmap, mpl.colors.Colormap ) ):
-                raise TypeError("GridResult.plot_grid_2D: Argument 'cmap' must be a string or an instance of matplotlib.colors.Colormap.")
+                raise TypeError("GridResult.grid_2D_plot: Argument 'cmap' must be a string or an instance of matplotlib.colors.Colormap.")
             if type( cmap ) is str:
                 cmap = plt.get_cmap( cmap ).copy()
         label_1 = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
@@ -1315,26 +1445,25 @@ class GridResult:
                 # Set matplitlib to its default configuration
                 mpl.rcdefaults()
             
-                _, ax = plt.subplots(figsize = (13,8), dpi = 300)
+                _, ax = plt.subplots(figsize = (8,4.9), dpi = 200)
             
             elif ax is None:
                 _, ax = plt.subplots()
-                
             
             image = ax.matshow( grid, cmap = cmap, aspect = "auto" )
             
             cbar = ax.figure.colorbar( image, ax = ax )
-            cbar.set_label( result_label , size = 16 )
-            cbar.ax.tick_params( labelsize = 12 )
+            cbar.set_label( result_label , size = 12 )
+            cbar.ax.tick_params( labelsize = 10 )
             
             # matshow labels the axes with indices; show the parameter values instead
             rows = range(0, len( self._parameter_values[ 0 ] ), int( np.ceil( len( self._parameter_values[ 0 ] ) / max_ticks) ) )
             cols = range(0, len( self._parameter_values[ 1 ] ), int( np.ceil( len( self._parameter_values[ 1 ] ) / max_ticks ) ) )
-            ax.set_yticks(rows, [ _format_value( self._parameter_values[ 0 ][ i ] ) for i in rows ], fontsize = 11 )
-            ax.set_xticks(cols, [ _format_value( self._parameter_values[ 1 ][ j ] ) for j in cols ], fontsize = 11, rotation = 90 )
+            ax.set_yticks(rows, [ f"{self._parameter_values[ 0 ][ i ]:.4g}" for i in rows ], fontsize = 10 )
+            ax.set_xticks(cols, [ f"{self._parameter_values[ 1 ][ j ]:.4g}" for j in cols ], fontsize = 10, rotation = 90 )
             ax.xaxis.set_ticks_position( "bottom" )
-            ax.set_ylabel( label_1 , fontsize = 16 )
-            ax.set_xlabel( label_2,  fontsize = 16 )
+            ax.set_ylabel( label_1 , fontsize = 12 )
+            ax.set_xlabel( label_2,  fontsize = 12 )
             ax.set_title( title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
             
             if filepath is not None:
