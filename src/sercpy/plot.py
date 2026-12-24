@@ -90,6 +90,7 @@ def _x_labels_overlap( ax, min_gap = 2 ):
     
     return any( right.x0 - left.x1 < min_gap_pixels for left, right in zip( boxes, boxes[ 1: ] ) )
 
+@mpl.rc_context()
 def power_heat_map(time, power, title, filepath, correct_time_change = False, show_time_changes = True, cmap = 'jet'):
     """
     Function to generate a yearly heat
@@ -159,9 +160,6 @@ def power_heat_map(time, power, title, filepath, correct_time_change = False, sh
     
     if not len( time )%8760 == 0:
         raise ValueError("heat_map: Dataset provided must encompass an entire year, and its length must be a multiple of 8760.")
-    
-    # Save current matplotlib configuration
-    current_matplotlib_configuration = mpl.rcParams.copy()
     
     # Set matplitlib to its default configuration
     mpl.rcdefaults()
@@ -279,13 +277,10 @@ def power_heat_map(time, power, title, filepath, correct_time_change = False, sh
         
         filepath = _png_path( filepath )
         
-        plt.savefig(filepath, bbox_inches='tight')
-        
-        plt.close(fig)
-    
-    # Restore matplotlib to its previous configuration
-    mpl.rcParams.update( current_matplotlib_configuration )
-
+        try:
+            plt.savefig(filepath, bbox_inches='tight')
+        finally:
+            plt.close(fig)
 
 def text_size(text, ax, renderer):
     """
@@ -343,6 +338,7 @@ def instert_bar_label(ax, bar, renderer, string, fontsize_wanted, min_fontsize, 
     if add_text:
         ax.text( x0 + bar_width/2, y0 + bar_height/2, string, fontsize = fontsize, horizontalalignment = 'center', verticalalignment = 'center_baseline' , color = color )
 
+@mpl.rc_context()
 def monthly_energy_share(time, solar_power, conventional_power, filepath):
     """
     Function to generate a bar plot showing the monthly energy contributed
@@ -405,9 +401,6 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
     if not len( time )%8760 == 0:
         raise ValueError("monthly_energy_share: Dataset provided must encompass an entire year, and its length must be a multiple of 8760.")
     
-    # Save current matplotlib configuration
-    current_matplotlib_configuration = mpl.rcParams.copy()
-    
     # Set matplitlib to its default configuration
     mpl.rcdefaults()
     
@@ -464,16 +457,14 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
         
         filepath = _png_path( filepath )
         
-        plt.savefig(filepath, bbox_inches='tight')
-        
-        plt.close(fig)
-    
-    # Restore matplotlib to its previous configuration
-    mpl.rcParams.update( current_matplotlib_configuration )
-    
+        try:
+            plt.savefig(filepath, bbox_inches='tight')
+        finally:
+            plt.close(fig)
+
+@mpl.rc_context()
 def _grid_2D_plot(
         
-        parameter_names,
         parameter_values,
         grid,
         result_label,
@@ -507,8 +498,7 @@ def _grid_2D_plot(
     with plt.ioff():
         
         if filepath is not None:
-            # Save current matplotlib configuration
-            current_matplotlib_configuration = mpl.rcParams.copy()
+            
             # Set matplitlib to its default configuration
             mpl.rcdefaults()
         
@@ -536,21 +526,20 @@ def _grid_2D_plot(
         if filepath is not None:
             filepath = _png_path( filepath )
             
-            plt.savefig(filepath, bbox_inches='tight')
-            plt.close( ax.figure )
-            
-            # Restore matplotlib to its previous configuration
-            mpl.rcParams.update( current_matplotlib_configuration )
+            try:
+                plt.savefig(filepath, bbox_inches='tight')
+            finally:
+                plt.close( ax.figure )
         
         else:
             return ax
-        
+
+@mpl.rc_context()
 def _bar_plot_2D(
         
         parameter_names,
         parameter_values,
         grid,
-        factor,
         y_label_name,
         official_param_names,
         fig_title,
@@ -642,8 +631,7 @@ def _bar_plot_2D(
     with plt.ioff():
         
         if filepath is not None:
-            # Save current matplotlib configuration
-            current_matplotlib_configuration = mpl.rcParams.copy()
+            
             # Set matplitlib to its default configuration
             mpl.rcdefaults()
             
@@ -677,16 +665,14 @@ def _bar_plot_2D(
             if _x_labels_overlap( ax ):
                 ax.tick_params( axis = "x", labelrotation = 90 )
             
-        else:
-            ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
-        
-        if filepath is not None:
-            filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
-            plt.savefig(filepath, bbox_inches='tight')
-            plt.close( ax.figure )
+            filepath = _png_path( filepath )
             
-            # Restore matplotlib to its previous configuration
-            mpl.rcParams.update( current_matplotlib_configuration )
-        
+            try:
+                plt.savefig(filepath, bbox_inches='tight')
+            finally:
+                plt.close( ax.figure )
+            
         else:
+            
+            ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
             return ax

@@ -1276,8 +1276,10 @@ class GridResult:
                 grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
             except KeyError:
                 raise KeyError( f"GridResult.grid_2D_plot: Result name not found: {result_name}." )
+            
+            ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
                 
-            factor, y_label_name, fig_title = result_data(result_name, 10)
+            factor, y_label_name, fig_title = result_data(result_name, ref_amount)
             
             grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
             
@@ -1289,19 +1291,18 @@ class GridResult:
                 ]
             
             return _bar_plot_2D(
-                    
-                    self._parameter_names,
-                    self._parameter_values,
-                    grid,
-                    factor,
-                    y_label_name,
-                    official_param_names,
-                    fig_title,
-                    filepath,
-                    ax,
-                    grouping_parameter,
-                    legend_loc,
-                    legend_bbox_to_anchor )
+                
+                self._parameter_names,
+                self._parameter_values,
+                grid,
+                y_label_name,
+                official_param_names,
+                fig_title,
+                filepath,
+                ax,
+                grouping_parameter,
+                legend_loc,
+                legend_bbox_to_anchor )
     
     def grid_2D_plot(
             
@@ -1339,19 +1340,18 @@ class GridResult:
         label_2 = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
         
         return _grid_2D_plot(
-                
-                self._parameter_names,
-                self._parameter_values,
-                grid,
-                result_label,
-                title,
-                label_1,
-                label_2,
-                ax,
-                filepath,
-                cmap,
-                
-                )
+            
+            self._parameter_values,
+            grid,
+            result_label,
+            title,
+            label_1,
+            label_2,
+            ax,
+            filepath,
+            cmap,
+            
+            )
 
 class HeatingSystem1( Simulation ):
     """
