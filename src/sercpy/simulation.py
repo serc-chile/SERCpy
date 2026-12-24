@@ -1179,7 +1179,7 @@ def result_data( result_name, ref_amount, consumption_units = None ):
             else:
                 return 1/1000, "Consumption reduction [tonne]", "Consumption reduction"
     if result_name == "safety_shutdown_time":
-        return 1/3600, "Safety shutdown time [s]", "Safety shutdown time"
+        return 1/3600, "Safety shutdown time [h]", "Safety shutdown time"
     if result_name == "convergence_rate":
         return 100, "Convergence rate [%]", "Convergence rate"
 
@@ -1359,7 +1359,7 @@ class GridResult:
 
             x_axis_title = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
             legend_title = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
-            series = { f"{self._parameter_values[ 1 ][ j ]:.4g}" : [ grid[ i ][ j ] for i in range( len( self._parameter_values[ 0 ] ) ) ] for j in range( len( self._parameter_values[ 1 ] ) ) }
+            series = [ ( f"{self._parameter_values[ 1 ][ j ]:.4g}", [ grid[ i ][ j ] for i in range( len( self._parameter_values[ 0 ] ) ) ] ) for j in range( len( self._parameter_values[ 1 ] ) ) ]
         
         else:
             
@@ -1367,7 +1367,7 @@ class GridResult:
 
             x_axis_title = accepted_grid_parameters[ self._parameter_names[ 1 ] ]
             legend_title = accepted_grid_parameters[ self._parameter_names[ 0 ] ]
-            series = { f"{self._parameter_values[ 0 ][ j ]:.4g}" : [ grid[ j ][ i ] for i in range( len( self._parameter_values[ 1 ] ) ) ] for j in range( len( self._parameter_values[ 0 ] ) ) }
+            series = [ ( f"{self._parameter_values[ 0 ][ j ]:.4g}", [ grid[ j ][ i ] for i in range( len( self._parameter_values[ 1 ] ) ) ] ) for j in range( len( self._parameter_values[ 0 ] ) ) ]
         
         if len( series ) > 12:
             raise ValueError("The maximum number of colors available (12) was surpassed. Do not provide the argument 'grouping_parameter'.")
@@ -1419,7 +1419,7 @@ class GridResult:
             
             ax.set_prop_cycle(color=colors)
             
-            for i, (label, values) in enumerate(series.items()):
+            for i, (label, values) in enumerate(series):
                 offset = (i - (len(series) - 1) / 2) * step
                 ax.bar(x + offset, values, step * bar_fill, label=label)
             
@@ -2347,6 +2347,9 @@ class HeatingSystem1( Simulation ):
             
             else:
                 parameter_values.append( param_values[ parameter_name ] )
+        
+        for i in range( len( parameter_values ) ):
+            parameter_values[ i ] = sorted( parameter_values[ i ] )
         
         # Test parameter values provided
         for i in range( len( parameter_names ) ):
