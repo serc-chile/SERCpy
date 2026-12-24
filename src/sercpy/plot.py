@@ -13,6 +13,83 @@ import numpy as np
 import pandas as pd
 from pathlib import Path
 
+image_extensions = [ '.png', '.jpg', '.jpeg', '.pdf', '.svg', '.eps', '.ps', '.tif', '.tiff', '.webp', '.gif', '.bmp' ]
+
+def _png_path( filepath ):
+    """
+    Build the path of a .png file from the path provided by the user.
+
+    Parameters
+    ----------
+    filepath : str or pathlib.Path
+        Path provided by the user. If it ends with the extension of an image
+        format, the extension is replaced.
+
+    Returns
+    -------
+    pathlib.Path
+        Path ending with '.png'.
+    """
+    filepath = Path( filepath )
+    name = filepath.name
+    
+    if filepath.suffix.lower() in image_extensions:
+        name = filepath.stem
+    
+    return filepath.parent / ( name + '.png' )
+
+def _legend_covers_bars( ax, legend ):
+    """
+    Determine whether a legend overlaps any of the bars of a bar plot.
+    
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes that contain the bars.
+    
+    legend : matplotlib.legend.Legend
+        Legend to be checked.
+    
+    Returns
+    -------
+    bool
+        `True` if the legend overlaps at least one bar.
+    """
+    # The positions are only known after the figure is laid out
+    ax.figure.draw_without_rendering()
+    
+    legend_box = legend.get_window_extent()
+    bar_boxes = [ bar.get_window_extent() for bar in ax.patches ]
+    
+    return legend_box.count_overlaps( bar_boxes ) > 0
+
+def _x_labels_overlap( ax, min_gap = 2 ):
+    """
+    Determine whether any of the x-axis tick labels of a plot overlap.
+    
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes that contain the labels.
+    
+    min_gap : float, optional
+        Minimum separation required between two consecutive labels, in points
+        (1/72 in). The default is 2.
+    
+    Returns
+    -------
+    bool
+        `True` if at least two consecutive labels are closer than `min_gap`.
+    """
+    # The positions are only known after the figure is laid out
+    ax.figure.draw_without_rendering()
+    
+    boxes = [ label.get_window_extent() for label in ax.get_xticklabels() if label.get_text() ]
+    boxes.sort( key = lambda box : box.x0 )
+    min_gap_pixels = min_gap * ax.figure.dpi / 72
+    
+    return any( right.x0 - left.x1 < min_gap_pixels for left, right in zip( boxes, boxes[ 1: ] ) )
+
 def power_heat_map(time, power, title, filepath, correct_time_change = False, show_time_changes = True, cmap = 'jet'):
     """
     Function to generate a yearly heat
@@ -200,7 +277,7 @@ def power_heat_map(time, power, title, filepath, correct_time_change = False, sh
         ax.set_ylabel(y_axis_name, fontsize = 12)
         ax.set_title(title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
         
-        filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+        filepath = _png_path( filepath )
         
         plt.savefig(filepath, bbox_inches='tight')
         
@@ -385,7 +462,7 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
         plt.ylabel( f'Energy [{units}]', fontsize = 18 )
         plt.legend(framealpha = 1, bbox_to_anchor = (1, 1.08), ncol = 2, fontsize = 14)
         
-        filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+        filepath = _png_path( filepath )
         
         plt.savefig(filepath, bbox_inches='tight')
         
@@ -393,3 +470,223 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
     
     # Restore matplotlib to its previous configuration
     mpl.rcParams.update( current_matplotlib_configuration )
+    
+def _grid_2D_plot(
+        
+        parameter_names,
+        parameter_values,
+        grid,
+        result_label,
+        title,
+        label_1,
+        label_2,
+        ax,
+        filepath,
+        cmap,
+        
+        ):
+    
+    if ax is not None:
+        if not isinstance( ax, mpl.axes.Axes ):
+            raise TypeError("GridResult.grid_2D_plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+    
+    if filepath is not None:
+        if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+            raise TypeError("GridResult.grid_2D_plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+    
+    if cmap is None:
+        cmap = plt.get_cmap( "viridis" ).copy()
+    else:
+        if not ( type(cmap) is str or isinstance( cmap, mpl.colors.Colormap ) ):
+            raise TypeError("GridResult.grid_2D_plot: Argument 'cmap' must be a string or an instance of matplotlib.colors.Colormap.")
+        if type( cmap ) is str:
+            cmap = plt.get_cmap( cmap ).copy()
+    
+    max_ticks = 12
+    
+    with plt.ioff():
+        
+        if filepath is not None:
+            # Save current matplotlib configuration
+            current_matplotlib_configuration = mpl.rcParams.copy()
+            # Set matplitlib to its default configuration
+            mpl.rcdefaults()
+        
+            _, ax = plt.subplots(figsize = (8,4.9), dpi = 200)
+        
+        elif ax is None:
+            _, ax = plt.subplots()
+        
+        image = ax.matshow( grid, cmap = cmap, aspect = "auto" )
+        
+        cbar = ax.figure.colorbar( image, ax = ax )
+        cbar.set_label( result_label , size = 12 )
+        cbar.ax.tick_params( labelsize = 10 )
+        
+        # matshow labels the axes with indices; show the parameter values instead
+        rows = range(0, len( parameter_values[ 0 ] ), int( np.ceil( len( parameter_values[ 0 ] ) / max_ticks) ) )
+        cols = range(0, len( parameter_values[ 1 ] ), int( np.ceil( len( parameter_values[ 1 ] ) / max_ticks ) ) )
+        ax.set_yticks(rows, [ f"{parameter_values[ 0 ][ i ]:.4g}" for i in rows ], fontsize = 10 )
+        ax.set_xticks(cols, [ f"{parameter_values[ 1 ][ j ]:.4g}" for j in cols ], fontsize = 10, rotation = 90 )
+        ax.xaxis.set_ticks_position( "bottom" )
+        ax.set_ylabel( label_1 , fontsize = 12 )
+        ax.set_xlabel( label_2,  fontsize = 12 )
+        ax.set_title( title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if filepath is not None:
+            filepath = _png_path( filepath )
+            
+            plt.savefig(filepath, bbox_inches='tight')
+            plt.close( ax.figure )
+            
+            # Restore matplotlib to its previous configuration
+            mpl.rcParams.update( current_matplotlib_configuration )
+        
+        else:
+            return ax
+        
+def _bar_plot_2D(
+        
+        parameter_names,
+        parameter_values,
+        grid,
+        factor,
+        y_label_name,
+        official_param_names,
+        fig_title,
+        filepath,
+        ax,
+        grouping_parameter,
+        legend_loc,
+        legend_bbox_to_anchor ):
+    
+    if ax is not None:
+        if not isinstance( ax, mpl.axes.Axes ):
+            raise TypeError("GridResult.bar_plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+    
+    if filepath is not None:
+        if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+            raise TypeError("GridResult.bar_plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+    
+    if len( parameter_values[ 0 ] ) * len( parameter_values[ 1 ] ) > 60:
+        raise ValueError("GridResult.bar_plot: The grid must have at most 60 elements to draw a bar plot. Use the method 'grid_2D_plot'.")
+    
+    if not ( grouping_parameter is None or type( grouping_parameter ) is str ):
+        raise TypeError("GridResult.bar_plot: Argument 'grouping_parameter' must be a string.")
+    
+    if grouping_parameter is None:
+        
+        if len( parameter_values[ 0 ] ) <= len( parameter_values[ 1 ] ):
+            if len( parameter_values[ 1 ] ) <= 12:
+                grouping_parameter = parameter_names[ 0 ]
+            else:
+                grouping_parameter = parameter_names[ 1 ]
+        else:
+            if len( parameter_values[ 0 ] ) <= 12:
+                grouping_parameter = parameter_names[ 1 ]
+            else:
+                grouping_parameter = parameter_names[ 0 ]
+    
+    else:
+        if not grouping_parameter in parameter_names:
+            raise ValueError( f"GridResult.bar_plot: Argument 'grouping_parameter' must be the name of one of the parameters varied during the grid computation: '{parameter_names[0]}' and '{parameter_names[1]}'." )
+    
+    if parameter_names.index( grouping_parameter ) == 0:
+        
+        groups = [ f"{parameter_value:.4g}" for parameter_value in parameter_values[ 0 ] ]
+
+        x_axis_title = official_param_names[0]
+        legend_title = official_param_names[1]
+        series = [ ( f"{parameter_values[ 1 ][ j ]:.4g}", [ grid[ i ][ j ] for i in range( len( parameter_values[ 0 ] ) ) ] ) for j in range( len( parameter_values[ 1 ] ) ) ]
+    
+    else:
+        
+        groups = [ f"{parameter_value:.4g}" for parameter_value in parameter_values[ 1 ] ]
+
+        x_axis_title = official_param_names[1]
+        legend_title = official_param_names[0]
+        series = [ ( f"{parameter_values[ 0 ][ j ]:.4g}", [ grid[ j ][ i ] for i in range( len( parameter_values[ 1 ] ) ) ] ) for j in range( len( parameter_values[ 0 ] ) ) ]
+    
+    if len( series ) > 12:
+        raise ValueError("The maximum number of colors available (12) was surpassed. Do not provide the argument 'grouping_parameter'.")
+        
+    def _bar_plot_figsize( groups, bars_per_group, group_width, bar_fill ):
+        """
+        
+        Function that determines an appropiate size for the figure
+        given the number of bars to be plotted.
+        
+        """
+        
+        
+        min_bar_width = 0.1               # thickness of the bars [in]
+        char_width = 0.09                 # width of a label character at 10 pt [in]
+        label_gap = 0.1                   # separation between group labels [in]
+        margins = 2.2                     # y-axis labels and legend [in]
+        min_width, max_width = 8, 16      # [in]
+        height = 4.9                      # [in]
+        
+        bar_pitch = min_bar_width / bar_fill
+        label_space = max( len( group ) for group in groups ) * char_width + label_gap
+        
+        group_space = max( bars_per_group * bar_pitch / group_width, label_space )
+        width = margins + len( groups ) * group_space
+        
+        return min( max( width, min_width ), max_width ), height
+    
+    x = np.arange(len(groups))
+    group_width = 0.7                         # share of each slot used by a group
+    bar_fill = 0.85                           # share of each bar's space that is filled
+    step = group_width / len(series)          # distance between bar centres
+    
+    with plt.ioff():
+        
+        if filepath is not None:
+            # Save current matplotlib configuration
+            current_matplotlib_configuration = mpl.rcParams.copy()
+            # Set matplitlib to its default configuration
+            mpl.rcdefaults()
+            
+            figsize = _bar_plot_figsize( groups, len( series ), group_width, bar_fill )
+            _, ax = plt.subplots( figsize = figsize, dpi = 200, layout = "constrained" )
+        
+        if ax is None:
+            _, ax = plt.subplots()
+        
+        colors = list(plt.cm.tab10.colors) + ["gold", "#1b3a5c"]
+        
+        ax.set_prop_cycle(color=colors)
+        
+        for i, (label, values) in enumerate(series):
+            offset = (i - (len(series) - 1) / 2) * step
+            ax.bar(x + offset, values, step * bar_fill, label=label)
+        
+        ax.set_xticks(x, groups)
+        ax.set_xlabel(x_axis_title, fontsize = 12)
+        ax.set_ylabel( y_label_name, fontsize = 12 )
+        ax.tick_params( axis = 'both', labelsize = 10 )
+        ax.set_title(fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
+        
+        if filepath is not None:
+            
+            plot_legend = ax.legend( title = legend_title, alignment = "left" , loc = "best" )
+            
+            if _legend_covers_bars( ax, plot_legend ):
+                ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+            
+            if _x_labels_overlap( ax ):
+                ax.tick_params( axis = "x", labelrotation = 90 )
+            
+        else:
+            ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
+        
+        if filepath is not None:
+            filepath = Path( Path( filepath ).parent / ( Path( filepath ).stem + '.png' ) )
+            plt.savefig(filepath, bbox_inches='tight')
+            plt.close( ax.figure )
+            
+            # Restore matplotlib to its previous configuration
+            mpl.rcParams.update( current_matplotlib_configuration )
+        
+        else:
+            return ax
