@@ -669,16 +669,6 @@ def _bar_plot_2D(
                 if _x_labels_overlap( ax ):
                     ax.tick_params( axis = "x", labelrotation = 90 )
             
-            # OLD VERSION
-            
-            # plot_legend = ax.legend( title = legend_title, alignment = "left" , loc = "best" )
-            
-            # if _legend_covers_bars( ax, plot_legend ):
-            #     ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
-            
-            # if _x_labels_overlap( ax ):
-            #     ax.tick_params( axis = "x", labelrotation = 90 )
-            
             filepath = _png_path( filepath )
             
             try:
