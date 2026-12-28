@@ -1264,8 +1264,20 @@ class GridResult:
             filepath = None,
             ax = None,
             grouping_parameter = None,
-            legend_loc = None,
-            legend_bbox_to_anchor = None ):
+            rotate_xticks = None,
+            legend_outside = None,
+            
+            ):
+        
+        if rotate_xticks is not None:
+            if not ( type( rotate_xticks ) is bool or rotate_xticks in [ 0, 1 ] ):
+                raise TypeError("GridResult.bar_plot: Argument 'rotate_xticks' must be a boolean value.")
+            rotate_xticks = bool( rotate_xticks )
+        
+        if legend_outside is not None:
+            if not ( type( legend_outside ) is bool or legend_outside in [ 0, 1 ] ):
+                raise TypeError("GridResult.bar_plot: Argument 'legend_outside' must be a boolean value.")
+            legend_outside = bool( legend_outside )
         
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.bar_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
@@ -1280,7 +1292,7 @@ class GridResult:
                 raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
             
             ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
-                
+            
             factor, y_label_name, fig_title = result_data(result_name, ref_amount)
             
             grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
@@ -1303,8 +1315,36 @@ class GridResult:
                 filepath,
                 ax,
                 grouping_parameter,
-                legend_loc,
-                legend_bbox_to_anchor )
+                rotate_xticks,
+                legend_outside, )
+        
+        else:
+            
+            assert self._n_dim == 1
+            
+            from .plot import _bar_plot_1D
+            
+            try:
+                grid = [ dictionary[ result_name ] for dictionary in self._grid_values ]
+            except KeyError:
+                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
+            
+            ref_amount = max( grid )
+            
+            factor, y_label_name, fig_title = result_data(result_name, ref_amount)
+            
+            return _bar_plot_1D(
+                
+                self._parameter_values,
+                grid,
+                y_label_name,
+                accepted_grid_parameters[ self._parameter_names[ 0 ] ],
+                fig_title,
+                filepath,
+                ax,
+                rotate_xticks,
+                
+                )
     
     def grid_2D_plot(
             
@@ -1316,6 +1356,7 @@ class GridResult:
             ax = None,
             filepath = None,
             cmap = None,
+            rotate_xticks = None,
             
             ):
         
@@ -1323,6 +1364,11 @@ class GridResult:
         
         if self._n_dim != 2:
             raise TypeError("GridResult: Method 'grid_2D_plot' is only available for two-dimensional GridResult instances.")
+        
+        if rotate_xticks is not None:
+            if not ( type( rotate_xticks ) is bool or rotate_xticks in [ 0, 1 ] ):
+                raise TypeError("GridResult.bar_plot: Argument 'rotate_xticks' must be a boolean value.")
+            rotate_xticks = bool( rotate_xticks )
         
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.grid_2D_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
@@ -1352,6 +1398,7 @@ class GridResult:
             ax,
             filepath,
             cmap,
+            rotate_xticks,
             
             )
 

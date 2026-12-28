@@ -474,9 +474,7 @@ def _grid_2D_plot(
         ax,
         filepath,
         cmap,
-        rotate_xticks,
-        
-        ):
+        rotate_xticks, ):
     
     if ax is not None:
         if not isinstance( ax, mpl.axes.Axes ):
@@ -514,18 +512,26 @@ def _grid_2D_plot(
         image = ax.matshow( grid, cmap = cmap, aspect = "auto" )
         
         cbar = ax.figure.colorbar( image, ax = ax )
-        cbar.set_label( result_label , size = 12 )
-        cbar.ax.tick_params( labelsize = 10 )
+        cbar.set_label( result_label )
         
         # matshow labels the axes with indices; show the parameter values instead
         rows = range(0, len( parameter_values[ 0 ] ), int( np.ceil( len( parameter_values[ 0 ] ) / max_ticks) ) )
         cols = range(0, len( parameter_values[ 1 ] ), int( np.ceil( len( parameter_values[ 1 ] ) / max_ticks ) ) )
-        ax.set_yticks(rows, [ f"{parameter_values[ 0 ][ i ]:.4g}" for i in rows ], fontsize = 10 )
-        ax.set_xticks(cols, [ f"{parameter_values[ 1 ][ j ]:.4g}" for j in cols ], fontsize = 10 )
+        ax.set_yticks(rows, [ f"{parameter_values[ 0 ][ i ]:.4g}" for i in rows ] )
+        ax.set_xticks(cols, [ f"{parameter_values[ 1 ][ j ]:.4g}" for j in cols ] )
         ax.xaxis.set_ticks_position( "bottom" )
-        ax.set_ylabel( label_1 , fontsize = 12 )
-        ax.set_xlabel( label_2,  fontsize = 12 )
-        ax.set_title( title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
+        ax.set_ylabel( label_1 )
+        ax.set_xlabel( label_2 )
+        ax.set_title( title, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if not ax_provided:
+            ax.title.set_fontsize( 14 )
+            ax.xaxis.label.set_fontsize( 12 )
+            ax.yaxis.label.set_fontsize( 12 )
+            ax.tick_params( axis = "both", labelsize = 10 )
+            
+            cbar.ax.yaxis.label.set_fontsize( 12 )
+            cbar.ax.tick_params( labelsize = 10 )
         
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
@@ -638,10 +644,16 @@ def _bar_plot_1D(
         ax.bar( x, grid, bar_width, color = "tab:blue" )
         
         ax.set_xticks( x, labels )
-        ax.set_xlabel( parameter_name, fontsize = 12 )
-        ax.set_ylabel( y_label_name, fontsize = 12 )
-        ax.tick_params( axis = 'both', labelsize = 10 )
-        ax.set_title( fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
+        ax.set_xlabel( parameter_name )
+        ax.set_ylabel( y_label_name )
+        ax.tick_params( axis = 'both' )
+        ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if not ax_provided:
+            ax.title.set_fontsize( 14 )
+            ax.xaxis.label.set_fontsize( 12 )
+            ax.yaxis.label.set_fontsize( 12 )
+            ax.tick_params( axis = "both", labelsize = 10 )
         
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
@@ -671,9 +683,7 @@ def _bar_plot_2D(
         ax,
         grouping_parameter,
         rotate_xticks,
-        legend_outside,
-        
-        ):
+        legend_outside, ):
     
     if ax is not None:
         if not isinstance( ax, mpl.axes.Axes ):
@@ -774,29 +784,16 @@ def _bar_plot_2D(
             ax.bar(x + offset, values, step * bar_fill, label=label)
         
         ax.set_xticks(x, groups)
-        ax.set_xlabel(x_axis_title, fontsize = 12)
-        ax.set_ylabel( y_label_name, fontsize = 12 )
-        ax.tick_params( axis = 'both', labelsize = 10 )
-        ax.set_title(fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
+        ax.set_xlabel(x_axis_title)
+        ax.set_ylabel( y_label_name )
+        ax.tick_params( axis = 'both' )
+        ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
-        # if _x_labels_overlap( ax ):
-        #     ax.tick_params( axis = "x", labelrotation = 90 )
-            
-        # if ( not ax_provided ):
-            
-        #     plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
-            
-        #     if _legend_covers_bars( ax, plot_legend ):
-        #         ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
-                
-        #         # The legend makes the axes narrower, so the labels must be checked again
-        #         if _x_labels_overlap( ax ):
-        #             ax.tick_params( axis = "x", labelrotation = 90 )
-        
-        # else:
-            
-        #     ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
-        
+        if not ax_provided:
+            ax.title.set_fontsize( 14 )
+            ax.xaxis.label.set_fontsize( 12 )
+            ax.yaxis.label.set_fontsize( 12 )
+            ax.tick_params( axis = "both", labelsize = 10 )
         
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
