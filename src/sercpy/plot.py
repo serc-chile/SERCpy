@@ -517,11 +517,14 @@ def _grid_2D_plot(
         rows = range(0, len( parameter_values[ 0 ] ), int( np.ceil( len( parameter_values[ 0 ] ) / max_ticks) ) )
         cols = range(0, len( parameter_values[ 1 ] ), int( np.ceil( len( parameter_values[ 1 ] ) / max_ticks ) ) )
         ax.set_yticks(rows, [ f"{parameter_values[ 0 ][ i ]:.4g}" for i in rows ], fontsize = 10 )
-        ax.set_xticks(cols, [ f"{parameter_values[ 1 ][ j ]:.4g}" for j in cols ], fontsize = 10, rotation = 90 )
+        ax.set_xticks(cols, [ f"{parameter_values[ 1 ][ j ]:.4g}" for j in cols ], fontsize = 10 )
         ax.xaxis.set_ticks_position( "bottom" )
         ax.set_ylabel( label_1 , fontsize = 12 )
         ax.set_xlabel( label_2,  fontsize = 12 )
         ax.set_title( title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if _x_labels_overlap( ax ):
+            ax.tick_params( axis = "x", labelrotation = 90 )
         
         if filepath is not None:
             filepath = _png_path( filepath )
@@ -655,19 +658,19 @@ def _bar_plot_2D(
         ax.tick_params( axis = 'both', labelsize = 10 )
         ax.set_title(fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
         
-        if filepath is not None:
+        if _x_labels_overlap( ax ):
+            ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
+        
+        if _legend_covers_bars( ax, plot_legend ):
+            ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
             
+            # The legend makes the axes narrower, so the labels must be checked again
             if _x_labels_overlap( ax ):
                 ax.tick_params( axis = "x", labelrotation = 90 )
-            
-            plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
-            
-            if _legend_covers_bars( ax, plot_legend ):
-                ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
-                
-                # The legend makes the axes narrower, so the labels must be checked again
-                if _x_labels_overlap( ax ):
-                    ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        if filepath is not None:
             
             filepath = _png_path( filepath )
             
