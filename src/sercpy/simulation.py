@@ -1183,12 +1183,17 @@ def result_data( result_name, ref_amount, consumption_units = None ):
 
 class GridResult:
     
-    def __init__(self, parameter_names, parameter_values, grid_values ):
+    def __init__(self, parameter_names, parameter_values, grid_values, consumption_units ):
         
         # Validate arguments
         
         if not type( parameter_names in [ str, list ] ):
             raise TypeError(f"GridResult: Argument 'parameter_names' must be either a string or a list, not {type(parameter_names)}.")
+        
+        if not (consumption_units in [ "J", "kg" ] ):
+            raise ValueError("GridResult: Argument 'consumption_units' must be one of the strings: 'J' and 'kg'.")
+        
+        self._consumption_units = consumption_units
         
         if type( parameter_names ) is str or len( parameter_names ) == 1:
             if type( parameter_names ) is str:
@@ -1293,7 +1298,7 @@ class GridResult:
             
             ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
             
-            factor, y_label_name, fig_title = result_data(result_name, ref_amount)
+            factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
             
             grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
             
@@ -1331,7 +1336,9 @@ class GridResult:
             
             ref_amount = max( grid )
             
-            factor, y_label_name, fig_title = result_data(result_name, ref_amount)
+            factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
+            
+            grid = [ factor * value for value in grid ]
             
             return _bar_plot_1D(
                 
@@ -1367,7 +1374,7 @@ class GridResult:
         
         if rotate_xticks is not None:
             if not ( type( rotate_xticks ) is bool or rotate_xticks in [ 0, 1 ] ):
-                raise TypeError("GridResult.bar_plot: Argument 'rotate_xticks' must be a boolean value.")
+                raise TypeError("GridResult.grid_2D_plot: Argument 'rotate_xticks' must be a boolean value.")
             rotate_xticks = bool( rotate_xticks )
         
         if ax is not None and filepath is not None:
@@ -1380,7 +1387,7 @@ class GridResult:
         
         ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
         
-        factor, result_label, title = result_data( result_name, ref_amount )
+        factor, result_label, title = result_data( result_name, ref_amount, self._consumption_units )
         
         grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
         
@@ -2254,6 +2261,11 @@ class HeatingSystem1( Simulation ):
                     
         self._recover_original_parameters( parameter_names )
         
-        return GridResult(parameter_names, parameter_values, result)
+        consumption_units = ( 
+            
+            "J" * ( self.conventional_heater.consumption_rate_units == "W" ) +
+            "kg" * ( self.conventional_heater.consumption_rate_units == "kg/s" ) )
+        
+        return GridResult(parameter_names, parameter_values, result, consumption_units )
                     
                 

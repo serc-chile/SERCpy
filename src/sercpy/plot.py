@@ -646,7 +646,6 @@ def _bar_plot_1D(
         ax.set_xticks( x, labels )
         ax.set_xlabel( parameter_name )
         ax.set_ylabel( y_label_name )
-        ax.tick_params( axis = 'both' )
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
@@ -786,7 +785,6 @@ def _bar_plot_2D(
         ax.set_xticks(x, groups)
         ax.set_xlabel(x_axis_title)
         ax.set_ylabel( y_label_name )
-        ax.tick_params( axis = 'both' )
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
