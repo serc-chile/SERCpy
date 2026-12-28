@@ -474,6 +474,7 @@ def _grid_2D_plot(
         ax,
         filepath,
         cmap,
+        rotate_xticks,
         
         ):
     
@@ -503,7 +504,12 @@ def _grid_2D_plot(
             mpl.rcdefaults()
         
         if ax is None:
-            _, ax = plt.subplots(figsize = (8,4.9), dpi = 200)
+            ax_provided = False
+            dpi = 200 if filepath is not None else None
+            _, ax = plt.subplots(figsize = (8,4.9), dpi = dpi, layout = "constrained" )
+            
+        else:
+            ax_provided = True
         
         image = ax.matshow( grid, cmap = cmap, aspect = "auto" )
         
@@ -521,7 +527,7 @@ def _grid_2D_plot(
         ax.set_xlabel( label_2,  fontsize = 12 )
         ax.set_title( title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
         
-        if _x_labels_overlap( ax ):
+        if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
         
         if filepath is not None:
@@ -544,7 +550,8 @@ def _bar_plot_1D(
         parameter_name,
         fig_title,
         filepath,
-        ax
+        ax,
+        rotate_xticks,
         
         ):
     """
@@ -610,6 +617,8 @@ def _bar_plot_1D(
             
         if ax is None:
             
+            ax_provided = False
+            
             char_width = 0.09                     # width of a label character at 10 pt [in]
             label_gap = 0.1                       # separation between labels [in]
             margins = 1                           # y-axis labels [in]
@@ -619,7 +628,12 @@ def _bar_plot_1D(
             label_space = max( len( label ) for label in labels ) * char_width + label_gap
             width = min( max( margins + len( labels ) * label_space, min_width ), max_width )
             
-            _, ax = plt.subplots( figsize = ( width, height ), dpi = 200, layout = "constrained" )
+            dpi = 200 if filepath is not None else None
+            
+            _, ax = plt.subplots( figsize = ( width, height ), dpi = dpi, layout = "constrained" )
+            
+        else:
+            ax_provided = True
         
         ax.bar( x, grid, bar_width, color = "tab:blue" )
         
@@ -629,7 +643,7 @@ def _bar_plot_1D(
         ax.tick_params( axis = 'both', labelsize = 10 )
         ax.set_title( fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
         
-        if _x_labels_overlap( ax ):
+        if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
         
         if filepath is not None:
@@ -656,8 +670,10 @@ def _bar_plot_2D(
         filepath,
         ax,
         grouping_parameter,
-        legend_loc,
-        legend_bbox_to_anchor ):
+        rotate_xticks,
+        legend_outside,
+        
+        ):
     
     if ax is not None:
         if not isinstance( ax, mpl.axes.Axes ):
@@ -723,6 +739,8 @@ def _bar_plot_2D(
         
         if ax is None:
             
+            ax_provided = False
+            
             bars_per_group = len( series )
             
             min_bar_width = 0.1               # thickness of the bars [in]
@@ -740,7 +758,12 @@ def _bar_plot_2D(
             
             figsize = min( max( width, min_width ), max_width ), height
             
-            _, ax = plt.subplots( figsize = figsize, dpi = 200, layout = "constrained" )
+            dpi = 200 if filepath is not None else None
+            
+            _, ax = plt.subplots( figsize = figsize, dpi = dpi, layout = "constrained" )
+        
+        else:
+            ax_provided = True
         
         colors = list(plt.cm.tab10.colors) + ["gold", "#1b3a5c"]
         
@@ -756,17 +779,36 @@ def _bar_plot_2D(
         ax.tick_params( axis = 'both', labelsize = 10 )
         ax.set_title(fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01)
         
-        if _x_labels_overlap( ax ):
-            ax.tick_params( axis = "x", labelrotation = 90 )
+        # if _x_labels_overlap( ax ):
+        #     ax.tick_params( axis = "x", labelrotation = 90 )
+            
+        # if ( not ax_provided ):
+            
+        #     plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
+            
+        #     if _legend_covers_bars( ax, plot_legend ):
+        #         ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+                
+        #         # The legend makes the axes narrower, so the labels must be checked again
+        #         if _x_labels_overlap( ax ):
+        #             ax.tick_params( axis = "x", labelrotation = 90 )
         
+        # else:
+            
+        #     ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
+        
+        
+        if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
+            ax.tick_params( axis = "x", labelrotation = 90 )
+                
         plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
         
-        if _legend_covers_bars( ax, plot_legend ):
+        if legend_outside or ( legend_outside is None and ( not ax_provided ) and _legend_covers_bars( ax, plot_legend ) ):
             ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
-            
-            # The legend makes the axes narrower, so the labels must be checked again
-            if _x_labels_overlap( ax ):
-                ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        # The legend makes the axes narrower, so the labels must be checked again
+        if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
+            ax.tick_params( axis = "x", labelrotation = 90 )
         
         if filepath is not None:
             
@@ -779,5 +821,4 @@ def _bar_plot_2D(
             
         else:
             
-            ax.legend( title = legend_title, alignment = "left", loc = legend_loc, bbox_to_anchor = legend_bbox_to_anchor  )
             return ax
