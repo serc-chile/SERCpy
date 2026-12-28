@@ -502,10 +502,8 @@ def _grid_2D_plot(
             # Set matplitlib to its default configuration
             mpl.rcdefaults()
         
+        if ax is None:
             _, ax = plt.subplots(figsize = (8,4.9), dpi = 200)
-        
-        elif ax is None:
-            _, ax = plt.subplots()
         
         image = ax.matshow( grid, cmap = cmap, aspect = "auto" )
         
@@ -577,15 +575,74 @@ def _bar_plot_1D(
     
     ax : `matplotlib.axes.Axes` or NoneType
         `Axes` instance where the plot will be drawn. Only valid when
-        `filepath` is `None`.
+        `filepath` is `None`. If neither `filepath` nor `ax` are provided,
+        an instance of `matplotlib.axes.Axes` is created and returned.
     
     Returns
     -------
-    None.
+    matplotlib.axes.Axes or NoneType
+        `Axes` instance where the plot was drawn, or `None` if `filepath` is
+        provided.
     
     """
     
-    pass
+    if ax is not None:
+        if not isinstance( ax, mpl.axes.Axes ):
+            raise TypeError("GridResult.bar_plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+    
+    if filepath is not None:
+        if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+            raise TypeError("GridResult.bar_plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+    
+    if len( parameter_values ) > 60:
+        raise ValueError("GridResult.bar_plot: The grid must have at most 60 elements to draw a bar plot.")
+    
+    labels = [ f"{parameter_value:.4g}" for parameter_value in parameter_values ]
+    x = np.arange( len( labels ) )
+    bar_width = 0.6                               # share of each slot used by a bar
+    
+    with plt.ioff():
+        
+        if filepath is not None:
+            
+            # Set matplotlib to its default configuration
+            mpl.rcdefaults()
+            
+        if ax is None:
+            
+            char_width = 0.09                     # width of a label character at 10 pt [in]
+            label_gap = 0.1                       # separation between labels [in]
+            margins = 1                           # y-axis labels [in]
+            min_width, max_width = 8, 16          # [in]
+            height = 4.9                          # [in]
+            
+            label_space = max( len( label ) for label in labels ) * char_width + label_gap
+            width = min( max( margins + len( labels ) * label_space, min_width ), max_width )
+            
+            _, ax = plt.subplots( figsize = ( width, height ), dpi = 200, layout = "constrained" )
+        
+        ax.bar( x, grid, bar_width, color = "tab:blue" )
+        
+        ax.set_xticks( x, labels )
+        ax.set_xlabel( parameter_name, fontsize = 12 )
+        ax.set_ylabel( y_label_name, fontsize = 12 )
+        ax.tick_params( axis = 'both', labelsize = 10 )
+        ax.set_title( fig_title, fontsize = 14, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if _x_labels_overlap( ax ):
+            ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        if filepath is not None:
+            
+            filepath = _png_path( filepath )
+            
+            try:
+                plt.savefig( filepath, bbox_inches = 'tight' )
+            finally:
+                plt.close( ax.figure )
+        
+        else:
+            return ax
 
 @mpl.rc_context()
 def _bar_plot_2D(
@@ -651,30 +708,6 @@ def _bar_plot_2D(
     
     if len( series ) > 12:
         raise ValueError("The maximum number of colors available (12) was surpassed. Do not provide the argument 'grouping_parameter'.")
-        
-    def _bar_plot_figsize( groups, bars_per_group, group_width, bar_fill ):
-        """
-        
-        Function that determines an appropiate size for the figure
-        given the number of bars to be plotted.
-        
-        """
-        
-        
-        min_bar_width = 0.1               # thickness of the bars [in]
-        char_width = 0.09                 # width of a label character at 10 pt [in]
-        label_gap = 0.1                   # separation between group labels [in]
-        margins = 2.2                     # y-axis labels and legend [in]
-        min_width, max_width = 8, 16      # [in]
-        height = 4.9                      # [in]
-        
-        bar_pitch = min_bar_width / bar_fill
-        label_space = max( len( group ) for group in groups ) * char_width + label_gap
-        
-        group_space = max( bars_per_group * bar_pitch / group_width, label_space )
-        width = margins + len( groups ) * group_space
-        
-        return min( max( width, min_width ), max_width ), height
     
     x = np.arange(len(groups))
     group_width = 0.7                         # share of each slot used by a group
@@ -687,12 +720,27 @@ def _bar_plot_2D(
             
             # Set matplitlib to its default configuration
             mpl.rcdefaults()
-            
-            figsize = _bar_plot_figsize( groups, len( series ), group_width, bar_fill )
-            _, ax = plt.subplots( figsize = figsize, dpi = 200, layout = "constrained" )
         
         if ax is None:
-            _, ax = plt.subplots()
+            
+            bars_per_group = len( series )
+            
+            min_bar_width = 0.1               # thickness of the bars [in]
+            char_width = 0.09                 # width of a label character at 10 pt [in]
+            label_gap = 0.1                   # separation between group labels [in]
+            margins = 2.2                     # y-axis labels and legend [in]
+            min_width, max_width = 8, 16      # [in]
+            height = 4.9                      # [in]
+            
+            bar_pitch = min_bar_width / bar_fill
+            label_space = max( len( group ) for group in groups ) * char_width + label_gap
+            
+            group_space = max( bars_per_group * bar_pitch / group_width, label_space )
+            width = margins + len( groups ) * group_space
+            
+            figsize = min( max( width, min_width ), max_width ), height
+            
+            _, ax = plt.subplots( figsize = figsize, dpi = 200, layout = "constrained" )
         
         colors = list(plt.cm.tab10.colors) + ["gold", "#1b3a5c"]
         
