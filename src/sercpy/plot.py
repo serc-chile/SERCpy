@@ -536,6 +536,56 @@ def _grid_2D_plot(
         
         else:
             return ax
+        
+@mpl.rc_context()
+def _bar_plot_1D(
+        
+        parameter_values,
+        grid,
+        y_label_name,
+        parameter_name,
+        fig_title,
+        filepath,
+        ax
+        
+        ):
+    """
+    Function that generates a bar plot for a 1-dimensional `GridResult` instance.
+    
+    Parameters
+    ----------
+    parameter_values : list of float
+        List of parameter values to which each bar corresponds.
+    
+    grid : list of float
+        Result values to be plotted in the bars.
+    
+    y_label_name : str
+        Label of the vertical axis of the plot.
+    
+    parameter_name : str
+        Name of the parameter that was varied when generating the grid.
+        It is rendered under the bars' labels, which correspond to the values
+        that the parameter took during the grid's computing
+    
+    fig_title : str
+        Title of the plot.
+    
+    filepath : str or pathlib.Path or NoneType
+        Path of the image file that will be generated. If not provided, 
+        a `matplotlib.axes.Axes` instance is returned.
+    
+    ax : `matplotlib.axes.Axes` or NoneType
+        `Axes` instance where the plot will be drawn. Only valid when
+        `filepath` is `None`.
+    
+    Returns
+    -------
+    None.
+    
+    """
+    
+    pass
 
 @mpl.rc_context()
 def _bar_plot_2D(
