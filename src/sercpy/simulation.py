@@ -1265,14 +1265,87 @@ class GridResult:
             
             self,
             result_name,
+            x_axis_parameter,
             *,
             filepath = None,
             ax = None,
-            x_axis_parameter = None,
-            #rotate_xticks = None,
+            rotate_xticks = None,
+            legend_outside = None, ):
+        
+        if rotate_xticks is not None:
+            if not ( type( rotate_xticks ) is bool or rotate_xticks in [ 0, 1 ] ):
+                raise TypeError("GridResult.bar_plot: Argument 'rotate_xticks' must be a boolean value.")
+            rotate_xticks = bool( rotate_xticks )
+        
+        if legend_outside is not None:
+            if not ( type( legend_outside ) is bool or legend_outside in [ 0, 1 ] ):
+                raise TypeError("GridResult.bar_plot: Argument 'legend_outside' must be a boolean value.")
+            legend_outside = bool( legend_outside )
+        
+        if ax is not None and filepath is not None:
+            raise TypeError("GridResult.bar_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
+        
+        if self._n_dim == 2:
             
+            from .plot import _plot_2D
             
-            )
+            try:
+                grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
+            except KeyError:
+                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
+            
+            ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
+            
+            factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
+            
+            grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
+            
+            official_param_names = [
+                
+                accepted_grid_parameters[ self._parameter_names[ 0 ] ],
+                accepted_grid_parameters[ self._parameter_names[ 1 ] ] ]
+            
+            return _plot_2D(
+                
+                self._parameter_names,
+                self._parameter_values,
+                grid,
+                y_label_name,
+                official_param_names,
+                fig_title,
+                filepath,
+                ax,
+                x_axis_parameter,
+                rotate_xticks,
+                legend_outside, )
+        
+        else:
+            
+            assert self._n_dim == 1
+            
+            from .plot import _plot_1D
+            
+            try:
+                grid = [ dictionary[ result_name ] for dictionary in self._grid_values ]
+            except KeyError:
+                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
+            
+            ref_amount = max( grid )
+            
+            factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
+            
+            grid = [ factor * value for value in grid ]
+            
+            return _plot_1D(
+                
+                self._parameter_values,
+                grid,
+                y_label_name,
+                accepted_grid_parameters[ self._parameter_names[ 0 ] ],
+                fig_title,
+                filepath,
+                ax,
+                rotate_xticks, )
         
     def bar_plot( 
             

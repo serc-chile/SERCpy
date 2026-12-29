@@ -865,8 +865,7 @@ def _plot_1D(
         fig_title,
         filepath,
         ax,
-        # rotate_xticks,
-        ):
+        rotate_xticks, ):
     """
     Function that generates an x-y plot for a 1-dimensional `GridResult` instance.
     
@@ -951,8 +950,8 @@ def _plot_1D(
             if all( float( value ).is_integer() for value in parameter_values ):
                 ax.locator_params( axis = "x", integer = True )
         
-        # if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
-        #     ax.tick_params( axis = "x", labelrotation = 90 )
+        if rotate_xticks:
+            ax.tick_params( axis = "x", labelrotation = 90 )
         
         if filepath is not None:
             
@@ -978,7 +977,7 @@ def _plot_2D(
         filepath,
         ax,
         x_axis_parameter,
-        # rotate_xticks,
+        rotate_xticks,
         legend_outside, ):
     """
     Function that generates an x-y plot for a 2-dimensional `GridResult` instance.
@@ -1035,7 +1034,6 @@ def _plot_2D(
         `Axes` instance where the plot was drawn, or `None` if `filepath` is
         provided.
     """
-    
     if ax is not None:
         if not isinstance( ax, mpl.axes.Axes ):
             raise TypeError("GridResult.plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
@@ -1102,21 +1100,13 @@ def _plot_2D(
             if all( float( value ).is_integer() for value in x ):
                 ax.locator_params( axis = "x", integer = True )
         
-        # if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
-        #     ax.tick_params( axis = "x", labelrotation = 90 )
+        if rotate_xticks:
+            ax.tick_params( axis = "x", labelrotation = 90 )
         
         plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
         
         if legend_outside or ( legend_outside is None and ( not ax_provided ) and _legend_covers_lines( ax, plot_legend ) ):
             ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
-        
-        # The legend makes the axes narrower, so the labels must be checked again
-        
-        # If the tick labels now overlap, the function should re-compute them
-        # according to the standard matplotlib's routine.
-        
-        # if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
-        #     ax.tick_params( axis = "x", labelrotation = 90 )
         
         if filepath is not None:
             
