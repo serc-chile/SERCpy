@@ -319,6 +319,8 @@ class SimulationResult:
                 raise AttributeError("SimulationResult.emissions_reduction: A profile called 'heater_emissions_with_solar' must be recorded while simulating the system in order to compute this result.")
             if not hasattr( self, "heater_emissions_without_solar" ):
                 raise AttributeError("SimulationResult.emissions_reduction: A profile called 'heater_emissions_without_solar' must be recorded while simulating the system in order to compute this result.")
+            if None in self.heater_emissions_without_solar or None in self.heater_emissions_with_solar:
+                return None
             time_step = ( self.timestamp[ 1 ]  - self.timestamp[ 0 ] ).total_seconds()
             self._emissions_reduction = time_step * sum( [ emission_without_solar - emission_with_solar for emission_without_solar, emission_with_solar in zip( self.heater_emissions_without_solar, self.heater_emissions_with_solar ) ] )
         return self._emissions_reduction
@@ -1270,9 +1272,7 @@ class GridResult:
             ax = None,
             grouping_parameter = None,
             rotate_xticks = None,
-            legend_outside = None,
-            
-            ):
+            legend_outside = None, ):
         
         if rotate_xticks is not None:
             if not ( type( rotate_xticks ) is bool or rotate_xticks in [ 0, 1 ] ):
@@ -1302,12 +1302,10 @@ class GridResult:
             
             grid = [ [ factor * value for value in grid_row ] for grid_row in grid ]
             
-            official_param_names = [ 
+            official_param_names = [
                 
                 accepted_grid_parameters[ self._parameter_names[ 0 ] ],
-                accepted_grid_parameters[ self._parameter_names[ 1 ] ]
-                
-                ]
+                accepted_grid_parameters[ self._parameter_names[ 1 ] ] ]
             
             return _bar_plot_2D(
                 
@@ -1349,9 +1347,7 @@ class GridResult:
                 fig_title,
                 filepath,
                 ax,
-                rotate_xticks,
-                
-                )
+                rotate_xticks, )
     
     def grid_2D_plot(
             
@@ -1363,9 +1359,7 @@ class GridResult:
             ax = None,
             filepath = None,
             cmap = None,
-            rotate_xticks = None,
-            
-            ):
+            rotate_xticks = None, ):
         
         from .plot import _grid_2D_plot
         
@@ -1405,9 +1399,7 @@ class GridResult:
             ax,
             filepath,
             cmap,
-            rotate_xticks,
-            
-            )
+            rotate_xticks, )
 
 class HeatingSystem1( Simulation ):
     """
@@ -2086,41 +2078,27 @@ class HeatingSystem1( Simulation ):
     
     def _record_original_parameters(self, parameter_names):
         
-        if "tank_volume" in parameter_names:
-            self._tank_volume_original = self.storage_tank.volume
-            self._tank_node_temperatures_original = self.storage_tank._node_temperatures.copy()
-            if hasattr( self.storage_tank, "_new_temperatures" ):
-                self._tank_new_temperatures_original = self.storage_tank._new_temperatures.copy()
-        
         if "total_colls" in parameter_names:
             self._total_colls_original = self.solar_field.total_colls
         
-    def _recover_original_parameters(self, parameter_names):
+        if "time_step_min" in parameter_names:
+            self._time_step_min_original = self.operating_conditions.time_step_min
         
-        if "tank_volume" in parameter_names:
-            self.storage_tank.change_geometry(
-                volume = self._tank_volume_original,
-                keep_constant = "aspect_ratio" )
-            self.storage_tank._node_temperatures = self._tank_node_temperatures_original
-            
-            delattr( self, "_tank_volume_original" )
-            delattr( self, "_tank_node_temperatures_original" )
-            
-            if hasattr( self, "_tank_new_temperatures_original" ):
-                self.storage_tank._new_temperatures = self._tank_new_temperatures_original
-                delattr( self, "_tank_new_temperatures_original" )
+    def _recover_original_parameters(self, parameter_names ):
+        
+        self.storage_tank.reset()
         
         if "total_colls" in parameter_names:
             self.solar_field.total_colls = self._total_colls_original
-            delattr( self, "_total_colls_original" )
+        
+        if "time_step_min" in parameter_names:
+            self.operating_conditions.time_step_min = self._time_step_min_original
         
     def _adjust_parameter( self, parameter_name, value ):
         
         if parameter_name in [ 
                 
-                "tank_volume",
-                
-                ]:
+                "tank_volume", ]:
             
             try:
                 value = float(value)
@@ -2131,14 +2109,15 @@ class HeatingSystem1( Simulation ):
                 
         if parameter_name in [
                 
-                "total_colls"
-                
-                ]:
+                "total_colls",
+                "time_step_min",
+                "tank_n_nodes", ]:
             
             try:
                 assert value.is_integer()
             except:
                 raise TypeError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be convertible to type 'float'.")
+            value = int( value )
             if not value > 0:
                 raise ValueError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be > 0.")
         
@@ -2147,9 +2126,15 @@ class HeatingSystem1( Simulation ):
             self.storage_tank.change_geometry(
                 volume = value,
                 keep_constant = "aspect_ratio" )
-            
+        
         if parameter_name == "total_colls":
             self.solar_field.total_colls = value
+        
+        if parameter_name == "time_step_min":
+            self.operating_conditions.time_step_min = value
+        
+        if parameter_name == "tank_n_nodes":
+            self.storage_tank.n_nodes = value
     
     def compute_grid(self, param_values, verbose = False, **run_params ):
         
@@ -2167,18 +2152,33 @@ class HeatingSystem1( Simulation ):
             if not type( param_values[ key ] ) in [ list, np.ndarray ]:
                 raise TypeError("HeatingSystem1.compute_grid: Objects inside the dictionary 'param_values' must be lists or np.ndarray.")
         
+        if not ( type(verbose) is bool or verbose in [ 0, 1 ] ):
+            raise TypeError( "HeatingSystem1.compute_grid: Argument 'verbose' must be a boolean value." )
+        verbose = bool( verbose )
+        
         parameter_names = list( param_values.keys() )
         
         self._record_original_parameters( parameter_names )
+        
+        # Test parameter values provided
+        try:
+            for parameter_name in parameter_names:
+                for value in param_values[ parameter_name ]:
+                    try:
+                        self._adjust_parameter( parameter_name , value)
+                    except:
+                        raise ValueError( f"HeatingSystem1.compute_grid: Parameter '{ parameter_name }' could not be set to the value: {value}" )
+        finally:
+            self._recover_original_parameters( parameter_names )
         
         parameter_values = [  ]
         for parameter_name in parameter_names:
             if isinstance( param_values[ parameter_name ], np.ndarray ):
                 if parameter_name in [
                         
-                        "total_colls"
-                        
-                        ]:
+                        "total_colls",
+                        "time_step_min",
+                        "tank_n_nodes", ]:
                     
                     parameter_values.append( param_values[ parameter_name ].astype( int ).tolist() )
                 else:
@@ -2190,11 +2190,6 @@ class HeatingSystem1( Simulation ):
         for i in range( len( parameter_values ) ):
             parameter_values[ i ] = sorted( parameter_values[ i ] )
         
-        # Test parameter values provided
-        for i in range( len( parameter_names ) ):
-            for value in parameter_values[ i ]:
-                self._adjust_parameter(parameter_names[ i ], value)
-        
         result = []
         
         if len( parameter_names ) == 2:
@@ -2204,31 +2199,47 @@ class HeatingSystem1( Simulation ):
             
             for value_1 in parameter_values[0]:
                 
-                self._adjust_parameter( parameter_names[0] , value_1 )
-                
                 row = [  ]
                 
                 for value_2 in parameter_values[1]:
                     
+                    self._adjust_parameter(  parameter_names[0] , value_1 )
                     self._adjust_parameter(  parameter_names[1] , value_2 )
-                    
-                    simulation_result = self.run( **run_params )
-                    
-                    row.append( {
-                        
-                        "simulation_time" : simulation_result.simulation_time,
-                        "solar_fraction" : simulation_result.solar_fraction,
-                        "solar_contribution" : simulation_result.solar_contribution,
-                        "emissions_reduction" : simulation_result.emissions_reduction,
-                        "consumption_reduction" : simulation_result.consumption_reduction,
-                        "safety_shutdown_time" : simulation_result.safety_shutdown_time,
-                        "convergence_rate" : simulation_result.convergence_rate } )
-                    
                     sim_counter += 1
                     
-                    if verbose:
-                        print( f"Simulation {sim_counter}/{total_simulations} ready." )
-                
+                    try:
+                    
+                        simulation_result = self.run( **run_params )
+                        
+                        row.append( {
+                            
+                            "simulation_time" : simulation_result.simulation_time,
+                            "solar_fraction" : simulation_result.solar_fraction,
+                            "solar_contribution" : simulation_result.solar_contribution,
+                            "emissions_reduction" : simulation_result.emissions_reduction,
+                            "consumption_reduction" : simulation_result.consumption_reduction,
+                            "safety_shutdown_time" : simulation_result.safety_shutdown_time,
+                            "convergence_rate" : simulation_result.convergence_rate } )
+                        
+                        if verbose:
+                            print( f"Simulation {sim_counter}/{total_simulations} ready." )
+                        
+                    except Exception as error:
+                        
+                        row.append( {
+                            
+                            "simulation_time" : np.nan,
+                            "solar_fraction" : np.nan,
+                            "solar_contribution" : np.nan,
+                            "emissions_reduction" : np.nan,
+                            "consumption_reduction" : np.nan,
+                            "safety_shutdown_time" : np.nan,
+                            "convergence_rate" : np.nan } )
+                        
+                        warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with { parameter_names[ 0 ] } = { value_1 }; { parameter_names[ 1 ] } = { value_2 }. The grid will proceed to the next parameter combination. Exception type: { type( error ).__name__ }. Error message: { error }" )
+                        
+                    self.storage_tank.reset()
+                        
                 result.append( row )
                 
         else:
@@ -2241,23 +2252,40 @@ class HeatingSystem1( Simulation ):
             for value in parameter_values:
                 
                 self._adjust_parameter( parameter_names[0] , value )
-                
-                simulation_result = self.run( **run_params )
-                
-                result.append( {
-                    
-                    "simulation_time" : simulation_result.simulation_time,
-                    "solar_fraction" : simulation_result.solar_fraction,
-                    "solar_contribution" : simulation_result.solar_contribution,
-                    "emissions_reduction" : simulation_result.emissions_reduction,
-                    "consumption_reduction" : simulation_result.consumption_reduction,
-                    "safety_shutdown_time" : simulation_result.safety_shutdown_time,
-                    "convergence_rate" : simulation_result.convergence_rate } )
-                
                 sim_counter += 1
                 
-                if verbose:
-                    print( f"Simulation {sim_counter}/{total_simulations} ready." )
+                try:
+                
+                    simulation_result = self.run( **run_params )
+                    
+                    result.append( {
+                        
+                        "simulation_time" : simulation_result.simulation_time,
+                        "solar_fraction" : simulation_result.solar_fraction,
+                        "solar_contribution" : simulation_result.solar_contribution,
+                        "emissions_reduction" : simulation_result.emissions_reduction,
+                        "consumption_reduction" : simulation_result.consumption_reduction,
+                        "safety_shutdown_time" : simulation_result.safety_shutdown_time,
+                        "convergence_rate" : simulation_result.convergence_rate } )
+                    
+                    if verbose:
+                        print( f"Simulation {sim_counter}/{total_simulations} ready." )
+                
+                except Exception as error:
+                    
+                    result.append( {
+                        
+                        "simulation_time" : np.nan,
+                        "solar_fraction" : np.nan,
+                        "solar_contribution" : np.nan,
+                        "emissions_reduction" : np.nan,
+                        "consumption_reduction" : np.nan,
+                        "safety_shutdown_time" : np.nan,
+                        "convergence_rate" : np.nan } )
+                    
+                    warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with {parameter_names[0]} = {value}. The grid will proceed to the next value. Exception type: { type( error ).__name__ }. Error message: { error }" )
+                    
+                self.storage_tank.reset()
                     
         self._recover_original_parameters( parameter_names )
         

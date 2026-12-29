@@ -295,6 +295,16 @@ class StorageTank( Device ):
         diameter = self._validate_argument( "diameter", diameter )
         height = self._validate_argument( "height", height )
         
+        # Original geometry is stored to reset the tank to its initial conditions
+        self._original_geometry = {
+            
+            "volume" : volume,
+            "aspect_ratio" : aspect_ratio,
+            "diameter" : diameter,
+            "height" : height,
+            
+            }
+        
         self._volume, self._aspect_ratio, self._diameter, self._height =  self._compute_geometry( volume, aspect_ratio, diameter, height )
         
         if stored_fluid is None:
@@ -327,18 +337,22 @@ class StorageTank( Device ):
         # Define number of nodes
         if n_nodes is not None:
             self._n_nodes = self._validate_argument("n_nodes", n_nodes)
+        elif type( initial_temperature ) is list or isinstance(initial_temperature, np.ndarray):
+            self._n_nodes = len( initial_temperature )
         else:
             self._n_nodes = 8
         
         # Define inlet/outlet positions
         if io_relative_heights is not None:
-            self.io_relative_heights = io_relative_heights
+            self.io_relative_heights = self._validate_argument( "io_relative_heights", io_relative_heights )
         
         # Set current temperature of the tank
         if initial_temperature is None:
-            self._node_temperatures = [ 20 ]*self._n_nodes
+            self._initial_temperatures = [ 20 ]*self._n_nodes
         else:
-            self._node_temperatures = self._validate_argument( "initial_temperature", initial_temperature )
+            self._initial_temperatures = self._validate_argument( "initial_temperature", initial_temperature )
+        
+        self._node_temperatures = self._initial_temperatures.copy()
         
         # Set inlet mode
         if inlet_mode is None:
@@ -604,6 +618,22 @@ class StorageTank( Device ):
         if value is None:
             raise TypeError("StorageTank: Attribute 'internal_tolerance' cannot be None.")
         self._internal_tolerance = self._validate_argument("internal_tolerance", value)
+        
+    def reset( self ):
+        
+        self._n_nodes = len( self._initial_temperatures )
+        self._node_temperatures = self._initial_temperatures.copy()
+        
+        if hasattr( self, "_new_temperatures" ):
+            delattr(self, "_new_temperatures")
+        
+        self._volume, self._aspect_ratio, self._diameter, self._height =  self._compute_geometry( **self._original_geometry )
+        
+        node_mass = self._fluid_density * self._volume / self._n_nodes
+        self._node_thermal_capacity = node_mass * self._fluid_cp
+        self._cross_area = float( np.pi * self._diameter**2 / 4 )
+        self._node_height = self._height / self._n_nodes
+        self._nodal_edge_area = float( np.pi * self._diameter * self._node_height )
     
     def _update_temp_after_n_node_updating( self ):
         """
@@ -956,7 +986,7 @@ class StorageTank( Device ):
             try:
                 value = [ [ float( v[0] ), float( v[1] ) ] for v in value ]
             except:
-                raise ValueError("StorageTank: The numeric values of 'io_relative_heights' must be integers.")
+                raise ValueError("StorageTank: The numeric values of 'io_relative_heights' must be numeric (convertible to float).")
             
             if not all( [ v[0] >= 0 and v[0] <= 1 and v[1] >= 0 and v[1] <= 1 for v in value ] ):
                 raise ValueError("StorageTank: The numeric values of 'io_relative_heights' must be in the range 0 <= relative_height <= 1.")
