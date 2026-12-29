@@ -817,3 +817,315 @@ def _bar_plot_2D(
         else:
             
             return ax
+        
+        
+
+
+def _legend_covers_lines( ax, legend ):
+    """
+    Determine whether a legend overlaps any of the lines of a plot.
+    
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes that contain the lines.
+    
+    legend : matplotlib.legend.Legend
+        Legend to be checked.
+    
+    Returns
+    -------
+    bool
+        `True` if the legend overlaps at least one line or marker.
+    """
+    # The positions are only known after the figure is laid out
+    ax.figure.draw_without_rendering()
+    
+    legend_box = legend.get_window_extent()
+    
+    for line in ax.lines:
+        
+        # Enlarge the box by the radius of the markers
+        marker_radius = line.get_markersize() / 2 * ax.figure.dpi / 72
+        box = legend_box.padded( marker_radius )
+        path = line.get_path().transformed( line.get_transform() )
+        
+        if box.count_contains( path.vertices ) > 0 or path.intersects_bbox( box, filled = False ):
+            return True
+    
+    return False
+
+@mpl.rc_context()
+def _plot_1D(
+        
+        parameter_values,
+        grid,
+        y_label_name,
+        parameter_name,
+        fig_title,
+        filepath,
+        ax,
+        # rotate_xticks,
+        ):
+    """
+    Function that generates an x-y plot for a 1-dimensional `GridResult` instance.
+    
+    Parameters
+    ----------
+    parameter_values : list of float
+        List of parameter values, plotted along the x-axis.
+    
+    grid : list of float
+        Result values, plotted along the y-axis.
+    
+    y_label_name : str
+        Label of the vertical axis of the plot.
+    
+    parameter_name : str
+        Name of the parameter that was varied when generating the grid.
+        It is used as the label of the horizontal axis.
+    
+    fig_title : str
+        Title of the plot.
+    
+    filepath : str or pathlib.Path or NoneType
+        Path of the image file that will be generated. If not provided,
+        a `matplotlib.axes.Axes` instance is returned.
+    
+    ax : matplotlib.axes.Axes or NoneType
+        `Axes` instance where the plot will be drawn. Only valid when
+        `filepath` is `None`. If neither `filepath` nor `ax` are provided,
+        an instance of `matplotlib.axes.Axes` is created and returned.
+    
+    rotate_xticks : bool or NoneType
+        Whether the labels of the x-axis are rotated. If `None`, they are
+        rotated only when they overlap, unless `ax` is provided.
+    
+    Returns
+    -------
+    matplotlib.axes.Axes or NoneType
+        `Axes` instance where the plot was drawn, or `None` if `filepath` is
+        provided.
+    """
+    
+    if ax is not None:
+        if not isinstance( ax, mpl.axes.Axes ):
+            raise TypeError("GridResult.plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+    
+    if filepath is not None:
+        if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+            raise TypeError("GridResult.plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+    
+    with plt.ioff():
+        
+        if filepath is not None:
+            
+            # Set matplotlib to its default configuration
+            mpl.rcdefaults()
+        
+        if ax is None:
+            
+            ax_provided = False
+            dpi = 200 if filepath is not None else None
+            _, ax = plt.subplots( figsize = ( 8, 4.9 ), dpi = dpi, layout = "constrained" )
+        
+        else:
+            ax_provided = True
+        
+        # In a user-provided Axes, follow its color cycle, so that several results can be compared
+        color = None if ax_provided else "tab:blue"
+        
+        ax.plot( parameter_values, grid, color = color, marker = "o", markersize = 5 )
+        
+        ax.set_xlabel( parameter_name )
+        ax.set_ylabel( y_label_name )
+        ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if not ax_provided:
+            ax.title.set_fontsize( 14 )
+            ax.xaxis.label.set_fontsize( 12 )
+            ax.yaxis.label.set_fontsize( 12 )
+            ax.tick_params( axis = "both", labelsize = 10 )
+            
+            # Avoid ticks such as 2.5 when all the parameter values are whole numbers
+            if all( float( value ).is_integer() for value in parameter_values ):
+                ax.locator_params( axis = "x", integer = True )
+        
+        # if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
+        #     ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        if filepath is not None:
+            
+            filepath = _png_path( filepath )
+            
+            try:
+                plt.savefig( filepath, bbox_inches = 'tight' )
+            finally:
+                plt.close( ax.figure )
+        
+        else:
+            return ax
+
+@mpl.rc_context()
+def _plot_2D(
+        
+        parameter_names,
+        parameter_values,
+        grid,
+        y_label_name,
+        official_param_names,
+        fig_title,
+        filepath,
+        ax,
+        x_axis_parameter,
+        # rotate_xticks,
+        legend_outside, ):
+    """
+    Function that generates an x-y plot for a 2-dimensional `GridResult` instance.
+    
+    One of the parameters is plotted along the x-axis, and each value of the
+    other parameter is represented by a line of a different color.
+    
+    Parameters
+    ----------
+    parameter_names : list of str
+        Names of the two parameters that were varied when generating the grid.
+    
+    parameter_values : list of list of float
+        Values taken by each parameter.
+    
+    grid : list of list of float
+        Result values. `grid[i][j]` corresponds to the i-th value of the first
+        parameter and the j-th value of the second one.
+    
+    y_label_name : str
+        Label of the vertical axis of the plot.
+    
+    official_param_names : list of str
+        Names of the parameters as they are shown in the plot.
+    
+    fig_title : str
+        Title of the plot.
+    
+    filepath : str or pathlib.Path or NoneType
+        Path of the image file that will be generated. If not provided,
+        a `matplotlib.axes.Axes` instance is returned.
+    
+    ax : matplotlib.axes.Axes or NoneType
+        `Axes` instance where the plot will be drawn. Only valid when
+        `filepath` is `None`. If neither `filepath` nor `ax` are provided,
+        an instance of `matplotlib.axes.Axes` is created and returned.
+    
+    x_axis_parameter : str
+        Name of the parameter plotted along the x-axis. It must be one of the
+        names in `parameter_names`.
+    
+    rotate_xticks : bool or NoneType
+        Whether the labels of the x-axis are rotated. If `None`, they are
+        rotated only when they overlap, unless `ax` is provided.
+    
+    legend_outside : bool or NoneType
+        Whether the legend is placed outside of the plot. If `None`, it is
+        placed outside only when it would cover the lines, unless `ax` is
+        provided.
+    
+    Returns
+    -------
+    matplotlib.axes.Axes or NoneType
+        `Axes` instance where the plot was drawn, or `None` if `filepath` is
+        provided.
+    """
+    
+    if ax is not None:
+        if not isinstance( ax, mpl.axes.Axes ):
+            raise TypeError("GridResult.plot: Argument 'ax' must be an instance of matplotlib.axes.Axes.")
+    
+    if filepath is not None:
+        if not ( type( filepath ) is str or isinstance( filepath, Path ) ):
+            raise TypeError("GridResult.plot: Argument 'filepath' must be a string or an instance of pathlib.Path.")
+    
+    if type( x_axis_parameter ) is not str:
+        raise TypeError("GridResult.plot: Argument 'x_axis_parameter' must be a string.")
+    
+    if not x_axis_parameter in parameter_names:
+        raise ValueError( f"GridResult.plot: Argument 'x_axis_parameter' must be the name of one of the parameters varied during the grid computation: '{parameter_names[0]}' and '{parameter_names[1]}'." )
+    
+    if parameter_names.index( x_axis_parameter ) == 0:
+        
+        x = parameter_values[ 0 ]
+        x_axis_title = official_param_names[ 0 ]
+        legend_title = official_param_names[ 1 ]
+        series = [ ( f"{parameter_values[ 1 ][ j ]:.4g}", [ grid[ i ][ j ] for i in range( len( parameter_values[ 0 ] ) ) ] ) for j in range( len( parameter_values[ 1 ] ) ) ]
+    
+    else:
+        
+        x = parameter_values[ 1 ]
+        x_axis_title = official_param_names[ 1 ]
+        legend_title = official_param_names[ 0 ]
+        series = [ ( f"{parameter_values[ 0 ][ j ]:.4g}", [ grid[ j ][ i ] for i in range( len( parameter_values[ 1 ] ) ) ] ) for j in range( len( parameter_values[ 0 ] ) ) ]
+    
+    colors = list( plt.cm.tab10.colors ) + [ "gold", "#1b3a5c" ]
+    
+    if len( series ) > len( colors ):
+        raise ValueError( f"GridResult.plot: The plot would need {len( series )} lines, but only {len( colors )} colors are available. Use the other parameter as 'x_axis_parameter', or use the method 'grid_2D_plot'." )
+    
+    with plt.ioff():
+        
+        if filepath is not None:
+            
+            # Set matplotlib to its default configuration
+            mpl.rcdefaults()
+        
+        if ax is None:
+            
+            ax_provided = False
+            dpi = 200 if filepath is not None else None
+            _, ax = plt.subplots( figsize = ( 8, 4.9 ), dpi = dpi, layout = "constrained" )
+        
+        else:
+            ax_provided = True
+        
+        for color, ( label, values ) in zip( colors, series ):
+            ax.plot( x, values, color = color, marker = "o", markersize = 5, label = label )
+        
+        ax.set_xlabel( x_axis_title )
+        ax.set_ylabel( y_label_name )
+        ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
+        
+        if not ax_provided:
+            ax.title.set_fontsize( 14 )
+            ax.xaxis.label.set_fontsize( 12 )
+            ax.yaxis.label.set_fontsize( 12 )
+            ax.tick_params( axis = "both", labelsize = 10 )
+            
+            # Avoid ticks such as 2.5 when all the parameter values are whole numbers
+            if all( float( value ).is_integer() for value in x ):
+                ax.locator_params( axis = "x", integer = True )
+        
+        # if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
+        #     ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
+        
+        if legend_outside or ( legend_outside is None and ( not ax_provided ) and _legend_covers_lines( ax, plot_legend ) ):
+            ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+        
+        # The legend makes the axes narrower, so the labels must be checked again
+        
+        # If the tick labels now overlap, the function should re-compute them
+        # according to the standard matplotlib's routine.
+        
+        # if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
+        #     ax.tick_params( axis = "x", labelrotation = 90 )
+        
+        if filepath is not None:
+            
+            filepath = _png_path( filepath )
+            
+            try:
+                plt.savefig( filepath, bbox_inches = 'tight' )
+            finally:
+                plt.close( ax.figure )
+        
+        else:
+            return ax

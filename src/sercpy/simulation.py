@@ -1260,6 +1260,19 @@ class GridResult:
                 raise KeyError(f"GridResult.get_result: Result name not found: {result_name}.")
         
         return result
+    
+    def plot(
+            
+            self,
+            result_name,
+            *,
+            filepath = None,
+            ax = None,
+            x_axis_parameter = None,
+            #rotate_xticks = None,
+            
+            
+            )
         
     def bar_plot( 
             
