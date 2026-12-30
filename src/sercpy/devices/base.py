@@ -369,7 +369,7 @@ class Device:
                 except:
                     raise TypeError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be a number or a pair of two different numbers.")
             if temp_normalization_range <= 0:
-                raise ValueError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' larger than zero.")
+                raise ValueError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be larger than zero.")
             
             self._temp_tolerance = relative_tolerance*temp_normalization_range
         
@@ -397,7 +397,7 @@ class Device:
                 except:
                     raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number or a pair of two different numbers.")
             if h_normalization_range <= 0:
-                raise ValueError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' larger than zero.")
+                raise ValueError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be larger than zero.")
             
             self._h_tolerance = relative_tolerance*h_normalization_range
         

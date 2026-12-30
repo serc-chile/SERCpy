@@ -1330,7 +1330,7 @@ class DemandProfile:
                     raise ValueError("Class DemandProfile: The lists within the list 'daily_demand_profiles' must have a length within the allowed values: 1, 2, 3, 4, 6, 8, 12, 24, and 48. All lists must have the same length." )
             
             if not (
-                    all( [ all( [ v >= 0 for v in profile ] ) ] for profile in value ) and
+                    all( v >= 0 for profile in value for v in profile ) and
                     sum( [ sum( profile ) for profile in value ] ) > 0 ):
                 raise ValueError("Class DemandProfile: All values within the argument 'daily_demand_profiles' must be >= 0. At least one of the values must be larger than zero.")
         
