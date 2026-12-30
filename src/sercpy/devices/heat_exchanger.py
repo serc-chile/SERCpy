@@ -8,6 +8,7 @@ Created on Wed Nov 11 16:07:23 2026
 from .base import Device, Outlet
 import numpy as np
 from ..units import get_unit_types, convert_units
+from ..core import _is_integer
 
 class HeatExchanger( Device ):
     r"""
@@ -442,8 +443,10 @@ class HeatExchanger( Device ):
             if not type( value ) is str:
                 raise TypeError("HeatExchanger: Argument 'flowrate_units' must be a string.")
             try:
-                assert get_unit_types( value ) in [ 'mass / time', 'volume / time' ]
+                unit_type = get_unit_types( value )
             except:
+                raise ValueError(f"HeatExchanger: Argument 'flowrate_units' (value: {value}) was not identified as a flowrate unit.")
+            if not ( unit_type in [ 'mass / time', 'volume / time' ] ):
                 raise ValueError(f"HeatExchanger: Argument 'flowrate_units' (value: {value}) was not identified as a flowrate unit.")
         
         if argument_name == "release_vapor":
@@ -460,11 +463,10 @@ class HeatExchanger( Device ):
                 raise ValueError("HeatExchanger: Argument 'vapor_tolerance' must be in the range 1e-8 <= vapor_tolerance <= 1e-1.")
         
         if argument_name == "max_iterations":
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            
+            if not _is_integer( value ):
                 raise TypeError("HeatExchanger: Argument 'max_iterations' must be an integer value.")
+            value = int( value )
                 
             if not ( value >= 3 and value <= 300 ):
                 raise ValueError("HeatExchanger: Argument 'max_iterations' must be in the range 3 <= max_iterations <= 300.")

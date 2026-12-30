@@ -13,6 +13,7 @@ from datetime import datetime
 import numpy as np
 from pvlib.solarposition import get_solarposition
 from ..config import get_api_key
+from..core import _is_integer
 from ..units import convert_units, get_unit_types
 from timezonefinder import timezone_at
 import warnings
@@ -1592,7 +1593,8 @@ class MeteoProfile:
                             data_start = True
                         elif data_start and line.strip():
                             line_list = line.split(',')
-                            assert len(line_list) == len(variable_list)
+                            if not ( len(line_list) == len(variable_list) ):
+                                raise TMYError("MeteoProfile.download_tmy: The downloaded data does not have the expected format.")
                             for i in range(len(variable_list)):
                                 if i == 0:
                                     data[variable_list[i]].append(line_list[i])
@@ -1865,25 +1867,17 @@ class MeteoProfile:
                 minute = datetime[ 'minute' ]
             except:
                 raise TypeError(f"MeteoProfile.get_conditions: {argument_name} is expected to have an attribute called 'minute'.")
-        
-        try:
-            assert month.is_integer()
-        except:
+                
+        if not _is_integer( month ):
             raise TypeError(f"MeteoProfile.get_conditions: Attribute 'month' of the { argument_name.lower() } must be an integer value.")
         
-        try:
-            assert day.is_integer()
-        except:
+        if not _is_integer( day ):
             raise TypeError(f"MeteoProfile.get_conditions: Attribute 'day' of the { argument_name.lower() } must be an integer value.")
         
-        try:
-            assert hour.is_integer()
-        except:
+        if not _is_integer( hour ):
             raise TypeError(f"MeteoProfile.get_conditions: Attribute 'hour' of the { argument_name.lower() } must be an integer value.")
         
-        try:
-            assert minute.is_integer()
-        except:
+        if not _is_integer( minute ):
             raise TypeError(f"MeteoProfile.get_conditions: Attribute 'minute' of the { argument_name.lower() } must be an integer value.")
         
         month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )
@@ -2157,8 +2151,10 @@ class MeteoProfile:
         if irradiance_units is not None:
             
             try:
-                assert get_unit_types( irradiance_units ) == 'power / area'
+                unit_type = get_unit_types( irradiance_units )
             except:
+                raise ValueError("MeteoProfile.get_conditions: Argument 'irradiance_units' was not recognized as valid units for irradiance.")
+            if not ( unit_type == 'power / area' ):
                 raise ValueError("MeteoProfile.get_conditions: Argument 'irradiance_units' was not recognized as valid units for irradiance.")
             
             for key in self.irradiance_columns:
@@ -2177,8 +2173,10 @@ class MeteoProfile:
                 temp_units = T_units
             
             try:
-                assert get_unit_types( temp_units ) == 'temperature'
+                unit_type = get_unit_types( temp_units )
             except:
+                raise ValueError("MeteoProfile.get_conditionss: Temperature units provided were not recognized as valid units for temperature.")
+            if not ( unit_type == 'temperature' ):
                 raise ValueError("MeteoProfile.get_conditionss: Temperature units provided were not recognized as valid units for temperature.")
             
             for key in self.temp_columns:
@@ -2191,8 +2189,10 @@ class MeteoProfile:
         if angle_units is not None:
             
             try:
-                assert get_unit_types( angle_units ) == 'angle'
+                unit_type = get_unit_types( angle_units )
             except:
+                raise ValueError("MeteoProfile.get_conditions: Argument 'angle_units' was not recognized as valid angle units.")
+            if not ( unit_type == 'angle' ):
                 raise ValueError("MeteoProfile.get_conditions: Argument 'angle_units' was not recognized as valid angle units.")
             
             for key in self.angle_columns:

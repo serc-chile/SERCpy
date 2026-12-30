@@ -285,8 +285,10 @@ class Pump( Device ):
                 raise TypeError("Pump: Argument 'flowrate_units' must be a string.")
                 
             try:
-                assert get_unit_types( value ) in [ 'volume / time', 'mass / time' ]
+                unit_type = get_unit_types( value )
             except:
+                raise ValueError(f"Pump: Argument 'flowrate_units' ( value specified: '{value}' ) was not recognized as a flowrate unit.")
+            if not ( unit_type in [ 'volume / time', 'mass / time' ] ):
                 raise ValueError(f"Pump: Argument 'flowrate_units' ( value specified: '{value}' ) was not recognized as a flowrate unit.")
         
         return value

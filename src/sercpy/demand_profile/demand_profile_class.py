@@ -18,6 +18,7 @@ from ..units import (
     UnitsError,  )
 from ..core import (
     
+    _is_integer,
     month_days,
     monthly_cummulated_days,
     month_names,
@@ -528,8 +529,10 @@ class DemandProfile:
             if consumption_units is None:
                 raise TypeError("Class DemandProfile: Argument 'consumption_units' must be provided when 'monthly_consumption' is provided.")
             try:
-                assert get_unit_types( consumption_units ) in [ 'mass', 'volume', 'energy' ]
+                unit_type = get_unit_types( consumption_units )
             except:
+                raise ValueError(f"Class DemandProfile: Argument 'consumption_units' (value provided: '{ consumption_units }') is not valid. The units provided must be energy units in the case of electric boilers, and mass or volume units for boilers that use any type of fuel.")
+            if not unit_type in [ 'mass', 'volume', 'energy' ]:
                 raise ValueError(f"Class DemandProfile: Argument 'consumption_units' (value provided: '{ consumption_units }') is not valid. The units provided must be energy units in the case of electric boilers, and mass or volume units for boilers that use any type of fuel.")
             self._monthly_heat_demand = self._heater.consumption_to_thermal_energy( monthly_consumption, consumption_units )
 
@@ -1073,13 +1076,15 @@ class DemandProfile:
         # E.g. To the input "04:30" the function returns 9
         def time_to_half_hours(time_string):
             
+            if not ( type(time_string) is str and ":" in time_string ):
+                raise ValueError("Function time_to_minute: input must be a string with format 'hh:mm', with 'hh' from '00' to '24' and 'mm' equal to '00' or '30'. '24:30' is not allowed.")
             try:
-                assert type(time_string) is str and ":" in time_string
                 hours, minutes = int(time_string.split(":")[0]), int(time_string.split(":")[1])
-                assert hours >= 0 and hours <= 24 and minutes in [0,30] and not ( hours == 24 and minutes == 30 )
-                result = 2*hours + 1*(minutes == 30)
             except:
                 raise ValueError("Function time_to_minute: input must be a string with format 'hh:mm', with 'hh' from '00' to '24' and 'mm' equal to '00' or '30'. '24:30' is not allowed.")
+            if not ( hours >= 0 and hours <= 24 and minutes in [0,30] and not ( hours == 24 and minutes == 30 ) ):
+                raise ValueError("Function time_to_minute: input must be a string with format 'hh:mm', with 'hh' from '00' to '24' and 'mm' equal to '00' or '30'. '24:30' is not allowed.")
+            result = 2*hours + 1*(minutes == 30)
             return result
         
         op_start = self._op_start
@@ -1266,16 +1271,18 @@ class DemandProfile:
                               "op_end_saturday",
                               "op_start_sunday",
                               "op_end_sunday" ]:
+            if not ( type(value) is str and ':' in value ):
+                raise ValueError(f"Class DemandProfile: {argument_name} must be a string with format 'hh:mm', with 'hh' from '00' to '24' and 'mm' equal to '00' or '30'. '24:30' is not allowed.")
             try:
-                assert type(value) is str and ':' in value
                 hour, minute = int( value.split(':')[0] ), int( value.split(':')[1] )
-                assert hour >= 0 and hour <= 24 and minute in [0, 30] and not (hour == 24 and minute == 30)
-                if argument_name.startswith( "op_start" ) and hour == 24:
-                    value = "00:00"
-                elif argument_name.startswith( "op_end" ) and hour == 0 and minute == 0:
-                    value = "24:00"
             except:
                 raise ValueError(f"Class DemandProfile: {argument_name} must be a string with format 'hh:mm', with 'hh' from '00' to '24' and 'mm' equal to '00' or '30'. '24:30' is not allowed.")
+            if not ( hour >= 0 and hour <= 24 and minute in [0, 30] and not (hour == 24 and minute == 30) ):
+                raise ValueError(f"Class DemandProfile: {argument_name} must be a string with format 'hh:mm', with 'hh' from '00' to '24' and 'mm' equal to '00' or '30'. '24:30' is not allowed.")
+            if argument_name.startswith( "op_start" ) and hour == 24:
+                value = "00:00"
+            elif argument_name.startswith( "op_end" ) and hour == 0 and minute == 0:
+                value = "24:00"
         
         if argument_name in [
                 "peak_demand_ratio_saturday",
@@ -1284,9 +1291,10 @@ class DemandProfile:
                 "daily_demand_ratio_sunday" ]:
             try:
                 value = float(value)
-                assert value >= 0
             except:
                 raise ValueError(f"Class DemandProfile: {argument_name} must be a value >= 0 convertible to type 'float'.")
+            if not value >= 0:
+                raise ValueError(f"Class DemandProfile: {argument_name} must be >= 0.")
                 
         if argument_name in [
                 "daily_demand_profile",
@@ -1295,35 +1303,35 @@ class DemandProfile:
             
             try:
                 value = list(value)
-                assert len( value ) in [1,2,3,4,6,8,12,24,48]
                 value = [ float( v ) for v in value ]
-                assert all( [ v >= 0 for v in value ] )
             except:
+                raise ValueError(f"Class DemandProfile: {argument_name} must be a list of values >= 0 convertible to type 'float'. Its length must be within the values: 1, 2, 3, 4, 6, 8, 12, 24, and 48.")
+            if not ( len( value ) in [ 1, 2, 3, 4, 6, 8, 12, 24, 48] ):
+                raise ValueError(f"Class DemandProfile: {argument_name} must be a list of values >= 0 convertible to type 'float'. Its length must be within the values: 1, 2, 3, 4, 6, 8, 12, 24, and 48.")
+            if not ( all( [ v >= 0 for v in value ] ) ):
                 raise ValueError(f"Class DemandProfile: {argument_name} must be a list of values >= 0 convertible to type 'float'. Its length must be within the values: 1, 2, 3, 4, 6, 8, 12, 24, and 48.")
         
         if argument_name == "daily_demand_profiles":
             
             try:
                 value = list(value)
-                assert len( value ) == 7
                 value = [ list( profile ) for profile in value ]
             except:
+                raise ValueError("Class DemandProfile: Argument 'daily_demand_profiles' must be a list of seven lists." )
+            if not ( len( value ) == 7 ):
                 raise ValueError("Class DemandProfile: Argument 'daily_demand_profiles' must be a list of seven lists." )
             
             try:
                 value = [ [ float( v ) for v in profile ] for profile in value ]
             except:
                 raise ValueError("Class DemandProfile: The values inside the lists inside 'daily_demand_profiles' must be convertible to type 'float'." )
-                
-            try:
-                assert len( value[ 0 ] ) in [ 1, 2, 3, 4, 6, 8, 12, 24, 48 ] and all( [ len( value[ i ] ) == len( value[ 0 ] ) for i in range( 1, len( value ) ) ] )
-            except:
-                raise ValueError("Class DemandProfile: The lists within the list 'daily_demand_profiles' must have a length within the allowed values: 1, 2, 3, 4, 6, 8, 12, 24, and 48. All lists must have the same length." )
             
-            try:
-                assert all( [ all( [ v >= 0 for v in profile ] ) ] for profile in value )
-                assert sum( [ sum( profile ) for profile in value ] ) > 0
-            except:
+            if not ( len( value[ 0 ] ) in [ 1, 2, 3, 4, 6, 8, 12, 24, 48 ] and all( [ len( value[ i ] ) == len( value[ 0 ] ) for i in range( 1, len( value ) ) ] ) ):
+                    raise ValueError("Class DemandProfile: The lists within the list 'daily_demand_profiles' must have a length within the allowed values: 1, 2, 3, 4, 6, 8, 12, 24, and 48. All lists must have the same length." )
+            
+            if not (
+                    all( [ all( [ v >= 0 for v in profile ] ) ] for profile in value ) and
+                    sum( [ sum( profile ) for profile in value ] ) > 0 ):
                 raise ValueError("Class DemandProfile: All values within the argument 'daily_demand_profiles' must be >= 0. At least one of the values must be larger than zero.")
         
         if argument_name == "weekly_demand_profile":
@@ -1331,8 +1339,9 @@ class DemandProfile:
             try:
                 value = list(value)
                 value = [ float( v ) for v in value ]
-                assert (48*7)%len(value) == 0
             except:
+                raise ValueError("Class DemandProfile: Argument 'weekly_demand_profile' must be a list of values convertible to type 'float', whose length must be a divisor of 336, or 336 itself.")
+            if not ( (48*7)%len(value) == 0 ):
                 raise ValueError("Class DemandProfile: Argument 'weekly_demand_profile' must be a list of values convertible to type 'float', whose length must be a divisor of 336, or 336 itself.")
         
         if argument_name == "fluid":
@@ -1344,12 +1353,14 @@ class DemandProfile:
             
             try:
                 value = list(value)
-                assert len(value) == 7
                 value = [ float(v) for v in value ]
-                assert all([ v >= 0 for v in value ]) and sum(value) > 0
             except:
                 raise ValueError("Class DemandProfile: Argument 'weekly_demand_factors' must be a list of values convertible to type 'float', all of which must be >= 0. At least one of them must be > 0.")
-        
+            if not (  len(value) == 7 ):
+                raise ValueError("Class DemandProfile: Argument 'weekly_demand_factors' must be a list of values convertible to type 'float', all of which must be >= 0. At least one of them must be > 0.")
+            if not ( all([ v >= 0 for v in value ]) and sum(value) > 0 ):
+                raise ValueError("Class DemandProfile: Argument 'weekly_demand_factors' must be a list of values convertible to type 'float', all of which must be >= 0. At least one of them must be > 0.")
+
         if argument_name in [
                 "monthly_heat_demand",
                 "monthly_consumption",
@@ -1357,34 +1368,34 @@ class DemandProfile:
                 ]:
             try:
                 value = list(value)
-                assert len(value) == 12
                 value = [ float(v) for v in value ]
-                assert all([ v >= 0 for v in value ]) and sum(value) > 0
             except:
+                raise ValueError(f"Class DemandProfile: Argument '{argument_name}' must be a list of values convertible to type 'float', all of which must be >= 0. At least one of them must be > 0.")
+            if not ( len(value) == 12 ):
+                raise ValueError(f"Class DemandProfile: Argument '{argument_name}' must be a list of values convertible to type 'float', all of which must be >= 0. At least one of them must be > 0.")
+            if not ( all([ v >= 0 for v in value ]) and sum(value) > 0 ):
                 raise ValueError(f"Class DemandProfile: Argument '{argument_name}' must be a list of values convertible to type 'float', all of which must be >= 0. At least one of them must be > 0.")
                 
         if argument_name  == "T_set":
             temp_limits = [ 25, 150 ]
             try:
                 value = float(value)
-                assert value >= temp_limits[0] and value <= temp_limits[1]
                 value = [ value ]*12
-            except TypeError:
+            except:
                 try:
                     value = list(value)
                     value = [ float(v) for v in value ]
-                    assert all([ v >= temp_limits[0] and v <= temp_limits[1] for v in value ])
                 except:
                     raise TypeError(f"Class DemandProfile: {argument_name} must be a numeric value in the range {temp_limits[0]} <= T <= {temp_limits[1]}, or a list of 12 values in the same range.")
-            except AssertionError:
-                raise ValueError(f"Class DemandProfile: {argument_name} must be a numeric value in the range {temp_limits[0]} <= T <= {temp_limits[1]}, or a list of 12 values in the same range.")
+            
+            if not ( all( [ v >= temp_limits[0] and v <= temp_limits[1] for v in value ] ) ):
+                raise TypeError(f"Class DemandProfile: {argument_name} must be a numeric value in the range {temp_limits[0]} <= T <= {temp_limits[1]}, or a list of 12 values in the same range.")
         
         if argument_name == "T_in":
             temp_limits = [ 2, 130 ]
             
             try:
                 value = float(value)
-                assert value >= temp_limits[0] and value <= temp_limits[1]
                 value = [ value ]*12
             except:
                 try:
@@ -1403,7 +1414,7 @@ class DemandProfile:
                 if len( value ) != 12:
                     raise ValueError("Class DemandProfile: Argument 'T_in' must be either a floating point value, or a list of 12 values, or the string 'mains'.")
                 if not all( [ v >= temp_limits[0] and v <= temp_limits[1] for v in value ] ):
-                    raise ValueError("Class DemandProfile: The value of T_in must be in the range 2 °C <= T_in <= 130 °C")
+                    raise ValueError(f"Class DemandProfile: The value of T_in must be in the range {temp_limits[0]} <= T <= {temp_limits[1]}")
             else:
                 assert type( value ) is str
                 assert value == 'mains'
@@ -1412,16 +1423,23 @@ class DemandProfile:
             if ( not callable(value) ) or value is None or value == "auto":
                 try:
                     value = float(value)
-                    assert value >= 0 and value <= 3
                 except:
                     raise ValueError("Class DemandProfile: Tamb_dependence must be either a callable function, a numeric value between 0 and 3, the string 'auto', or None.")
-        
+                if not ( value >= 0 and value <= 3 ):
+                    raise ValueError("Class DemandProfile: Tamb_dependence must be either a callable function, a numeric value between 0 and 3, the string 'auto', or None.")
+                
         if argument_name == "Tamb_profile":
             try:
                 value = [ float(v) for v in value ]
-                assert all([ v >= -50 and v <= 60 for v in value ])
-                assert len( value ) == 365 or len( value )%365 == 0
             except:
+                raise ValueError("Class DemandProfile: Tamb_profile must be a list of numberic values between -50 and 60, whose length must be equal to 365 or a multiple of that number.")
+            if not (
+                    
+                    all([ v >= -50 and v <= 60 for v in value ]) and
+                    len( value ) == 365 or len( value )%365 == 0
+                    
+                    ):
+                
                 raise ValueError("Class DemandProfile: Tamb_profile must be a list of numberic values between -50 and 60, whose length must be equal to 365 or a multiple of that number.")
         
         if argument_name == "heat_demand_units":
@@ -1430,8 +1448,10 @@ class DemandProfile:
             except:
                 raise ValueError("Class DemandProfile: Argument 'heat_demand_units' must be convertible to string.")
             try:
-                assert get_unit_types( value ) == 'energy'
+                unit_type = get_unit_types( value )
             except:
+                raise ValueError("Class DemandProfile: Argument 'heat_demand_units' must correspond to a unit of energy.")
+            if not unit_type == 'energy':
                 raise ValueError("Class DemandProfile: Argument 'heat_demand_units' must correspond to a unit of energy.")
         
         if argument_name == "smooth_Tamb_profile":
@@ -1560,8 +1580,10 @@ class DemandProfile:
             
         if temp_units is not None:
             try:
-                assert get_unit_types( temp_units ) == 'temperature'
+                unit_type = get_unit_types( temp_units )
             except:
+                raise TypeError(f"DemandProfile.define_temp_to_factor_func: Argument 'temp_units' ({temp_units}) is not valid.")
+            if not ( unit_type == 'temperature' ):
                 raise TypeError(f"DemandProfile.define_temp_to_factor_func: Argument 'temp_units' ({temp_units}) is not valid.")
         
         if not ( dependence_coeff >= 0 and dependence_coeff <= 3 ):
@@ -1692,8 +1714,10 @@ class DemandProfile:
         
         try:
             monthly_heat_demand = [ float( value ) for value in monthly_heat_demand ]
-            assert len( monthly_heat_demand ) == 12
         except:
+            raise ValueError("DemandProfile.compute_Tamb_dependence: Argument 'monthly_heat_demand' must be a list (or similar) with length 12.")
+        
+        if not ( len( monthly_heat_demand ) == 12 ):
             raise ValueError("DemandProfile.compute_Tamb_dependence: Argument 'monthly_heat_demand' must be a list (or similar) with length 12.")
         
         try:
@@ -1706,16 +1730,19 @@ class DemandProfile:
         else:
             try:
                 epsilon_fraction = float( epsilon_fraction )
-                assert epsilon_fraction >= 0
             except:
+                raise ValueError( "DemandProfile.compute_Tamb_dependence: 'epsilon_fraction' must be convertible to float. Its value must be >= 0." )
+            
+            if not epsilon_fraction >= 0:
                 raise ValueError( "DemandProfile.compute_Tamb_dependence: 'epsilon_fraction' must be convertible to float. Its value must be >= 0." )
         
         if monthly_T_in is not None and monthly_T_set is not None:
             try:
                 monthly_T_in = [ float( value ) for value in monthly_T_in ]
                 monthly_T_set = [ float( value ) for value in monthly_T_set ]
-                assert len( monthly_T_in ) == 12 and len( monthly_T_set ) == 12
             except:
+                raise ValueError( "DemandProfile.compute_Tamb_dependence: Arguments 'monthly_T_in' and 'monthly_T_set' must be lists of 12 numeric values.")
+            if not ( len( monthly_T_in ) == 12 and len( monthly_T_set ) == 12 ):
                 raise ValueError( "DemandProfile.compute_Tamb_dependence: Arguments 'monthly_T_in' and 'monthly_T_set' must be lists of 12 numeric values.")
             if not all( [ monthly_T_in[i] <  monthly_T_set[i] for i in range( 12 ) ] ):
                 raise ValueError("DemandProfile.compute_Tamb_dependence: The values of 'monthly_T_in' must be smaller than the values of 'monthly_T_set'.")
@@ -1729,8 +1756,10 @@ class DemandProfile:
             
         if temp_units is not None:
             try:
-                assert get_unit_types( temp_units ) == 'temperature'
+                unit_type = get_unit_types( temp_units )
             except:
+                raise TypeError(f"DemandProfile.compute_Tamb_dependence: Argument 'temp_units' ({temp_units}) is not valid.")
+            if not ( unit_type == 'temperature' ):
                 raise TypeError(f"DemandProfile.compute_Tamb_dependence: Argument 'temp_units' ({temp_units}) is not valid.")
             
         if not ( temp_units is None or temp_units in [ 'C', '°C' ] ):
@@ -2039,24 +2068,17 @@ class DemandProfile:
             except:
                 raise TypeError("DemandProfile.get_demand_conditions: Argument 'time' must either be a pandas.DatetimeIndex (multiple times) or have an attribute called 'minute' (for single instants in time).")
         
-        try:
-            assert month.is_integer()
-        except:
+        
+        if not _is_integer( month ):
             raise TypeError("DemandProfile.get_demand_conditions: Attribute 'month' of argument 'time' must be an integer value.")
         
-        try:
-            assert day.is_integer()
-        except:
+        if not _is_integer( day ):
             raise TypeError("DemandProfile.get_demand_conditions: Attribute 'day' of argument 'time' must be an integer value.")
         
-        try:
-            assert hour.is_integer()
-        except:
+        if not _is_integer( hour ):
             raise TypeError("DemandProfile.get_demand_conditions: Attribute 'hour' of argument 'time' must be an integer value.")
         
-        try:
-            assert minute.is_integer()
-        except:
+        if not _is_integer( minute ):
             raise TypeError("DemandProfile.get_demand_conditions: Attribute 'minute' of argument 'time' must be an integer value.")
         
         month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )
@@ -2219,8 +2241,10 @@ class DemandProfile:
         if flowrate_units is not None:
             
             try:
-                assert get_unit_types( flowrate_units ) in [ 'mass / time', 'volume / time' ]
+                unit_type = get_unit_types( flowrate_units )
             except:
+                raise ValueError("DemandProfile.get_demand_conditions: Argument 'flowrate_units' was not recognized as valid units for flowrate.")
+            if not ( unit_type in [ 'mass / time', 'volume / time' ] ):
                 raise ValueError("DemandProfile.get_demand_conditions: Argument 'flowrate_units' was not recognized as valid units for flowrate.")
             
             if type( flowrate ) is list:
@@ -2253,8 +2277,10 @@ class DemandProfile:
         if power_units is not None:
             
             try:
-                assert get_unit_types( power_units ) == 'power'
+                unit_type = get_unit_types( power_units )
             except:
+                raise ValueError("DemandProfile.get_demand_conditions: Argument 'power_units' was not recognized as valid units for power.")
+            if not ( unit_type  == 'power' ):
                 raise ValueError("DemandProfile.get_demand_conditions: Argument 'power_units' was not recognized as valid units for power.")
             
             demanded_power = convert_units(demanded_power, 'W', power_units)
@@ -2271,8 +2297,10 @@ class DemandProfile:
                 temp_units = T_units
                 
             try:
-                assert get_unit_types( temp_units ) == 'temperature'
+                unit_type = get_unit_types( temp_units )
             except:
+                raise ValueError("DemandProfile.get_demand_conditions: Temperature units provided were not recognized as valid units for temperature.")
+            if not ( unit_type == 'temperature' ):
                 raise ValueError("DemandProfile.get_demand_conditions: Temperature units provided were not recognized as valid units for temperature.")
             
             T_in = convert_units(T_in, '°C', temp_units)

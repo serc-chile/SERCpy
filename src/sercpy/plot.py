@@ -466,12 +466,13 @@ def _fit_width_to_ratio( ax, ratio ):
     """
     Adjust the width of a figure so that its main axes have a given
     width-to-height ratio. The height of the figure is not modified.
-
+    
     Parameters
     ----------
     ax : matplotlib.axes.Axes
         Axes whose proportions are adjusted. Their figure must use the
         "constrained" layout.
+    
     ratio : float
         Wanted ratio between the width and the height of the axes, not
         including labels, title or color bar.
@@ -488,6 +489,39 @@ def _fit_width_to_ratio( ax, ratio ):
         if abs( excess ) < 0.005:
             break
         fig.set_figwidth( fig.get_figwidth() + excess )
+
+def _grid_labels_fit( ax, cbar ):
+    """
+    Determine whether the texts of a 2D grid plot fit in the space available.
+    
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes that contain the grid.
+    
+    cbar : matplotlib.colorbar.Colorbar
+        Color bar of the grid.
+    
+    Returns
+    -------
+    bool
+        `True` if the title is not longer than the horizontal axis, every axis
+        label (including the color bar's) multiplied by 1.05 is shorter than
+        its axis, and the tick labels of the horizontal axis do not overlap.
+    """
+    
+    # The sizes are only known after the figure is laid out
+    ax.figure.draw_without_rendering()
+    
+    grid_box = ax.get_window_extent()
+    cbar_box = cbar.ax.get_window_extent()
+    
+    return bool(
+        ax.title.get_window_extent().width <= grid_box.width
+        and 1.05 * ax.xaxis.label.get_window_extent().width < grid_box.width
+        and 1.05 * ax.yaxis.label.get_window_extent().height < grid_box.height
+        and 1.05 * cbar.ax.yaxis.label.get_window_extent().height < cbar_box.height
+        and not _x_labels_overlap( ax ) )
 
 @mpl.rc_context()
 def _grid_2D_plot(
@@ -520,7 +554,16 @@ def _grid_2D_plot(
             cmap = plt.get_cmap( cmap ).copy()
     
     max_ticks = 12
-    max_ratio = 1.6                               # maximum width/height ratio of the grid
+    max_ratio = 1.8                               # maximum width/height ratio of the grid
+    
+    # Font sizes used when the elements are small. They are the minimum allowed
+    base_title_size = 14
+    base_label_size = 12                          # axis and color bar labels
+    base_tick_size = 10                           # axis and color bar ticks
+    
+    # The font sizes grow as ( square_size / base_square_size )**font_exponent
+    base_square_size = 0.5                        # [in]
+    font_exponent = 0.3
     
     values_y, values_x = parameter_values
     label_y, label_x = label_1, label_2
@@ -564,23 +607,55 @@ def _grid_2D_plot(
         ax.set_xlabel( label_x )
         ax.set_title( title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
-        if not ax_provided:
-            ax.title.set_fontsize( 14 )
-            ax.xaxis.label.set_fontsize( 12 )
-            ax.yaxis.label.set_fontsize( 12 )
-            ax.tick_params( axis = "both", labelsize = 10 )
+        if ax_provided:
             
-            cbar.ax.yaxis.label.set_fontsize( 12 )
-            cbar.ax.tick_params( labelsize = 10 )
-            
-            _fit_width_to_ratio( ax, ratio )
+            if rotate_xticks:
+                ax.tick_params( axis = "x", labelrotation = 90 )
         
-        if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
-            ax.tick_params( axis = "x", labelrotation = 90 )
+        else:
             
-            if not ax_provided:
-                # Rotated labels take more height, so the width must be corrected
+            def set_font_factor( factor ):
+                # The same factor is used for every text, so the ratios between
+                # their font sizes are constant
+                ax.title.set_fontsize( base_title_size * factor )
+                for axis in [ ax.xaxis, ax.yaxis, cbar.ax.yaxis ]:
+                    axis.label.set_fontsize( base_label_size * factor )
+                ax.tick_params( axis = "both", labelsize = base_tick_size * factor )
+                cbar.ax.tick_params( labelsize = base_tick_size * factor )
+                
+                # The texts' size affects the space left for the grid
                 _fit_width_to_ratio( ax, ratio )
+            
+            set_font_factor( 1 )
+            
+            # The rotation is decided with the minimum font sizes, so that
+            # enlarging the texts never causes it
+            if rotate_xticks or ( rotate_xticks is None and _x_labels_overlap( ax ) ):
+                ax.tick_params( axis = "x", labelrotation = 90 )
+                _fit_width_to_ratio( ax, ratio )
+            
+            # Geometric mean of the sides of the grid's elements [in]
+            box = ax.get_window_extent()
+            element_area = box.width * box.height / ( len( values_x ) * len( values_y ) )
+            square_size = np.sqrt( element_area ) / ax.figure.dpi
+            
+            factor = max( square_size / base_square_size, 1 )**font_exponent
+            
+            if factor > 1:
+                set_font_factor( factor )
+                
+                if not _grid_labels_fit( ax, cbar ):
+                    # Find the largest factor for which the texts fit. If there
+                    # is none, the minimum font sizes are used
+                    lower, upper = 1, factor
+                    while upper - lower > 0.01:
+                        middle = ( lower + upper ) / 2
+                        set_font_factor( middle )
+                        if _grid_labels_fit( ax, cbar ):
+                            lower = middle
+                        else:
+                            upper = middle
+                    set_font_factor( lower )
         
         if filepath is not None:
             filepath = _png_path( filepath )

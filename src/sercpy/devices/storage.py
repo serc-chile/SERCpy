@@ -7,6 +7,7 @@ Created on Wed Nov  4 21:27:10 2026
 
 from .base import Device, Outlet
 from ..fluids import Fluid
+from ..core import _is_integer
 import numpy as np
 from bisect import bisect
 
@@ -379,13 +380,13 @@ class StorageTank( Device ):
             self._max_iterations = 30
         else:
             self._max_iterations = self._validate_argument( "max_iterations", max_iterations )
-        
-        try:
-            self._fluid_cp = self._stored_fluid.cp_ref
-            self._fluid_thermal_conductivity = self._stored_fluid.k_ref
-            self._fluid_density = self._stored_fluid.D_ref
-        except AttributeError:
+            
+        if self._stored_fluid.cp_ref is None:
             raise AttributeError("StorageTank: stored_fluid does not have reference properties. Parameter 'T_ref' must be provided when initializing the 'Fluid' instance.")
+        
+        self._fluid_cp = self._stored_fluid.cp_ref
+        self._fluid_thermal_conductivity = self._stored_fluid.k_ref
+        self._fluid_density = self._stored_fluid.D_ref
         
         node_mass = self._fluid_density * self._volume / self._n_nodes
         self._node_thermal_capacity = node_mass * self._fluid_cp
@@ -982,11 +983,10 @@ class StorageTank( Device ):
                 
         if parameter_name == 'n_nodes':
             
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            if not _is_integer( value ):
                 raise TypeError("StorageTank: 'n_nodes' must be an integer value.")
+            value = int( value )
+                
                 
             if not value >= 1:
                 raise ValueError("StorageTank: 'n_nodes' must be >= 1.")
@@ -994,10 +994,11 @@ class StorageTank( Device ):
         if parameter_name ==  "io_relative_heights":
             
             try:
-                value = [ v for v in value ]
-                assert all([ len( v ) == 2 for v in value ])
-                value = [ [ v[0], v[1] ] for v in value ]
+                value = [ list( v ) for v in value ]
             except:
+                raise ValueError("StorageTank: Parameter 'io_relative_heights' does not match the expected format: [ [ input_height_1, output_height_1 ], [ input_height_2, output_height_2 ], ... ].")
+            
+            if not ( all([ len( v ) == 2 for v in value ]) ):
                 raise ValueError("StorageTank: Parameter 'io_relative_heights' does not match the expected format: [ [ input_height_1, output_height_1 ], [ input_height_2, output_height_2 ], ... ].")
             
             try:
@@ -1022,8 +1023,9 @@ class StorageTank( Device ):
             except TypeError:
                 try:
                     value = [ float(v) for v in value ]
-                    assert len( value ) == self._n_nodes
                 except:
+                    raise ValueError( "StorageTank: Parameter 'initial_temperature' must be a single numeric value or a list of numeric values. In the latter case, its length must be equal to n_nodes." )
+                if not ( len( value ) == self._n_nodes ):
                     raise ValueError( "StorageTank: Parameter 'initial_temperature' must be a single numeric value or a list of numeric values. In the latter case, its length must be equal to n_nodes." )
                 
         if parameter_name == "inlet_mode":
@@ -1055,11 +1057,9 @@ class StorageTank( Device ):
                 raise ValueError("StorageTank: Parameter 'internal_tolerance' must be in the range 1e-8 - 1e-1.")
         
         if parameter_name == "max_iterations":
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            if not _is_integer( value ):
                 raise TypeError("StorageTank: Parameter 'max_iterations' must be an integer value.")
+            value = int( value )
             
             if not ( value >= 3 and value <= 300 ):
                 raise ValueError("StorageTank: Parameter 'max_iterations' must be in the range 3 <= max_iterations <= 300.")
@@ -1495,13 +1495,14 @@ class StorageTank( Device ):
         for name in kwargs:
             if name.startswith( "controller" ):
                 raise TypeError("StorageTank.set_connections: StorageTank instances do not expect a controller.")
+            name_split = name.split( '_' )
+            if not ( len( name_split ) == 2 and name_split[0] == 'inlet' ):
+                raise TypeError(f"StorageTank.set_connections: Unexpected argument '{name}'. Arguments must have the format 'inlet_<i>' where <i> represents an integer value from 1 to the number of inlets of the tank.")
             try:
-                name_split = name.split( '_' )
-                assert len( name_split ) == 2
-                assert name_split[0] == 'inlet'
                 inlet_number = int( name_split[1] )
-                assert inlet_number >= 1 and inlet_number <= n_inlets
             except:
+                raise TypeError(f"StorageTank.set_connections: Unexpected argument '{name}'. Arguments must have the format 'inlet_<i>' where <i> represents an integer value from 1 to the number of inlets of the tank.")
+            if not ( inlet_number >= 1 and inlet_number <= n_inlets ):
                 raise TypeError(f"StorageTank.set_connections: Unexpected argument '{name}'. Arguments must have the format 'inlet_<i>' where <i> represents an integer value from 1 to the number of inlets of the tank.")
         
         super().set_connections( **kwargs )

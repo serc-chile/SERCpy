@@ -7,6 +7,7 @@ Created on Thu Sep 24 09:42:44 2026
 
 import numpy as np
 from ..fluids import Fluid
+from ..core import _is_integer
 from .base import Device, Outlet
 import warnings
 from scipy.interpolate import RegularGridInterpolator
@@ -69,8 +70,9 @@ def _to_array( array_like_or_number ):
     except:
         try:
             array = np.array( array_like_or_number )
-            assert len( array ) >= 1
         except:
+            raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.")
+        if not len( array ) >= 1:
             raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.")
     if array.ndim > 1:
         shape = array.shape
@@ -452,9 +454,7 @@ class SolarCollector:
             return None
         
         if argument_name == 'model_name':
-            try:
-                value = str(value)
-            except:
+            if not type( value) is str:
                 raise TypeError("SolarCollector: Argument 'model_name' must be a string.")
         
         if argument_name in [  
@@ -498,9 +498,9 @@ class SolarCollector:
                 
                 try:
                     value = [ float(v) for v in value ]
-                    assert all( [ v >= 0 and v <= 1 for v in value ] )
-                    assert value[0] == 1 and value[-1] == 0
                 except:
+                    raise ValueError("SolarCollector: If argument 'IAM' is a list, it must be a list of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
+                if not ( all( [ v >= 0 and v <= 1 for v in value ] ) and value[0] == 1 and value[-1] == 0 ):
                     raise ValueError("SolarCollector: If argument 'IAM' is a list, it must be a list of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
             
             elif type(value) is dict:
@@ -514,9 +514,9 @@ class SolarCollector:
                         IAM_list = value[ component_name ]
                         try:
                             IAM_list = [ float(v) for v in IAM_list ]
-                            assert all( [ v >= 0 and v <= 1 for v in IAM_list ] )
-                            assert IAM_list[0] == 1 and IAM_list[-1] == 0
                         except:
+                            raise ValueError("SolarCollector: If argument 'IAM' is a dictionary containing 'Kl' and 'Kt', both components must be lists of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
+                        if not ( all( [ v >= 0 and v <= 1 for v in IAM_list ] ) and IAM_list[0] == 1 and IAM_list[-1] == 0 ):
                             raise ValueError("SolarCollector: If argument 'IAM' is a dictionary containing 'Kl' and 'Kt', both components must be lists of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
                         value[ component_name ] = IAM_list
                 else:
@@ -1982,31 +1982,25 @@ class SolarField( Device ):
                 raise ValueError("SolarField: Argument 'coll_azimuth' must be in the range 0 <= coll_azimuth < 360.")
         
         if argument_name == 'total_colls':
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            if not _is_integer( value ):
                 raise TypeError("SolarField: Argument 'total_colls' must be an integer value.")
+            value = int( value )
                 
             if not value >= 1:
                 raise ValueError("SolarField: Argument 'total_colls' must be >= 1.")
                 
         if argument_name == "colls_in_series":
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            if not _is_integer( value ):
                 raise TypeError("SolarField: Argument 'colls_in_series' must be an integer value.")
+            value = int( value )
                 
             if not value >= 1:
                 raise ValueError("SolarField: Argument 'colls_in_series' must be >= 1.")
                 
         if argument_name == "non_shadeable_colls":
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            if not _is_integer( value ):
                 raise TypeError("SolarField: Argument 'non_shadeable_colls' must be an integer value.")
+            value = int( value )
                 
             if not value >= 0:
                 raise ValueError("SolarField: Argument 'non_shadeable_colls' must be >= 0.")
@@ -2022,20 +2016,18 @@ class SolarField( Device ):
         
         if argument_name == 'coll_disposition':
             
-            try:
-                value = str(value).upper()
-            except:
+            if not ( type( value ) is str ):
                 raise TypeError("SolarField: Argument 'coll_disposition' must a string.")
+            value = value.upper()
             
             if not value in [ 'HORIZONTAL', 'VERTICAL', 'LANDSCAPE', 'PORTRAIT' ]:
                 raise ValueError("SolarField: Argument 'coll_disposition' must be one of the strings: 'horizontal', 'vertical', 'landscape', or 'portrait'.")
         
         if argument_name == 'tube_direction':
             
-            try:
-                value = str(value).upper()
-            except:
+            if not ( type( value ) is str ):
                 raise TypeError("SolarField: Argument 'tube_direction' must a string.")
+            value = value.upper()
             
             if not value in [ 'HORIZONTAL', 'VERTICAL', 'TILTED' ]:
                 raise ValueError("SolarField: Argument 'tube_direction' must be one of the strings: 'horizontal', 'vertical', or 'tilted'.")
@@ -2049,16 +2041,14 @@ class SolarField( Device ):
                 raise TypeError(f"SolarField: Argument '{argument_name}' must be larger than zero.")
                 
         if argument_name == 'clear_horizon':
-            try:
-                value = bool(value)
-            except:
-                raise TypeError("SolarField: Argument 'clear_horizon' must be convertible to a boolean value.")
+            if not ( type( value ) is bool or value in [ 0, 1 ] ):
+                raise TypeError("SolarField: Argument 'clear_horizon' must be a boolean value.")
+            value = bool(value)
                 
         if argument_name == 'release_vapor':
-            try:
-                value = bool( value )
-            except:
-                raise TypeError("SolarField: Argument 'release_vapor' must be convertible to a boolean value.")
+            if not ( type( value ) is bool or value in [ 0, 1 ] ):
+                raise TypeError("SolarField: Argument 'release_vapor' must be a boolean value.")
+            value = bool( value )
         
         if argument_name == 'vapor_tolerance':
             try:
@@ -2069,12 +2059,10 @@ class SolarField( Device ):
                 raise ValueError("SolarField: Argument 'vapor_tolerance' must be in the range 1e-8 <= vapor_tolerance <= 1e-1.")
                 
         if argument_name == 'max_iterations':
-            try:
-                assert value.is_integer()
-                value = int( value )
-            except:
+            if not _is_integer( value ):
                 raise TypeError("SolarField: Argument 'max_iterations' must be an integer value.")
-                
+            value = int( value )
+            
             if not ( value >= 3 and value <= 300 ):
                 raise ValueError("SolarField: Argument 'max_iterations' must be in the range 3 <= max_iterations <= 300.")
         
@@ -2600,7 +2588,7 @@ class SolarField( Device ):
         Q_useful_control = flowrate * ( h_out - state_in.h )
         try:
             assert abs( Q_useful_total - Q_useful_control ) / Q_useful_control < 1e-5
-        except:
+        except ZeroDivisionError:
             assert abs( Q_useful_total - Q_useful_control ) < 1e-5
         
         state_out = state_in.fluid.state( h = h_out )

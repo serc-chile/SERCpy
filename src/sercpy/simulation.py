@@ -6,6 +6,7 @@ Created on Tue Oct 27 15:44:20 2026
 """
 
 import pandas as pd
+from .core import _is_integer
 from .operating_conditions.operating_conditions_class import OperatingConditions, NonValidMinute
 from .devices.base import SystemInlet, Device
 from .devices.solar_module import SolarField
@@ -630,14 +631,15 @@ class Simulation:
         </simulation/simulationresult_methods/record_results>`. See the **Examples**
         section for further clarification.
     
-    max_iterations : int
-        Maximum number of allowed iterations per time step.
+    max_iterations : int, optional
+        Maximum number of allowed iterations per time step. If not provided,
+        it defaults to `100`.
     
-    relative_tolerance : float
+    relative_tolerance : float, optional
         Value used to set the convergence criteria of the devices that have not
-        been assigned this feature yet. See the method
-        :doc:`Device.set_convergence_criteria
-        </devices/device_methods/set_convergence_criteria>`
+        been assigned this feature yet. If not provided, it defaults to `1e-3`.
+        See the method :doc:`Device.set_convergence_criteria
+        </devices/device_methods/set_convergence_criteria>`.
         
     Attributes
     ----------
@@ -726,7 +728,13 @@ class Simulation:
     
     """
     
-    def __init__( self, operating_conditions, devices_list, time_step_recording_function, max_iterations, relative_tolerance = None ):
+    def __init__( self,
+                 
+                 operating_conditions,
+                 devices_list,
+                 time_step_recording_function,
+                 max_iterations = None,
+                 relative_tolerance = None ):
         
         class_name = self.__class__.__name__
         
@@ -742,9 +750,10 @@ class Simulation:
         if not callable( time_step_recording_function ):
             raise TypeError("Simulation: Argument 'time_step_recording_function' must be a callable object.")
         
-        try:
-            assert max_iterations.is_integer()
-        except:
+        if max_iterations is None:
+            max_iterations = 100
+            
+        if not _is_integer( max_iterations ):
             raise TypeError("Simulation: Argument 'max_iterations' must be an integer value.")
         
         if relative_tolerance is None:
@@ -861,9 +870,7 @@ class Simulation:
         It is the value provided at initialization with the
         same parameter name.
         """
-        try:
-            assert value.is_integer()
-        except:
+        if not _is_integer( value ):
             raise TypeError("Simulation: Attribute 'max_iterations' must be an integer value.")
         value = int( value )
         self._max_iterations = value
@@ -1047,9 +1054,8 @@ class Simulation:
         
         if pre_heating_days is None:
             pre_heating_days = 0
-        try:
-            assert pre_heating_days.is_integer()
-        except:
+        
+        if not _is_integer( pre_heating_days ):
             raise TypeError(f"{class_name}.run: Argument 'pre_heating_days' must be an integer value.")
         pre_heating_days = int( pre_heating_days )
         if not pre_heating_days >= 0:
@@ -1152,12 +1158,12 @@ def result_data( result_name, ref_amount, consumption_units = None ):
         else:
             factor = 1e-6
             units = 'GWh'
-        return factor_kWh * factor, f"Solar contribution [{units}]", "Energy provided by the solar thermal system"
+        return factor_kWh * factor, f"Energy contributed [{units}]", "Solar contribution"
     if result_name == "emissions_reduction":
         if ref_amount < 5000:
-            return 1, "Emissions reduction [CO2 kg]", "Emissions mitigated by the solar thermal system"
+            return 1, "Emissions reduction [CO2 kg]", "Emissions mitigated"
         else:
-            return 1/1000, "Emissions reduction [CO2 tonne]", "Emissions mitigated by the solar thermal system"
+            return 1/1000, "Emissions reduction [CO2 tonne]", "Emissions mitigated"
     if result_name == "consumption_reduction":
         assert consumption_units in [ "J", "kg" ]
         if consumption_units == "J":
@@ -2020,9 +2026,7 @@ class HeatingSystem1( Simulation ):
         if max_iterations is None:
             max_iterations = 400
         else:
-            try:
-                assert max_iterations.is_integer()
-            except:
+            if not _is_integer( max_iterations ):
                 raise TypeError("HeatingSystem1: Argument 'max_iterations' must be an integer value.")
             max_iterations = int( max_iterations )
             if not ( max_iterations >= 10 and max_iterations <= 1000 ):
@@ -2218,10 +2222,8 @@ class HeatingSystem1( Simulation ):
                 "time_step_min",
                 "tank_n_nodes", ]:
             
-            try:
-                assert value.is_integer()
-            except:
-                raise TypeError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be convertible to type 'float'.")
+            if not _is_integer( value ):
+                raise TypeError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must an integer value.")
             value = int( value )
             if not value > 0:
                 raise ValueError(f"HeatingSystem1.compute_grid: '{parameter_name}' values must be > 0.")

@@ -479,8 +479,11 @@ class ProfileApp(tk.Tk):
         if use_total_demand:
             try:
                 multiplier = float(self.total_demand_var.get())
-                assert multiplier > 0
-            except (ValueError, AssertionError):
+            except ValueError:
+                self.status_var.set('Invalid "Total" value -- please enter a number greater than 0.')
+                return
+            
+            if not multiplier > 0:
                 self.status_var.set('Invalid "Total" value -- please enter a number greater than 0.')
                 return
 

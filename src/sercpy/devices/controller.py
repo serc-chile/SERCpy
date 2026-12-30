@@ -474,8 +474,9 @@ class LoadTempController( Controller ):
         if iteration_cycle is not None:
             try:
                 iteration_cycle = [ value for value in iteration_cycle ]
-                assert all([ type( value ) is bool or value in [ 0, 1 ] for value in iteration_cycle ])
             except:
+                raise TypeError("LoadTempController: Argument 'iteration_cycle' must be a list of boolean values.")
+            if not ( all([ type( value ) is bool or value in [ 0, 1 ] for value in iteration_cycle ]) ):
                 raise TypeError("LoadTempController: Argument 'iteration_cycle' must be a list of boolean values.")
                 
         # Assign attributes
@@ -902,8 +903,9 @@ class TankChargeController( Controller ):
         if iteration_cycle is not None:
             try:
                 iteration_cycle = [ value for value in iteration_cycle ]
-                assert all([ type( value ) is bool or value in [ 0, 1 ] for value in iteration_cycle ])
             except:
+                raise TypeError("LoadTempController: Argument 'iteration_cycle' must be a list of boolean values.")
+            if not ( all([ type( value ) is bool or value in [ 0, 1 ] for value in iteration_cycle ]) ):
                 raise TypeError("LoadTempController: Argument 'iteration_cycle' must be a list of boolean values.")
         
         ## Assign attributes

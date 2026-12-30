@@ -360,11 +360,17 @@ class Device:
             except TypeError:
                 try:
                     temp_normalization_range = list( temp_normalization_range )
-                    assert len( temp_normalization_range ) == 2
-                    assert temp_normalization_range[0] != temp_normalization_range[ 1 ]
+                except:
+                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be a number or a pair of two different numbers.")
+                if not len( temp_normalization_range ) == 2:
+                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be a number or a pair of two different numbers.")
+                try:
                     temp_normalization_range = float( max( temp_normalization_range ) - min( temp_normalization_range ) )
                 except:
                     raise TypeError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' must be a number or a pair of two different numbers.")
+            if temp_normalization_range <= 0:
+                raise ValueError( f"{ class_name }.set_convergence_criteria: 'temp_normalization_range' larger than zero.")
+            
             self._temp_tolerance = relative_tolerance*temp_normalization_range
         
         else:
@@ -382,11 +388,17 @@ class Device:
             except TypeError:
                 try:
                     h_normalization_range = list( h_normalization_range )
-                    assert len( h_normalization_range ) == 2
-                    assert h_normalization_range[0] != h_normalization_range[ 1 ]
+                except:
+                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number or a pair of two different numbers.")
+                if not len( h_normalization_range ) == 2:
+                    raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number or a pair of two different numbers.")
+                try:
                     h_normalization_range = float( max( h_normalization_range ) - min( h_normalization_range ) )
                 except:
                     raise TypeError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' must be a number or a pair of two different numbers.")
+            if h_normalization_range <= 0:
+                raise ValueError( f"{ class_name }.set_convergence_criteria: 'h_normalization_range' larger than zero.")
+            
             self._h_tolerance = relative_tolerance*h_normalization_range
         
         else:

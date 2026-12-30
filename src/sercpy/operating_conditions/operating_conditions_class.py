@@ -7,6 +7,7 @@ Created on Thu Oct  8 15:24:12 2026
 
 from ..meteo_profile.meteo_profile_class import MeteoProfile
 from ..demand_profile.demand_profile_class import DemandProfile
+from ..core import _is_integer
 import pandas as pd
 import numpy as np
 
@@ -207,9 +208,7 @@ class OperatingConditions:
     @time_step.setter
     def time_step(self, value):
         "Simulation time step in seconds."
-        try:
-            assert value.is_integer()
-        except:
+        if not _is_integer( value ):
             raise TypeError("OperatingConditions: Attribute 'time_step' must be an integer value.")
         value = int( value )
         if value == self.time_step:
@@ -221,9 +220,7 @@ class OperatingConditions:
     @time_step_min.setter
     def time_step_min(self, value):
         "Simulation time step in minutes."
-        try:
-            assert value.is_integer()
-        except:
+        if not _is_integer( value ):
             raise TypeError("OperatingConditions: Attribute 'time_step_min' must be an integer value.")
         value = int( value )
         if value == self.time_step_min:
@@ -512,11 +509,7 @@ class OperatingConditions:
         
         if time_step_min is not None:
             
-            try:
-                assert time_step_min.is_integer()
-            except AttributeError:
-                raise TypeError(f"OperatingConditions: Argument 'time_step_min' could not be interpreted as a number. Value type: { type( time_step_min ) }.")
-            except AssertionError:
+            if not _is_integer( time_step_min ):
                 raise ValueError("OperatingConditions: Argument 'time_step_min' must be an integer value.")
             
             time_step_min = int( time_step_min )
@@ -525,11 +518,7 @@ class OperatingConditions:
                 
         if time_step is not None:
             
-            try:
-                assert time_step.is_integer()
-            except AttributeError:
-                raise TypeError(f"OperatingConditions: Argument 'time_step' could not be interpreted as a number. Value type: { type( time_step ) }.")
-            except AssertionError:
+            if not _is_integer( time_step ):
                 raise ValueError("OperatingConditions: Argument 'time_step' must be an integer value.")
             
             time_step = int( time_step )
@@ -616,9 +605,7 @@ class OperatingConditions:
         if not self._ready:
             raise AttributeError("OperatingConditions.find_time_step: Time step length must be set in order to generate the dataset. This can be done by assigning either of the attributes 'time_step' (in seconds) or 'time_step_min' (in minutes).")
         
-        try:
-            assert all( [ variable.is_integer() for variable in [ month, day, hour, minute ] ] )
-        except:
+        if not all( [ _is_integer( variable ) for variable in [ month, day, hour, minute ] ] ):
             raise TypeError("OperatingConditions.find_time_step: All arguments (month, day, hour, and minute) must be integers.")
             
         month = int( month )
@@ -689,11 +676,7 @@ class OperatingConditions:
         
         """
         
-        try:
-            assert time_step_number.is_integer()
-        except AttributeError:
-            raise TypeError(f"OperatingConditions: Argument 'time_step_number' could not be interpreted as a number. Value type: { type( time_step_number ) }.")
-        except AssertionError:
+        if not _is_integer( time_step_number ):
             raise ValueError("OperatingConditions: Argument 'time_step_number' must be an integer value.")
         
         if not self._ready:
