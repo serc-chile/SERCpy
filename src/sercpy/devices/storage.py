@@ -513,10 +513,10 @@ class StorageTank( Device ):
     @n_nodes.setter
     def n_nodes(self, value):
         "Number of nodes into which the tank is discretized."
-        if value == self._n_nodes:
-            return
         if not value.is_integer():
             raise ValueError("StorageTank: 'n_nodes' must be an integer value.")
+        if value == self._n_nodes:
+            return
         if not value >= 1:
             raise ValueError("StorageTank: 'n_nodes' must be >= 1.")
         self._n_nodes = int( value )
@@ -524,10 +524,12 @@ class StorageTank( Device ):
         self._node_thermal_capacity = node_mass * self._fluid_cp
         self._node_height = self._height / self._n_nodes
         self._nodal_edge_area = float( np.pi * self._diameter * self._node_height )
-        self._update_temp_after_n_node_updating()
+        self._node_temperatures = self._compute_node_temps( self._node_temperatures, self._n_nodes )
+        if hasattr( self, "_new_temperatures" ):
+            self._new_temperatures = self._compute_node_temps( self._new_temperatures, self._n_nodes )
         if hasattr( self, "_io_relative_heights" ):
             self._io_nodes_from_relative_heights()
-            
+    
     @property
     def io_relative_heights(self):
         """
@@ -620,44 +622,62 @@ class StorageTank( Device ):
         self._internal_tolerance = self._validate_argument("internal_tolerance", value)
         
     def reset( self ):
-        
-        self._n_nodes = len( self._initial_temperatures )
-        self._node_temperatures = self._initial_temperatures.copy()
-        
-        if hasattr( self, "_new_temperatures" ):
-            delattr(self, "_new_temperatures")
-        
-        self._volume, self._aspect_ratio, self._diameter, self._height =  self._compute_geometry( **self._original_geometry )
-        
-        node_mass = self._fluid_density * self._volume / self._n_nodes
-        self._node_thermal_capacity = node_mass * self._fluid_cp
-        self._cross_area = float( np.pi * self._diameter**2 / 4 )
-        self._node_height = self._height / self._n_nodes
-        self._nodal_edge_area = float( np.pi * self._diameter * self._node_height )
-    
-    def _update_temp_after_n_node_updating( self ):
         """
-        Private method that updates the attributes "_node_temperatures" and "_new_temperatures"
-        (the latter is modified only if it already exists)
-        when the number of nodes of the tank is changed.
+        Method that returns the tank model to the initial temperature
+        set at initialization.
         
-        Both attributes just mentioned are lists of values storing the temperatures of each node of the tank.
+        If the number of nodes of the tank has been modified, the
+        initial temperature values are adjusted to the new number of nodes
+        in order to keep the internal energy of the tank's fluid.
         
-        The attribute _node_temperatures has the current temperatures of the nodes. 
+        If the volume of the tank has been modified, the same process is carried
+        out, but the internal energy is not kept because the amount of fluid
+        inside the tank has changed.
+
+        Returns
+        -------
+        None.
+
+        """
         
-        The attribute _new_temperatures has the temperatures computed for the end of the time step,
-        the last time the method "compute_outputs was called".
+        self._node_temperatures = self._compute_node_temps( self._initial_temperatures, self._n_nodes )
+        if hasattr(self, "_new_temperatures"):
+            delattr(self, "_new_temperatures")
+    
+    @staticmethod
+    def _compute_node_temps( temps_list, n_nodes ):
+        """
+        Private method that computes a list of node temperatures
+        for a number of nodes different from the ones whose temperatures
+        are stored in the list `temps_list`, while keeping the
+        internal energy of the tank.
         
-        When the number of nodes of the tank is modified, the length of these two lists has to be modified.
+        It is assumed that the specific heat capacity of the stored fluid
+        is constant with respect to temperature.
         
-        This function carries out this process in a way that conserves the internal energy of the tank.
+        For instance, if `temps_list` is [ 20, 30, 40, 50 ] and n_nodes is 2,
+        the returned list is [ 25, 45 ].
+        
+        Parameters
+        ----------
+        temps_list : list of float
+            List of node temperatures.
+        
+        n_nodes : int
+            New number of nodes whose temperatures will be computed from
+            `temps_list`.
         
         Returns
         -------
-        None
+        temps_list_new : list of float
+            List of node temperatures with length equal to n_nodes.
         
         """
-        n_nodes_old = len( self._node_temperatures )
+        
+        if len( temps_list ) == n_nodes:
+            return temps_list.copy()
+        
+        n_nodes_old = len( temps_list )
         node_interfaces_old = np.linspace( 0, 1, n_nodes_old + 1 ).astype(float).tolist()
         
         def T_func( x, node_temperatures_old ):
@@ -692,18 +712,15 @@ class StorageTank( Device ):
             integral = integral/( b - a )
             return integral
         
-        node_interfaces_new = np.linspace( 0, 1, self._n_nodes + 1 ).astype(float).tolist()
+        node_interfaces_new = np.linspace( 0, 1, n_nodes + 1 ).astype(float).tolist()
         
-        node_temps_new = []
+        temps_list_new = []
         for i in range( len( node_interfaces_new ) - 1 ):
-            node_temps_new.append( integrate_function( node_interfaces_new[ i ] , node_interfaces_new[ i + 1 ], self._node_temperatures ) )
-        self._node_temperatures = node_temps_new
+            temps_list_new.append( integrate_function( node_interfaces_new[ i ] , node_interfaces_new[ i + 1 ], temps_list ) )
         
-        if hasattr( self, "_new_temperatures" ):
-            new_temps_new = []
-            for i in range( len( node_interfaces_new ) - 1 ):
-                new_temps_new.append( integrate_function( node_interfaces_new[ i ] , node_interfaces_new[ i + 1 ], self._new_temperatures ) )
-            self._new_temperatures = new_temps_new
+        assert len( temps_list_new ) == n_nodes
+        
+        return temps_list_new
     
     def change_geometry( self, *, 
                          volume = None,

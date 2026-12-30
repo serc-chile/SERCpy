@@ -462,6 +462,33 @@ def monthly_energy_share(time, solar_power, conventional_power, filepath):
         finally:
             plt.close(fig)
 
+def _fit_width_to_ratio( ax, ratio ):
+    """
+    Adjust the width of a figure so that its main axes have a given
+    width-to-height ratio. The height of the figure is not modified.
+
+    Parameters
+    ----------
+    ax : matplotlib.axes.Axes
+        Axes whose proportions are adjusted. Their figure must use the
+        "constrained" layout.
+    ratio : float
+        Wanted ratio between the width and the height of the axes, not
+        including labels, title or color bar.
+    """
+    
+    fig = ax.figure
+    
+    # The space taken by the labels and the color bar is only known after the
+    # layout is computed, so the width is corrected iteratively
+    for _ in range( 10 ):
+        fig.draw_without_rendering()
+        box = ax.get_window_extent()
+        excess = ( ratio * box.height - box.width ) / fig.dpi          # [in]
+        if abs( excess ) < 0.005:
+            break
+        fig.set_figwidth( fig.get_figwidth() + excess )
+
 @mpl.rc_context()
 def _grid_2D_plot(
         
@@ -493,6 +520,19 @@ def _grid_2D_plot(
             cmap = plt.get_cmap( cmap ).copy()
     
     max_ticks = 12
+    max_ratio = 1.6                               # maximum width/height ratio of the grid
+    
+    values_y, values_x = parameter_values
+    label_y, label_x = label_1, label_2
+    
+    # The parameter with more values always goes in the horizontal axis
+    if len( values_y ) > len( values_x ):
+        values_y, values_x = values_x, values_y
+        label_y, label_x = label_x, label_y
+        grid = np.transpose( grid )
+    
+    # Ratio that makes the grid's elements square, unless the grid gets too wide
+    ratio = min( len( values_x ) / len( values_y ), max_ratio )
     
     with plt.ioff():
         
@@ -515,13 +555,13 @@ def _grid_2D_plot(
         cbar.set_label( result_label )
         
         # matshow labels the axes with indices; show the parameter values instead
-        rows = range(0, len( parameter_values[ 0 ] ), int( np.ceil( len( parameter_values[ 0 ] ) / max_ticks) ) )
-        cols = range(0, len( parameter_values[ 1 ] ), int( np.ceil( len( parameter_values[ 1 ] ) / max_ticks ) ) )
-        ax.set_yticks(rows, [ f"{parameter_values[ 0 ][ i ]:.4g}" for i in rows ] )
-        ax.set_xticks(cols, [ f"{parameter_values[ 1 ][ j ]:.4g}" for j in cols ] )
+        rows = range(0, len( values_y ), int( np.ceil( len( values_y ) / max_ticks ) ) )
+        cols = range(0, len( values_x ), int( np.ceil( len( values_x ) / max_ticks ) ) )
+        ax.set_yticks(rows, [ f"{values_y[ i ]:.4g}" for i in rows ] )
+        ax.set_xticks(cols, [ f"{values_x[ j ]:.4g}" for j in cols ] )
         ax.xaxis.set_ticks_position( "bottom" )
-        ax.set_ylabel( label_1 )
-        ax.set_xlabel( label_2 )
+        ax.set_ylabel( label_y )
+        ax.set_xlabel( label_x )
         ax.set_title( title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
@@ -532,9 +572,15 @@ def _grid_2D_plot(
             
             cbar.ax.yaxis.label.set_fontsize( 12 )
             cbar.ax.tick_params( labelsize = 10 )
+            
+            _fit_width_to_ratio( ax, ratio )
         
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
+            
+            if not ax_provided:
+                # Rotated labels take more height, so the width must be corrected
+                _fit_width_to_ratio( ax, ratio )
         
         if filepath is not None:
             filepath = _png_path( filepath )
@@ -817,9 +863,6 @@ def _bar_plot_2D(
         else:
             
             return ax
-        
-        
-
 
 def _legend_covers_lines( ax, legend ):
     """

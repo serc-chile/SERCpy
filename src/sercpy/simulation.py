@@ -1265,7 +1265,7 @@ class GridResult:
             
             self,
             result_name,
-            x_axis_parameter,
+            x_axis_parameter = None,
             *,
             filepath = None,
             ax = None,
@@ -1274,25 +1274,28 @@ class GridResult:
         
         if rotate_xticks is not None:
             if not ( type( rotate_xticks ) is bool or rotate_xticks in [ 0, 1 ] ):
-                raise TypeError("GridResult.bar_plot: Argument 'rotate_xticks' must be a boolean value.")
+                raise TypeError("GridResult.plot: Argument 'rotate_xticks' must be a boolean value.")
             rotate_xticks = bool( rotate_xticks )
         
         if legend_outside is not None:
             if not ( type( legend_outside ) is bool or legend_outside in [ 0, 1 ] ):
-                raise TypeError("GridResult.bar_plot: Argument 'legend_outside' must be a boolean value.")
+                raise TypeError("GridResult.plot: Argument 'legend_outside' must be a boolean value.")
             legend_outside = bool( legend_outside )
         
         if ax is not None and filepath is not None:
-            raise TypeError("GridResult.bar_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
+            raise TypeError("GridResult.plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
         
         if self._n_dim == 2:
+            
+            if x_axis_parameter is None:
+                raise TypeError("GridResult.plot: Argument 'x_axis_parameter' must be provided for 2D grids.")
             
             from .plot import _plot_2D
             
             try:
                 grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
             except KeyError:
-                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
+                raise KeyError( f"GridResult.plot: Result name not found: {result_name}." )
             
             ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
             
@@ -1328,7 +1331,7 @@ class GridResult:
             try:
                 grid = [ dictionary[ result_name ] for dictionary in self._grid_values ]
             except KeyError:
-                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
+                raise KeyError( f"GridResult.plot: Result name not found: {result_name}." )
             
             ref_amount = max( grid )
             
@@ -2164,6 +2167,12 @@ class HeatingSystem1( Simulation ):
     
     def _record_original_parameters(self, parameter_names):
         
+        if "tank_volume" in parameter_names:
+            self._tank_volume_original = self.storage_tank.volume
+        
+        if "tank_n_nodes" in parameter_names:
+            self._tank_n_nodes_original = self.storage_tank.n_nodes
+        
         if "total_colls" in parameter_names:
             self._total_colls_original = self.solar_field.total_colls
         
@@ -2172,14 +2181,24 @@ class HeatingSystem1( Simulation ):
         
     def _recover_original_parameters(self, parameter_names ):
         
-        self.storage_tank.reset()
+        if "tank_volume" in parameter_names:
+            self.storage_tank.change_geometry(
+                volume = self._tank_volume_original,
+                keep_constant = "aspect_ratio" )
+            delattr( self, "_tank_volume_original" )
+        
+        if "tank_n_nodes" in parameter_names:
+            self.storage_tank.n_nodes = self._tank_n_nodes_original
+            delattr( self, "_tank_n_nodes_original" )
         
         if "total_colls" in parameter_names:
             self.solar_field.total_colls = self._total_colls_original
+            delattr( self, "_total_colls_original" )
         
         if "time_step_min" in parameter_names:
             self.operating_conditions.time_step_min = self._time_step_min_original
-        
+            delattr( self, "_time_step_min_original" )
+    
     def _adjust_parameter( self, parameter_name, value ):
         
         if parameter_name in [ 
@@ -2247,15 +2266,13 @@ class HeatingSystem1( Simulation ):
         self._record_original_parameters( parameter_names )
         
         # Test parameter values provided
-        try:
-            for parameter_name in parameter_names:
-                for value in param_values[ parameter_name ]:
-                    try:
-                        self._adjust_parameter( parameter_name , value)
-                    except:
-                        raise ValueError( f"HeatingSystem1.compute_grid: Parameter '{ parameter_name }' could not be set to the value: {value}" )
-        finally:
-            self._recover_original_parameters( parameter_names )
+        for parameter_name in parameter_names:
+            for value in param_values[ parameter_name ]:
+                try:
+                    self._adjust_parameter( parameter_name , value)
+                except:
+                    self._recover_original_parameters( parameter_names )
+                    raise ValueError( f"HeatingSystem1.compute_grid: Parameter '{ parameter_name }' could not be set to the value: {value}" )
         
         parameter_values = [  ]
         for parameter_name in parameter_names:
@@ -2285,11 +2302,11 @@ class HeatingSystem1( Simulation ):
             
             for value_1 in parameter_values[0]:
                 
+                self._adjust_parameter(  parameter_names[0] , value_1 )
                 row = [  ]
                 
                 for value_2 in parameter_values[1]:
                     
-                    self._adjust_parameter(  parameter_names[0] , value_1 )
                     self._adjust_parameter(  parameter_names[1] , value_2 )
                     sim_counter += 1
                     
@@ -2325,7 +2342,7 @@ class HeatingSystem1( Simulation ):
                         warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with { parameter_names[ 0 ] } = { value_1 }; { parameter_names[ 1 ] } = { value_2 }. The grid will proceed to the next parameter combination. Exception type: { type( error ).__name__ }. Error message: { error }" )
                         
                     self.storage_tank.reset()
-                        
+                
                 result.append( row )
                 
         else:
@@ -2381,5 +2398,3 @@ class HeatingSystem1( Simulation ):
             "kg" * ( self.conventional_heater.consumption_rate_units == "kg/s" ) )
         
         return GridResult(parameter_names, parameter_values, result, consumption_units )
-                    
-                
