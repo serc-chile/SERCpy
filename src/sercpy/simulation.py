@@ -1252,20 +1252,66 @@ class GridResult:
         self._parameter_values = parameter_values
         self._grid_values = grid_values
         
-    def get_result( self, result_name ):
+    def get_result( self, result_name, parameter_value = None, **kwargs ):
+        
+        if parameter_value is None and kwargs == {}:
+            
+            if self._n_dim == 1:
+                raise TypeError("GridResult.get_result: Either parameter_value or **kwargs must be provided.")
+            if self._n_dim == 2:
+                raise TypeError("GridResult.get_result: **kwargs must be provided.")
+        
+        if parameter_value is not None and ( not kwargs == {} ):
+            raise TypeError("GridResult.get_result: parameter_value and **kwargs cannot be provided together.")
+        
+        if type( result_name ) is not str:
+            raise TypeError("GridResult.get_result: Argument 'result_name' must be a string.")
+        
+        if self._n_dim == 2 and parameter_value is not None:
+            raise TypeError("GridResult.get_result: Argument 'parameter_value' can only be provided for one-dimensional grids.")
         
         if self._n_dim == 2:
-            try:
-                result = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
-            except KeyError:
-                raise KeyError(f"GridResult.get_result: Result name not found: {result_name}.")
-        else:
-            try:
-                result = [  dictionary[ result_name ] for dictionary in self._grid_values ]
-            except KeyError:
-                raise KeyError(f"GridResult.get_result: Result name not found: {result_name}.")
+            
+            if not len( kwargs ) == 2:
+                raise ValueError("GridResult.get_result: kwargs must contain two parameters for two-dimensional grids.")
+            
+            for name in kwargs:
+                if not name in self._parameter_names:
+                    raise ValueError(f"GridResult.get_result: keyword argument '{name}' was not recognized as one of the parameters used to generate the grid.")
+                parameter_index = self._parameter_names.index( name )
+                parameter_values = self._parameter_values[ parameter_index ]
+                
+                if not kwargs[ name ] in parameter_values:
+                    raise ValueError(f"GridResult.get_result: The value of {name} (={kwargs[ name ]}) is not one of the values that were used to generate the grid: {parameter_values}")
+            
+            parameter_value_0 = kwargs[ self._parameter_names[ 0 ] ]
+            parameter_value_1 = kwargs[ self._parameter_names[ 1 ] ]
+            
+            parameter_index_0 = self._parameter_values[ 0 ].index( parameter_value_0 )
+            parameter_index_1 = self._parameter_values[ 1 ].index( parameter_value_1 )
+            
+            return self._grid_values[ parameter_index_0 ][ parameter_index_1 ]
         
-        return result
+        assert self._n_dim == 1
+        
+        if parameter_value is not None:
+            if not parameter_value in self._parameter_values:
+                raise ValueError(f"GridResult.get_result: The value of 'parameter_value' (={parameter_value}) is not one of the values that were used to generate the grid: {self._parameter_values}")
+            
+            return self._grid_values[ self._parameter_values.index( parameter_value ) ]
+        
+        if not len( kwargs ) == 1:
+            raise TypeError(f"GridResult.get_result: Only one element is expected in **kwargs and {len(kwargs)} were provided.")
+        
+        name = list( kwargs.keys() )[0]
+        
+        if not name == self._parameter_names[ 0 ]:
+            raise TypeError(f"GridResult.get_result: Keyword argument provided ({name}) must be the same as the parameter that was used to generate the grid: {self._parameter_names[ 0 ]}")
+        
+        if not kwargs[ name ] in self._parameter_values:
+            raise ValueError(f"GridResult.get_result: The value of {name} (={kwargs[ name ]}) is not one of the values that were used to generate the grid: {self._parameter_values}")
+        
+        return self._grid_values[ self._parameter_values.index( kwargs[ name ] ) ]
     
     def plot(
             
