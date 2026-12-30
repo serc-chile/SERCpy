@@ -83,10 +83,12 @@ def _to_array( array_like_or_number ):
             raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.") from None
         if array.ndim == 0 or array.size == 0:
             raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.")
+    if not np.issubdtype( array.dtype, np.number ):
+        raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as an array of numeric values.")
     if array.ndim > 1:
         shape = array.shape
         if sum([ dim > 1 for dim in shape ]) > 1:
-            raise ValueError("The resulting array has more than one dimension larger than 1.")
+            raise NonConvertibleToArray("The resulting array has more than one dimension larger than 1.")
         array = np.reshape( array, shape = ( array.size, ) )
     return array
 
