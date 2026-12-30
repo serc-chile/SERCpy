@@ -61,7 +61,7 @@ def _is_integer( value ):
 
     Parameters
     ----------
-    x : Any
+    value : Any
         Value to check.
 
     Returns
@@ -75,7 +75,6 @@ def _is_integer( value ):
         return False
     if isinstance( value, numbers.Integral ):
         return True
-    try:
+    if isinstance( value, numbers.Real ):
         return float( value ).is_integer()
-    except ( TypeError, ValueError ):
-        return False
+    return False

@@ -51,36 +51,43 @@ def _to_array( array_like_or_number ):
     """
     Function that converts scalar
     numbers and lists to 1-dimensional numpy arrays.
-
+    
     Parameters
     ----------
     array_like_or_number : float or array-like
         Value to convert.
-
+    
     Returns
     -------
     array : np.array
         Converted value.
-
+    
+    Raises
+    ------
+    NonConvertibleToArray
+        If `array_like_or_number` can't be interpreted as a number
+        or as a non-empty array.
+    
+    ValueError
+        If the resulting array has more than one dimension larger than 1.
+    
     """
     
     try:
         array_like_or_number_float = float( array_like_or_number )
         array = np.array([ array_like_or_number_float ])
-    except:
+    except ( TypeError, ValueError ):
         try:
             array = np.array( array_like_or_number )
-        except:
-            raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.")
-        if not len( array ) >= 1:
+        except ( TypeError, ValueError ):
+            raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.") from None
+        if array.ndim == 0 or array.size == 0:
             raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.")
     if array.ndim > 1:
         shape = array.shape
         if sum([ dim > 1 for dim in shape ]) > 1:
             raise ValueError("The resulting array has more than one dimension larger than 1.")
-        index_len = [ dim > 1 for dim in shape ].index( True )
-        len_array = shape[ index_len ]
-        array = np.reshape( array, shape = ( len_array, ) )
+        array = np.reshape( array, shape = ( array.size, ) )
     return array
 
 class SolarCollector:
@@ -500,6 +507,8 @@ class SolarCollector:
                     value = [ float(v) for v in value ]
                 except:
                     raise ValueError("SolarCollector: If argument 'IAM' is a list, it must be a list of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
+                if not len( value ) >= 2:
+                    raise ValueError("SolarCollector: Argument 'IAM', when a list, must have at least two elements.")
                 if not ( all( [ v >= 0 and v <= 1 for v in value ] ) and value[0] == 1 and value[-1] == 0 ):
                     raise ValueError("SolarCollector: If argument 'IAM' is a list, it must be a list of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
             
@@ -516,6 +525,8 @@ class SolarCollector:
                             IAM_list = [ float(v) for v in IAM_list ]
                         except:
                             raise ValueError("SolarCollector: If argument 'IAM' is a dictionary containing 'Kl' and 'Kt', both components must be lists of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
+                        if not len( IAM_list ) >= 2:
+                            raise ValueError("SolarCollector: Argument 'IAM': the lists provided must have at least two elements each one.")
                         if not ( all( [ v >= 0 and v <= 1 for v in IAM_list ] ) and IAM_list[0] == 1 and IAM_list[-1] == 0 ):
                             raise ValueError("SolarCollector: If argument 'IAM' is a dictionary containing 'Kl' and 'Kt', both components must be lists of numeric values >= 0 and <= 1. The first value must be 1. The last value must be 0.")
                         value[ component_name ] = IAM_list
@@ -2586,10 +2597,8 @@ class SolarField( Device ):
             h_out = min( [ h_out, state_in.fluid.h_sat_liq ] )
         
         Q_useful_control = flowrate * ( h_out - state_in.h )
-        try:
-            assert abs( Q_useful_total - Q_useful_control ) / Q_useful_control < 1e-5
-        except ZeroDivisionError:
-            assert abs( Q_useful_total - Q_useful_control ) < 1e-5
+        diff = abs( Q_useful_total - Q_useful_control )
+        assert diff < 1e-5 or ( Q_useful_control != 0 and diff / Q_useful_control < 1e-5 )
         
         state_out = state_in.fluid.state( h = h_out )
         

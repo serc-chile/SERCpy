@@ -955,7 +955,7 @@ class Simulation:
                 month = datetime[ 'month' ]
             except:
                 raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'month'.")
-        if not month.is_integer():
+        if not _is_integer( month ):
             raise TypeError(f"{class_name}.run: Attribute 'month' of argument '{argument_name}' is expected be an integer value.")
         
         try:
@@ -965,7 +965,7 @@ class Simulation:
                 day = datetime[ 'day' ]
             except:
                 raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'day'.")
-        if not day.is_integer():
+        if not _is_integer( day ):
             raise TypeError(f"{class_name}.run: Attribute 'day' of argument '{argument_name}' is expected be an integer value.")
             
         try:
@@ -975,7 +975,7 @@ class Simulation:
                 hour = datetime[ 'hour' ]
             except:
                 raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'hour'.")
-        if not hour.is_integer():
+        if not _is_integer( hour ):
             raise TypeError(f"{class_name}.run: Attribute 'hour' of argument '{argument_name}' is expected be an integer value.")
         
         try:
@@ -985,7 +985,7 @@ class Simulation:
                 minute = datetime[ 'minute' ]
             except:
                 raise TypeError(f"{class_name}.run: Argument '{argument_name}' is expected to have an attribute called 'minute'.")
-        if not minute.is_integer():
+        if not _is_integer( minute ):
             raise TypeError(f"{class_name}.run: Attribute 'minute' of argument '{argument_name}' is expected be an integer value.")
         
         month, day, hour, minute = int( month ), int( day ), int( hour ), int( minute )

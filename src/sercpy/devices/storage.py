@@ -514,7 +514,7 @@ class StorageTank( Device ):
     @n_nodes.setter
     def n_nodes(self, value):
         "Number of nodes into which the tank is discretized."
-        if not value.is_integer():
+        if not _is_integer( value ):
             raise ValueError("StorageTank: 'n_nodes' must be an integer value.")
         if value == self._n_nodes:
             return

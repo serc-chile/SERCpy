@@ -1341,7 +1341,9 @@ class DemandProfile:
                 value = [ float( v ) for v in value ]
             except:
                 raise ValueError("Class DemandProfile: Argument 'weekly_demand_profile' must be a list of values convertible to type 'float', whose length must be a divisor of 336, or 336 itself.")
-            if not ( (48*7)%len(value) == 0 ):
+            if len( value ) == 0:
+                raise ValueError("Class DemandProfile: Argument 'weekly_demand_profile' cannot be an empty list.")
+            if not ( ( 48 * 7 ) % len( value ) == 0 ):
                 raise ValueError("Class DemandProfile: Argument 'weekly_demand_profile' must be a list of values convertible to type 'float', whose length must be a divisor of 336, or 336 itself.")
         
         if argument_name == "fluid":
@@ -1389,7 +1391,7 @@ class DemandProfile:
                     raise TypeError(f"Class DemandProfile: {argument_name} must be a numeric value in the range {temp_limits[0]} <= T <= {temp_limits[1]}, or a list of 12 values in the same range.")
             
             if not ( all( [ v >= temp_limits[0] and v <= temp_limits[1] for v in value ] ) ):
-                raise TypeError(f"Class DemandProfile: {argument_name} must be a numeric value in the range {temp_limits[0]} <= T <= {temp_limits[1]}, or a list of 12 values in the same range.")
+                raise ValueError(f"Class DemandProfile: {argument_name} must be a numeric value in the range {temp_limits[0]} <= T <= {temp_limits[1]}, or a list of 12 values in the same range.")
         
         if argument_name == "T_in":
             temp_limits = [ 2, 130 ]
@@ -1433,12 +1435,8 @@ class DemandProfile:
                 value = [ float(v) for v in value ]
             except:
                 raise ValueError("Class DemandProfile: Tamb_profile must be a list of numberic values between -50 and 60, whose length must be equal to 365 or a multiple of that number.")
-            if not (
-                    
-                    all([ v >= -50 and v <= 60 for v in value ]) and
-                    len( value ) == 365 or len( value )%365 == 0
-                    
-                    ):
+            if not ( all([ v >= -50 and v <= 60 for v in value ]) and
+                     ( len( value ) == 365 or len( value ) % 365 == 0 ) ):
                 
                 raise ValueError("Class DemandProfile: Tamb_profile must be a list of numberic values between -50 and 60, whose length must be equal to 365 or a multiple of that number.")
         
