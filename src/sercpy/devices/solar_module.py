@@ -64,12 +64,9 @@ def _to_array( array_like_or_number ):
     
     Raises
     ------
-    NonConvertibleToArray
-        If `array_like_or_number` can't be interpreted as a number
-        or as a non-empty array.
-    
-    ValueError
-        If the resulting array has more than one dimension larger than 1.
+    sercpy.solar.NonConvertibleToArray
+        If the input cannot be converted to a 1-dimensional numpy array
+        of numeric values.
     
     """
     
@@ -83,12 +80,12 @@ def _to_array( array_like_or_number ):
             raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.") from None
         if array.ndim == 0 or array.size == 0:
             raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as a number nor as an array.")
-    if not np.issubdtype( array.dtype, np.number ):
+    if not ( np.issubdtype( array.dtype, np.integer ) or np.issubdtype( array.dtype, np.floating ) ):
         raise NonConvertibleToArray("_to_array: 'array_like_or_number' could not be interpreted as an array of numeric values.")
     if array.ndim > 1:
         shape = array.shape
         if sum([ dim > 1 for dim in shape ]) > 1:
-            raise NonConvertibleToArray("The resulting array has more than one dimension larger than 1.")
+            raise NonConvertibleToArray("_to_array: The resulting array has more than one dimension larger than 1.")
         array = np.reshape( array, shape = ( array.size, ) )
     return array
 
@@ -1559,27 +1556,27 @@ class SolarField( Device ):
         try:
             GHI = _to_array( GHI )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_poa_irradiance: 'GHI' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_poa_irradiance: 'GHI' could not be interpreted as a number nor as an array.")
             
         try:
             DNI = _to_array( DNI )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_poa_irradiance: 'DNI' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_poa_irradiance: 'DNI' could not be interpreted as a number nor as an array.")
             
         try:
             DHI = _to_array( DHI )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_poa_irradiance: 'DHI' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_poa_irradiance: 'DHI' could not be interpreted as a number nor as an array.")
             
         try:
             solar_zenith = _to_array( apparent_solar_zenith )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_poa_irradiance: 'apparent_solar_zenith' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_poa_irradiance: 'apparent_solar_zenith' could not be interpreted as a number nor as an array.")
             
         try:
             solar_azimuth = _to_array( solar_azimuth )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_poa_irradiance: 'solar_azimuth' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_poa_irradiance: 'solar_azimuth' could not be interpreted as a number nor as an array.")
         
         if type(diffuse_irradiance_model) is not str:
             raise TypeError("SolarField.compute_poa_irradiance: 'diffuse_irradiance_model' must be a string.")
@@ -1598,22 +1595,22 @@ class SolarField( Device ):
         try:
             ground_albedo = _to_array( ground_albedo )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_poa_irradiance: 'ground_albedo' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_poa_irradiance: 'ground_albedo' could not be interpreted as a number nor as an array.")
         
         if len( ground_albedo ) == 1:
             ground_albedo = np.full( array_length, ground_albedo[0] )
         elif len( ground_albedo ) != array_length:
-                ValueError("SolarField.compute_poa_irradiance: 'ground_albedo' must be either a single number or an array with the same length as the other ones.")
+            raise ValueError("SolarField.compute_poa_irradiance: 'ground_albedo' must be either a single number or an array with the same length as the other ones.")
         
         if doy is not None:
             
             try:
                 doy = _to_array( doy )
             except NonConvertibleToArray:
-                TypeError("SolarField.compute_poa_irradiance: 'doy' could not be interpreted as a number nor as an array.")
+                raise TypeError("SolarField.compute_poa_irradiance: 'doy' could not be interpreted as a number nor as an array.")
             
             if len( doy ) != array_length:
-                    ValueError("SolarField.compute_poa_irradiance: 'doy' must have the same length as the irradiance and solar position data.")
+                raise ValueError("SolarField.compute_poa_irradiance: 'doy' must have the same length as the irradiance and solar position data.")
             
             dni_extra = get_extra_radiation( doy )
         
@@ -1622,12 +1619,12 @@ class SolarField( Device ):
             try:
                 dni_extra = _to_array( dni_extra )
             except NonConvertibleToArray:
-                TypeError("SolarField.compute_poa_irradiance: 'dni_extra' could not be interpreted as a number nor as an array.")
+                raise TypeError("SolarField.compute_poa_irradiance: 'dni_extra' could not be interpreted as a number nor as an array.")
             
             if len( dni_extra ) == 1:
                 dni_extra = np.full( array_length, dni_extra[0] )
             elif len( dni_extra ) != array_length:
-                    ValueError("SolarField.compute_poa_irradiance: 'dni_extra' must be either a single number or an array with the same length as the other ones.")
+                raise ValueError("SolarField.compute_poa_irradiance: 'dni_extra' must be either a single number or an array with the same length as the other ones.")
                     
         if np.min( GHI ) < 0:
             raise ValueError("SolarField.compute_poa_irradiance: GHI cannot be negative.")
@@ -1870,12 +1867,12 @@ class SolarField( Device ):
         try:
             solar_zenith = _to_array( solar_zenith )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_incidence_angles: 'solar_zenith' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_incidence_angles: 'solar_zenith' could not be interpreted as a number nor as an array.")
             
         try:
             solar_azimuth = _to_array( solar_azimuth )
         except NonConvertibleToArray:
-            TypeError("SolarField.compute_incidence_angles: 'solar_azimuth' could not be interpreted as a number nor as an array.")
+            raise TypeError("SolarField.compute_incidence_angles: 'solar_azimuth' could not be interpreted as a number nor as an array.")
         
         if len( solar_zenith ) != len( solar_azimuth ):
             raise ValueError("SolarField.compute_incidence_angles: Both arguments must have the same length.")

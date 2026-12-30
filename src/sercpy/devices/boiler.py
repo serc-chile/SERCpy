@@ -854,7 +854,7 @@ class AutomaticBoiler( Device ):
             raise TypeError("AutomaticBoiler.compute_outputs: Argument 'operating_conditions' must be a dictionary.")
         
         if not 'T_set' in operating_conditions:
-            KeyError("AutomaticBoiler: 'T_set' (i.e. setpoint temperature) could not be obtained from 'operating_conditions'.")
+            raise KeyError("AutomaticBoiler: 'T_set' (i.e. setpoint temperature) could not be obtained from 'operating_conditions'.")
         
         if not hasattr( self, "inlet" ):
             raise AttributeError( "AutomaticBoiler.compute_outputs: inlet has not been defined. Use the method AutomaticBoiler.set_connections." )

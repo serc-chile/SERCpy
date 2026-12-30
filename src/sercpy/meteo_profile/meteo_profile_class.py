@@ -1213,8 +1213,8 @@ class MeteoProfile:
         if argument_name == "api_key":
             try:
                 value = str( value )
-            except: 
-                ValueError( "MeteoProfile: Argument 'api_key' must be convertible type 'str'." )
+            except:
+                raise ValueError( "MeteoProfile: Argument 'api_key' must be convertible type 'str'." )
                 
         if argument_name == "tmy_file_path":
             try:

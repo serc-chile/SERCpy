@@ -1426,28 +1426,6 @@ class StorageTank( Device ):
             
         return T_avg_list, T_final_list
     
-    def __setattr__(self, name, value):
-        """
-        Method to extend the
-        attribute setting of the class.
-        
-        It prevents the user from
-        setting attributes whose
-        names begin with "inlet"
-        and "outlet."
-        """
-        
-        if type(name) is not str:
-            raise TypeError("StorageTank.__setattr__: 'name' must be a string.")
-            
-        if name.startswith("inlet"):
-            raise AttributeError("StorageTank: Inlets must be set with the method StorageTank.set_connections.")
-                
-        if name.startswith("outlet"):
-            AttributeError("StorageTank: Outlets cannot be modified after initialization.")
-        
-        super().__setattr__(name, value)
-    
     def set_connections(self, **kwargs):
         """
         Specify the devices to which
