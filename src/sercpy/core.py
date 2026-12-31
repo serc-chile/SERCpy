@@ -6,6 +6,8 @@ Created on Mon Aug 17 12:33:21 2026
 """
 
 import numbers
+import inspect
+import numpy as np
 
 weekday_names = [ "Monday", "Tuesday", "Wednesday", "Thursay", "Friday", "Saturday", "Sunday" ]
 month_days = [ 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 ]
@@ -78,3 +80,38 @@ def _is_integer( value ):
     if isinstance( value, numbers.Real ):
         return float( value ).is_integer()
     return False
+
+def _is_number(obj):
+    """Check whether an object is a real or NumPy number.
+
+    Parameters
+    ----------
+    obj : object
+        Object to check.
+
+    Returns
+    -------
+    bool
+        True if the object is an int, a float or a NumPy number.
+    """
+    return isinstance(obj, (int, float, np.number)) and not isinstance(obj, bool)
+
+def _numprops_to_dict(obj):
+    """Return the properties of an object and their current values.
+
+    Parameters
+    ----------
+    obj : object
+        Instance whose properties will be read.
+
+    Returns
+    -------
+    dict
+        Property names as keys and property values as values.
+    """
+    
+    return {
+        name: value
+        for name, _ in inspect.getmembers(type( obj ), lambda m: isinstance( m, property ) )
+        if _is_number(value := getattr( obj, name) )
+    }

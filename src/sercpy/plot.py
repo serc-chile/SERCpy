@@ -770,10 +770,14 @@ def _bar_plot_1D(
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
-            ax.title.set_fontsize( 14 )
-            ax.xaxis.label.set_fontsize( 12 )
-            ax.yaxis.label.set_fontsize( 12 )
-            ax.tick_params( axis = "both", labelsize = 10 )
+            title_fontsize = 20
+            axis_label_fontsize = 16
+            axis_tick_fontsize = 14
+            
+            ax.title.set_fontsize( title_fontsize )
+            ax.xaxis.label.set_fontsize( axis_label_fontsize )
+            ax.yaxis.label.set_fontsize( axis_label_fontsize )
+            ax.tick_params( axis = "both", labelsize = axis_tick_fontsize )
         
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
@@ -909,18 +913,27 @@ def _bar_plot_2D(
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
-            ax.title.set_fontsize( 14 )
-            ax.xaxis.label.set_fontsize( 12 )
-            ax.yaxis.label.set_fontsize( 12 )
-            ax.tick_params( axis = "both", labelsize = 10 )
+            title_fontsize = 20
+            axis_label_fontsize = 16
+            axis_tick_fontsize = 14
+            legend_fontsize = 14
+            
+            ax.title.set_fontsize( title_fontsize )
+            ax.xaxis.label.set_fontsize( axis_label_fontsize )
+            ax.yaxis.label.set_fontsize( axis_label_fontsize )
+            ax.tick_params( axis = "both", labelsize = axis_tick_fontsize )
+        
+        else:
+            legend_fontsize = mpl.rcParams[ "legend.fontsize" ]
+            
         
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
             ax.tick_params( axis = "x", labelrotation = 90 )
                 
-        plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
+        plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best", fontsize = legend_fontsize, title_fontsize = legend_fontsize )
         
         if legend_outside or ( legend_outside is None and ( not ax_provided ) and _legend_covers_bars( ax, plot_legend ) ):
-            ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+            ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1), fontsize = legend_fontsize, title_fontsize = legend_fontsize )
         
         # The legend makes the axes narrower, so the labels must be checked again
         if rotate_xticks or ( rotate_xticks is None and ( not ax_provided ) and _x_labels_overlap( ax ) ):
@@ -1046,23 +1059,37 @@ def _plot_1D(
             dpi = 200 if filepath is not None else None
             _, ax = plt.subplots( figsize = ( 8, 4.9 ), dpi = dpi, layout = "constrained" )
         
+            linewidth = 2.5
+            markersize = 7
+        
         else:
             ax_provided = True
+            
+            linewidth = mpl.rcParams[ "lines.linewidth" ]
+            markersize = mpl.rcParams[ "lines.markersize" ]
         
         # In a user-provided Axes, follow its color cycle, so that several results can be compared
         color = None if ax_provided else "tab:blue"
         
-        ax.plot( parameter_values, grid, color = color, marker = "o", markersize = 5 )
+        ax.plot( 
+            parameter_values, grid,
+            color = color, marker = "o",
+            markersize = markersize,
+            linewidth = linewidth )
         
         ax.set_xlabel( parameter_name )
         ax.set_ylabel( y_label_name )
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
-            ax.title.set_fontsize( 14 )
-            ax.xaxis.label.set_fontsize( 12 )
-            ax.yaxis.label.set_fontsize( 12 )
-            ax.tick_params( axis = "both", labelsize = 10 )
+            title_fontsize = 20
+            axis_label_fontsize = 16
+            axis_tick_fontsize = 14
+            
+            ax.title.set_fontsize( title_fontsize )
+            ax.xaxis.label.set_fontsize( axis_label_fontsize )
+            ax.yaxis.label.set_fontsize( axis_label_fontsize )
+            ax.tick_params( axis = "both", labelsize = axis_tick_fontsize )
             
             # Avoid ticks such as 2.5 when all the parameter values are whole numbers
             if all( float( value ).is_integer() for value in parameter_values ):
@@ -1197,34 +1224,55 @@ def _plot_2D(
             ax_provided = False
             dpi = 200 if filepath is not None else None
             _, ax = plt.subplots( figsize = ( 8, 4.9 ), dpi = dpi, layout = "constrained" )
+            
+            linewidth = 2.5
+            markersize = 7
         
         else:
             ax_provided = True
+            
+            linewidth = mpl.rcParams[ "lines.linewidth" ]
+            markersize = mpl.rcParams[ "lines.markersize" ]
         
         for color, ( label, values ) in zip( colors, series ):
-            ax.plot( x, values, color = color, marker = "o", markersize = 5, label = label )
+            ax.plot( 
+                
+                x, values, color = color,
+                marker = "o",
+                linewidth = linewidth,
+                markersize = markersize,
+                label = label, )
         
         ax.set_xlabel( x_axis_title )
         ax.set_ylabel( y_label_name )
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
         
         if not ax_provided:
-            ax.title.set_fontsize( 14 )
-            ax.xaxis.label.set_fontsize( 12 )
-            ax.yaxis.label.set_fontsize( 12 )
-            ax.tick_params( axis = "both", labelsize = 10 )
+            title_fontsize = 20
+            axis_label_fontsize = 16
+            axis_tick_fontsize = 14
+            legend_fontsize = 14
+            
+            ax.title.set_fontsize( title_fontsize )
+            ax.xaxis.label.set_fontsize( axis_label_fontsize )
+            ax.yaxis.label.set_fontsize( axis_label_fontsize )
+            ax.tick_params( axis = "both", labelsize = axis_tick_fontsize )
             
             # Avoid ticks such as 2.5 when all the parameter values are whole numbers
             if all( float( value ).is_integer() for value in x ):
                 ax.locator_params( axis = "x", integer = True )
+                
+        else:
+            legend_fontsize = mpl.rcParams[ "legend.fontsize" ]
+            
         
         if rotate_xticks:
             ax.tick_params( axis = "x", labelrotation = 90 )
         
-        plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best" )
+        plot_legend = ax.legend( title = legend_title, alignment = "left", loc = "best", fontsize = legend_fontsize, title_fontsize = legend_fontsize )
         
         if legend_outside or ( legend_outside is None and ( not ax_provided ) and _legend_covers_lines( ax, plot_legend ) ):
-            ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1) )
+            ax.legend( title = legend_title, alignment = "left", loc = "upper left", bbox_to_anchor = (1, 1), fontsize = legend_fontsize, title_fontsize = legend_fontsize )
         
         if filepath is not None:
             

@@ -5,8 +5,9 @@ Created on Tue Oct 27 15:44:20 2026
 @author: Adrian Riebel Brummer
 """
 
+
 import pandas as pd
-from .core import _is_integer
+from .core import _is_integer, _numprops_to_dict
 from .operating_conditions.operating_conditions_class import OperatingConditions, NonValidMinute
 from .devices.base import SystemInlet, Device
 from .devices.solar_module import SolarField
@@ -1252,6 +1253,32 @@ class GridResult:
         self._parameter_values = parameter_values
         self._grid_values = grid_values
         
+    def _generate_result_grid( self, result_name, method_calling ):
+        
+        if self._n_dim == 2:
+        
+            try:
+                grid = [ [ element[ result_name ] if type( element ) is dict else np.nan
+                          
+                           for element in grid_value_list ]
+                        
+                         for grid_value_list in self._grid_values ]
+            except KeyError:
+                raise KeyError( f"GridResult.{method_calling}: Result name not found: {result_name}." )
+            
+            return grid
+            
+        assert self._n_dim == 1
+        
+        try:
+            grid = [ element[ result_name ] if type( element ) is dict else np.nan
+                      
+                     for element in self._grid_values ]
+        except KeyError:
+            raise KeyError( f"GridResult.{method_calling}: Result name not found: {result_name}." )
+        
+        return grid
+        
     def get_result( self, result_name, parameter_value = None, **kwargs ):
         
         if parameter_value is None and kwargs == {}:
@@ -1269,6 +1296,8 @@ class GridResult:
         
         if self._n_dim == 2 and parameter_value is not None:
             raise TypeError("GridResult.get_result: Argument 'parameter_value' can only be provided for one-dimensional grids.")
+        
+        grid = self._generate_result_grid(result_name, "get_result")
         
         if self._n_dim == 2:
             
@@ -1290,7 +1319,7 @@ class GridResult:
             parameter_index_0 = self._parameter_values[ 0 ].index( parameter_value_0 )
             parameter_index_1 = self._parameter_values[ 1 ].index( parameter_value_1 )
             
-            return self._grid_values[ parameter_index_0 ][ parameter_index_1 ]
+            return grid[ parameter_index_0 ][ parameter_index_1 ]
         
         assert self._n_dim == 1
         
@@ -1311,9 +1340,9 @@ class GridResult:
         if not kwargs[ name ] in self._parameter_values:
             raise ValueError(f"GridResult.get_result: The value of {name} (={kwargs[ name ]}) is not one of the values that were used to generate the grid: {self._parameter_values}")
         
-        return self._grid_values[ self._parameter_values.index( kwargs[ name ] ) ]
+        return grid[ self._parameter_values.index( kwargs[ name ] ) ]
     
-    def plot(
+    def line_plot(
             
             self,
             result_name,
@@ -1337,17 +1366,14 @@ class GridResult:
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
         
+        grid = self._generate_result_grid(result_name, "line_plot")
+        
         if self._n_dim == 2:
             
             if x_axis_parameter is None:
                 raise TypeError("GridResult.plot: Argument 'x_axis_parameter' must be provided for 2D grids.")
             
             from .plot import _plot_2D
-            
-            try:
-                grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
-            except KeyError:
-                raise KeyError( f"GridResult.plot: Result name not found: {result_name}." )
             
             ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
             
@@ -1373,34 +1399,27 @@ class GridResult:
                 x_axis_parameter,
                 rotate_xticks,
                 legend_outside, )
+            
+        assert self._n_dim == 1
         
-        else:
+        from .plot import _plot_1D
+        
+        ref_amount = max( grid )
+        
+        factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
+        
+        grid = [ factor * value for value in grid ]
+        
+        return _plot_1D(
             
-            assert self._n_dim == 1
-            
-            from .plot import _plot_1D
-            
-            try:
-                grid = [ dictionary[ result_name ] for dictionary in self._grid_values ]
-            except KeyError:
-                raise KeyError( f"GridResult.plot: Result name not found: {result_name}." )
-            
-            ref_amount = max( grid )
-            
-            factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
-            
-            grid = [ factor * value for value in grid ]
-            
-            return _plot_1D(
-                
-                self._parameter_values,
-                grid,
-                y_label_name,
-                accepted_grid_parameters[ self._parameter_names[ 0 ] ],
-                fig_title,
-                filepath,
-                ax,
-                rotate_xticks, )
+            self._parameter_values,
+            grid,
+            y_label_name,
+            accepted_grid_parameters[ self._parameter_names[ 0 ] ],
+            fig_title,
+            filepath,
+            ax,
+            rotate_xticks, )
         
     def bar_plot( 
             
@@ -1428,14 +1447,11 @@ class GridResult:
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.bar_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
         
+        grid = self._generate_result_grid(result_name, "bar_plot")
+        
         if self._n_dim == 2:
             
             from .plot import _bar_plot_2D
-            
-            try:
-                grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
-            except KeyError:
-                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
             
             ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
             
@@ -1461,36 +1477,29 @@ class GridResult:
                 grouping_parameter,
                 rotate_xticks,
                 legend_outside, )
+            
+        assert self._n_dim == 1
         
-        else:
+        from .plot import _bar_plot_1D
+        
+        ref_amount = max( grid )
+        
+        factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
+        
+        grid = [ factor * value for value in grid ]
+        
+        return _bar_plot_1D(
             
-            assert self._n_dim == 1
-            
-            from .plot import _bar_plot_1D
-            
-            try:
-                grid = [ dictionary[ result_name ] for dictionary in self._grid_values ]
-            except KeyError:
-                raise KeyError( f"GridResult.bar_plot: Result name not found: {result_name}." )
-            
-            ref_amount = max( grid )
-            
-            factor, y_label_name, fig_title = result_data(result_name, ref_amount, self._consumption_units)
-            
-            grid = [ factor * value for value in grid ]
-            
-            return _bar_plot_1D(
-                
-                self._parameter_values,
-                grid,
-                y_label_name,
-                accepted_grid_parameters[ self._parameter_names[ 0 ] ],
-                fig_title,
-                filepath,
-                ax,
-                rotate_xticks, )
+            self._parameter_values,
+            grid,
+            y_label_name,
+            accepted_grid_parameters[ self._parameter_names[ 0 ] ],
+            fig_title,
+            filepath,
+            ax,
+            rotate_xticks, )
     
-    def grid_2D_plot(
+    def matrix_plot(
             
             self,
             result_name,
@@ -1515,10 +1524,7 @@ class GridResult:
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.grid_2D_plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
         
-        try:
-            grid = [ [ dictionary[ result_name ] for dictionary in grid_value_list ] for grid_value_list in self._grid_values ]
-        except KeyError:
-            raise KeyError( f"GridResult.grid_2D_plot: Result name not found: {result_name}." )
+        grid = self._generate_result_grid(result_name, "matrix_plot")
         
         ref_amount = max( [ max( grid_row ) for grid_row in grid ] )
         
@@ -2362,30 +2368,14 @@ class HeatingSystem1( Simulation ):
                     
                         simulation_result = self.run( **run_params )
                         
-                        row.append( {
-                            
-                            "simulation_time" : simulation_result.simulation_time,
-                            "solar_fraction" : simulation_result.solar_fraction,
-                            "solar_contribution" : simulation_result.solar_contribution,
-                            "emissions_reduction" : simulation_result.emissions_reduction,
-                            "consumption_reduction" : simulation_result.consumption_reduction,
-                            "safety_shutdown_time" : simulation_result.safety_shutdown_time,
-                            "convergence_rate" : simulation_result.convergence_rate } )
+                        row.append( _numprops_to_dict( simulation_result ) )
                         
                         if verbose:
                             print( f"Simulation {sim_counter}/{total_simulations} ready." )
                         
                     except Exception as error:
                         
-                        row.append( {
-                            
-                            "simulation_time" : np.nan,
-                            "solar_fraction" : np.nan,
-                            "solar_contribution" : np.nan,
-                            "emissions_reduction" : np.nan,
-                            "consumption_reduction" : np.nan,
-                            "safety_shutdown_time" : np.nan,
-                            "convergence_rate" : np.nan } )
+                        row.append( None )
                         
                         warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with { parameter_names[ 0 ] } = { value_1 }; { parameter_names[ 1 ] } = { value_2 }. The grid will proceed to the next parameter combination. Exception type: { type( error ).__name__ }. Error message: { error }" )
                         
@@ -2409,30 +2399,14 @@ class HeatingSystem1( Simulation ):
                 
                     simulation_result = self.run( **run_params )
                     
-                    result.append( {
-                        
-                        "simulation_time" : simulation_result.simulation_time,
-                        "solar_fraction" : simulation_result.solar_fraction,
-                        "solar_contribution" : simulation_result.solar_contribution,
-                        "emissions_reduction" : simulation_result.emissions_reduction,
-                        "consumption_reduction" : simulation_result.consumption_reduction,
-                        "safety_shutdown_time" : simulation_result.safety_shutdown_time,
-                        "convergence_rate" : simulation_result.convergence_rate } )
+                    result.append( _numprops_to_dict( simulation_result ) )
                     
                     if verbose:
                         print( f"Simulation {sim_counter}/{total_simulations} ready." )
                 
                 except Exception as error:
                     
-                    result.append( {
-                        
-                        "simulation_time" : np.nan,
-                        "solar_fraction" : np.nan,
-                        "solar_contribution" : np.nan,
-                        "emissions_reduction" : np.nan,
-                        "consumption_reduction" : np.nan,
-                        "safety_shutdown_time" : np.nan,
-                        "convergence_rate" : np.nan } )
+                    result.append( None )
                     
                     warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with {parameter_names[0]} = {value}. The grid will proceed to the next value. Exception type: { type( error ).__name__ }. Error message: { error }" )
                     
