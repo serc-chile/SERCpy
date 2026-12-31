@@ -70,7 +70,7 @@ Features
 
 .. figure:: /images/2Dgrid_matrix.png
    :alt: Two-dimensional parameter grid result
-   :width: 600px
+   :width: 450px
    :align: center
    
    Yearly solar fraction for different sizings of a solar thermal system.
