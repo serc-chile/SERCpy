@@ -89,6 +89,7 @@ Contents
    
    getting_started/getting_started
    simulation/SimulationIn3Steps_tutorial
+   simulation/grid/Grid_tutorial
    operating_conditions/system_operating_conditions
    devices/devices
    simulation/system_simulations
