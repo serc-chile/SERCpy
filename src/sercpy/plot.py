@@ -996,6 +996,7 @@ def _plot_1D(
         fig_title,
         filepath,
         ax,
+        zero_baseline,
         rotate_xticks, ):
     """
     Function that generates an x-y plot for a 1-dimensional `GridResult` instance.
@@ -1077,6 +1078,16 @@ def _plot_1D(
             markersize = markersize,
             linewidth = linewidth )
         
+        if zero_baseline:
+            
+            min_value = min( grid )
+            max_value = max( grid )
+            
+            if min_value < 0 and max_value < 0:
+                ax.set_ylim( top = 0 )
+            elif min_value > 0 and max_value > 0:
+                ax.set_ylim( bottom = 0 )
+        
         ax.set_xlabel( parameter_name )
         ax.set_ylabel( y_label_name )
         ax.set_title( fig_title, horizontalalignment = 'left', x = 0, y = 1.01 )
@@ -1122,6 +1133,7 @@ def _plot_2D(
         filepath,
         ax,
         x_axis_parameter,
+        zero_baseline,
         rotate_xticks,
         legend_outside, ):
     """
@@ -1242,6 +1254,16 @@ def _plot_2D(
                 linewidth = linewidth,
                 markersize = markersize,
                 label = label, )
+            
+        if zero_baseline:
+            
+            min_value = min( [ min( grid_row ) for grid_row in grid ] )
+            max_value = max( [ max (grid_row ) for grid_row in grid ] )
+            
+            if min_value < 0 and max_value < 0:
+                ax.set_ylim( top = 0 )
+            elif min_value > 0 and max_value > 0:
+                ax.set_ylim( bottom = 0 )
         
         ax.set_xlabel( x_axis_title )
         ax.set_ylabel( y_label_name )

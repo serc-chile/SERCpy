@@ -1264,7 +1264,7 @@ class GridResult:
                         
                          for grid_value_list in self._grid_values ]
             except KeyError:
-                raise KeyError( f"GridResult.{method_calling}: Result name not found: {result_name}." )
+                raise KeyError( f"GridResult.{method_calling}: Result name not found: '{result_name}'." )
             
             return grid
             
@@ -1275,7 +1275,7 @@ class GridResult:
                       
                      for element in self._grid_values ]
         except KeyError:
-            raise KeyError( f"GridResult.{method_calling}: Result name not found: {result_name}." )
+            raise KeyError( f"GridResult.{method_calling}: Result name not found: '{result_name}'." )
         
         return grid
         
@@ -1350,6 +1350,7 @@ class GridResult:
             *,
             filepath = None,
             ax = None,
+            zero_baseline = None,
             rotate_xticks = None,
             legend_outside = None, ):
         
@@ -1365,6 +1366,13 @@ class GridResult:
         
         if ax is not None and filepath is not None:
             raise TypeError("GridResult.plot: Arguments 'ax' and 'filepath' cannot be specified at the same time.")
+            
+        if zero_baseline is None:
+            zero_baseline = True
+        else:
+            if not ( type( zero_baseline ) is bool or zero_baseline in [ 0, 1 ] ):
+                raise TypeError("GridResult.plot: Argument 'zero_baseline' must be a boolean value.")
+            zero_baseline = bool( zero_baseline )
         
         grid = self._generate_result_grid(result_name, "line_plot")
         
@@ -1397,6 +1405,7 @@ class GridResult:
                 filepath,
                 ax,
                 x_axis_parameter,
+                zero_baseline,
                 rotate_xticks,
                 legend_outside, )
             
@@ -1419,6 +1428,7 @@ class GridResult:
             fig_title,
             filepath,
             ax,
+            zero_baseline,
             rotate_xticks, )
         
     def bar_plot( 
@@ -2349,74 +2359,78 @@ class HeatingSystem1( Simulation ):
         
         result = []
         
-        if len( parameter_names ) == 2:
-            
-            total_simulations = len( parameter_values[ 0 ] ) * len( parameter_values[ 1 ] )
-            sim_counter = 0
-            
-            for value_1 in parameter_values[0]:
+        try:
+        
+            if len( parameter_names ) == 2:
                 
-                self._adjust_parameter(  parameter_names[0] , value_1 )
-                row = [  ]
+                total_simulations = len( parameter_values[ 0 ] ) * len( parameter_values[ 1 ] )
+                sim_counter = 0
                 
-                for value_2 in parameter_values[1]:
+                for value_1 in parameter_values[0]:
                     
-                    self._adjust_parameter(  parameter_names[1] , value_2 )
+                    self._adjust_parameter(  parameter_names[0] , value_1 )
+                    row = [  ]
+                    
+                    for value_2 in parameter_values[1]:
+                        
+                        self._adjust_parameter(  parameter_names[1] , value_2 )
+                        sim_counter += 1
+                        
+                        try:
+                        
+                            simulation_result = self.run( **run_params )
+                            
+                            row.append( _numprops_to_dict( simulation_result ) )
+                            
+                            if verbose:
+                                print( f"Simulation {sim_counter}/{total_simulations} ready." )
+                            
+                        except Exception as error:
+                            
+                            row.append( None )
+                            
+                            warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with { parameter_names[ 0 ] } = { value_1 }; { parameter_names[ 1 ] } = { value_2 }. The grid will proceed to the next parameter combination. Exception type: { type( error ).__name__ }. Error message: { error }" )
+                            
+                        self.storage_tank.reset()
+                    
+                    result.append( row )
+                    
+            else:
+                
+                parameter_values = parameter_values[ 0 ]
+                
+                total_simulations = len( parameter_values )
+                sim_counter = 0
+                
+                for value in parameter_values:
+                    
+                    self._adjust_parameter( parameter_names[0] , value )
                     sim_counter += 1
                     
                     try:
                     
                         simulation_result = self.run( **run_params )
                         
-                        row.append( _numprops_to_dict( simulation_result ) )
+                        result.append( _numprops_to_dict( simulation_result ) )
                         
                         if verbose:
                             print( f"Simulation {sim_counter}/{total_simulations} ready." )
-                        
+                    
                     except Exception as error:
                         
-                        row.append( None )
+                        result.append( None )
                         
-                        warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with { parameter_names[ 0 ] } = { value_1 }; { parameter_names[ 1 ] } = { value_2 }. The grid will proceed to the next parameter combination. Exception type: { type( error ).__name__ }. Error message: { error }" )
+                        warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with {parameter_names[0]} = {value}. The grid will proceed to the next value. Exception type: { type( error ).__name__ }. Error message: { error }" )
                         
                     self.storage_tank.reset()
-                
-                result.append( row )
-                
-        else:
-            
-            parameter_values = parameter_values[ 0 ]
-            
-            total_simulations = len( parameter_values )
-            sim_counter = 0
-            
-            for value in parameter_values:
-                
-                self._adjust_parameter( parameter_names[0] , value )
-                sim_counter += 1
-                
-                try:
-                
-                    simulation_result = self.run( **run_params )
                     
-                    result.append( _numprops_to_dict( simulation_result ) )
+        finally:
                     
-                    if verbose:
-                        print( f"Simulation {sim_counter}/{total_simulations} ready." )
-                
-                except Exception as error:
-                    
-                    result.append( None )
-                    
-                    warnings.warn( f"Simulation {sim_counter}/{total_simulations} failed with {parameter_names[0]} = {value}. The grid will proceed to the next value. Exception type: { type( error ).__name__ }. Error message: { error }" )
-                    
-                self.storage_tank.reset()
-                    
-        self._recover_original_parameters( parameter_names )
+            self._recover_original_parameters( parameter_names )
         
-        consumption_units = ( 
+        consumption_units = (
             
             "J" * ( self.conventional_heater.consumption_rate_units == "W" ) +
             "kg" * ( self.conventional_heater.consumption_rate_units == "kg/s" ) )
         
-        return GridResult(parameter_names, parameter_values, result, consumption_units )
+        return GridResult( parameter_names, parameter_values, result, consumption_units )
